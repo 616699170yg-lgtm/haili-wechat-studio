@@ -1,0 +1,134 @@
+{
+  "brand": "海荔留学",
+  "source_xiumi_account": "象小小 LV.1",
+  "captured_from": "https://v.xiumius.cn/board/v6/1UJgKa/guyjz ( cross-checked 1WLqpW for 05 )",
+  "captured_date": "2026-12-22",
+  "note": "所有 URL 已由协议相对 // 规范化为 https://，确保本地 file:// 预览与公众号/秀米环境均可正常加载。",
+  "tokens": {
+    "primary_blue": "#32436f",
+    "primary_blue_rgb": "rgb(50, 67, 111)",
+    "accent_gold": "#ffca00",
+    "accent_gold_rgb": "rgb(255, 202, 0)",
+    "accent_orange": "#ec7540",
+    "accent_coral": "#f96e57",
+    "roadmap_red": "#f84531",
+    "roadmap_pill_text": "#e93420",
+    "roadmap_pill_bg": "#f9eddf",
+    "roadmap_dot_yellow": "#f9a902",
+    "body_text": "#3e3e3e",
+    "muted_text": "#8a8a8a",
+    "card_gray_light": "#f6f6f6",
+    "card_gray_mid": "#efefef",
+    "card_border": "#c0c8d1",
+    "font_size_body": "16px",
+    "font_size_h2": "20px",
+    "font_size_cta": "18px",
+    "font_size_label": "14px",
+    "font_size_caption": "12px",
+    "font_size_tiny": "10px",
+    "line_height": "2",
+    "letter_spacing": "0.5px"
+  },
+  "assets": {
+    "opening_gif": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/4e8fa735636481e048283b21e11b62b5-sz_3967741.gif",
+      "data_w": "994",
+      "data_ratio": "0.3832998",
+      "size_bytes": 3967741,
+      "desc": "固定片头动图（白底细线展开 -> HL. 海荔留学圆形徽章 -> 点击关注！畅想未来）"
+    },
+    "optional_question_gif": {
+      "url": "https://statics.xiumi.us/mat/i/fvId/4c7874051707be94976e063f85b32ae1_sz-33970.gif",
+      "data_w": "658",
+      "data_ratio": "1.6276596",
+      "size_bytes": 33970,
+      "desc": "可选正文问号动图（仅12-10篇导语使用）"
+    },
+    "section_numbers": {
+      "01": {
+        "url": "https://img.xiumi.us/xmi/ua/3alkz/i/681dc0a090730dde1068946728f0da8c-sz_311555.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_285,w_437,x_95,y_0/format,webp",
+        "data_w": "437",
+        "data_ratio": "0.6521739",
+        "width_pct": "30%"
+      },
+      "02": {
+        "url": "https://img.xiumi.us/xmi/ua/3alkz/i/681dc0a090730dde1068946728f0da8c-sz_311555.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_279,w_435,x_95,y_347/format,webp",
+        "data_w": "435",
+        "data_ratio": "0.6413793",
+        "width_pct": "30%"
+      },
+      "03": {
+        "url": "https://img.xiumi.us/xmi/ua/3alkz/i/681dc0a090730dde1068946728f0da8c-sz_311555.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_282,w_435,x_95,y_669/format,webp",
+        "data_w": "435",
+        "data_ratio": "0.6482759",
+        "width_pct": "30%"
+      },
+      "04": {
+        "url": "https://img.xiumi.us/xmi/ua/3alkz/i/681dc0a090730dde1068946728f0da8c-sz_311555.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_279,w_435,x_95,y_1011/format,webp",
+        "data_w": "435",
+        "data_ratio": "0.6413793",
+        "width_pct": "30%"
+      },
+      "05": {
+        "url": "https://img.xiumi.us/xmi/ua/3alkz/i/31574fffb1c363d48acac4f77e405b7d-sz_58507.png?x-oss-process=style/xmwebp",
+        "data_w": "494",
+        "data_ratio": "0.6052632",
+        "width_pct": "24%"
+      }
+    },
+    "roadmap_pin_icon": {
+      "url": "https://statics.xiumi.us/stc/images/templates-assets/tpl-paper/image/074e0738fcb181f2454a5ec79bf935c4-sz_24706.png?x-oss-process=style/xmwebp",
+      "data_w": "555",
+      "data_ratio": "0.9927928"
+    },
+    "offer_header": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/c330e0b0697982231b3a9dd30cdd7780-sz_25633.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_202,w_990,x_0,y_48/format,webp",
+      "data_w": "990",
+      "data_ratio": "0.2040404"
+    },
+    "offer_posters": [
+      "https://img.xiumi.us/xmi/ua/3alkz/i/8952128cd2b394ec130a1def593a37da-sz_2567864.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/bda6e81de4aa9502a6946a5d9fb03ffb-sz_2585119.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/7b0bddc39f20db86bb34bf124124680e-sz_2401074.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/482c4cf60c15a7feed363582e797a8a7-sz_2423538.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/9215dff9f3f0fd4f5a1d521e46c48a99-sz_2468185.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/d36a103674399eeb7b20e984d4ad92e0-sz_2568567.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/cdb8074889dc21ef54246691e79218b9-sz_2549267.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/8415d0d1170841a44da4e75747149a04-sz_2487318.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/3cf734996ff779336fcb40cd8f33c0d3-sz_2482089.jpg?x-oss-process=style/xmwebp",
+      "https://img.xiumi.us/xmi/ua/3alkz/i/23d383e2508770825e34a390cbd6020c-sz_2455345.jpg?x-oss-process=style/xmwebp"
+    ],
+    "offer_poster_meta": {
+      "data_w": "1080",
+      "data_ratio": "1.3351852"
+    },
+    "arrow_svg": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/da58875b812c05688da80506e8d38cfb-sz_501.svg?_tn_usage_=tn-image",
+      "view_box": "0 0 150 150"
+    },
+    "case_header": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/d8993b286378a97422ed34379bd7d987-sz_105037.jpg?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_157,w_990,x_0,y_258/format,webp",
+      "data_w": "990",
+      "data_ratio": "0.1585859"
+    },
+    "case_card_long": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/61f965d64e234102524e7cbd8a5d0a4e-sz_749795.jpg?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_1149,w_990,x_0,y_163/format,webp",
+      "data_w": "990",
+      "data_ratio": "1.1606061",
+      "size_bytes": 749795
+    },
+    "qr_footer_long": {
+      "url": "https://img.xiumi.us/xmi/ua/3alkz/i/ce2281d230fc2bae790e139c406115e2-sz_803628.jpg?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_982,w_990,x_0,y_0/format,webp",
+      "data_w": "990",
+      "data_ratio": "0.9919192",
+      "size_bytes": 803628
+    }
+  },
+  "fixed_texts": {
+    "cta_line": "欢迎大家咨询海荔高端留学~",
+    "swipe_hint": "滑动查看更多",
+    "case_auth": "* 学员案例均为真实案例，已获得学生本人授权展示 *",
+    "disclaimer_original": "@注：本文部分内容来自于网络素材，如侵删",
+    "disclaimer_refined": "注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。"
+  }
+}
