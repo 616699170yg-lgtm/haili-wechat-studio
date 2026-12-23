@@ -563,6 +563,115 @@ def render_studio_html(data: dict[str, Any]) -> str:
       outline: 2px dashed var(--gold);
       outline-offset: 2px;
     }}
+    /* Rich-text Formatting & Inspector Bar */
+    .fmt-bar {{
+      display: none;
+      position: sticky;
+      top: 52px;
+      z-index: 68;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(30, 46, 79, 0.08);
+      padding: 8px 16px 7px;
+    }}
+    .fmt-bar.open {{ display: block; }}
+    .fmt-inner {{
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    .fmt-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }}
+    .fmt-sep {{
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 3px;
+    }}
+    .fmt-sel {{
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid #D6D1C7;
+      border-radius: 4px;
+      background: #FAF9F6;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }}
+    .fmt-btn {{
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border: 1px solid #D6D1C7;
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }}
+    .fmt-btn:hover {{ border-color: var(--gold); background: #FDF8EE; }}
+    .fmt-btn.active {{
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }}
+    .fmt-swatch {{
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.18);
+      cursor: pointer;
+      padding: 0;
+      display: inline-block;
+    }}
+    .fmt-swatch:hover {{ transform: scale(1.12); }}
+    .fmt-color-pick {{
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid #D6D1C7;
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+    }}
+    .fmt-label {{ font-size: 11px; color: var(--muted); margin-left: 2px; }}
+    .fmt-readout {{
+      font-size: 12px;
+      color: var(--slate);
+      background: #F6F4EF;
+      border: 1px solid #EAE5DC;
+      border-radius: 4px;
+      padding: 4px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
+    .fmt-readout strong {{ color: var(--navy); }}
+    .fmt-chip {{
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: #FFFFFF;
+      border: 1px solid #E2DDD3;
+      font-size: 11px;
+      color: var(--navy);
+    }}
+    @media (max-width: 600px) {{
+      .fmt-bar {{ position: static; }}
+    }}
     #detail-content.drop-active {{
       outline: 2.5px dashed #2E6FBF;
       outline-offset: 4px;
@@ -754,6 +863,99 @@ def render_studio_html(data: dict[str, Any]) -> str:
         <button class="btn" id="detail-reset-btn" style="display:none;" onclick="resetCurrentEdit()">还原 AI 原稿</button>
         <button class="btn" onclick="downloadStandalone()">下载单篇 .html</button>
         <button class="btn btn-gold" onclick="copyDetailRich()">一键复制富文本（粘进公众号）</button>
+      </div>
+    </div>
+
+    <div class="fmt-bar" id="fmt-bar" aria-label="文字格式工具栏">
+      <div class="fmt-inner">
+        <div class="fmt-row">
+          <button class="fmt-btn" title="撤销" onmousedown="event.preventDefault(); execFmt('undo')">↩</button>
+          <button class="fmt-btn" title="重做" onmousedown="event.preventDefault(); execFmt('redo')">↪</button>
+          <span class="fmt-sep"></span>
+
+          <select id="fmt-font" class="fmt-sel" title="字体" onchange="applyFont(this.value)">
+            <option value="">默认无衬线（原版）</option>
+            <option value="'PingFang SC', 'Hiragino Sans GB', sans-serif">苹方</option>
+            <option value="'Microsoft YaHei', sans-serif">微软雅黑</option>
+            <option value="'Songti SC', Georgia, serif">宋体 / 衬线</option>
+            <option value="'Kaiti SC', STKaiti, KaiTi, serif">楷体</option>
+            <option value="'Heiti SC', SimHei, sans-serif">黑体</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia 英文衬线</option>
+          </select>
+
+          <select id="fmt-size" class="fmt-sel" title="字号" onchange="applySize(this.value)">
+            <option value="12px">12px</option>
+            <option value="13px">13px</option>
+            <option value="14px">14px</option>
+            <option value="15px">15px</option>
+            <option value="16px" selected>16px（原版）</option>
+            <option value="17px">17px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px（标题）</option>
+            <option value="22px">22px</option>
+            <option value="24px">24px</option>
+          </select>
+
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" id="btn-bold" title="加粗" onmousedown="event.preventDefault(); execFmt('bold')"><strong>B</strong></button>
+          <button class="fmt-btn" id="btn-italic" title="斜体" onmousedown="event.preventDefault(); execFmt('italic')"><em>I</em></button>
+          <button class="fmt-btn" id="btn-underline" title="下划线" onmousedown="event.preventDefault(); execFmt('underline')"><u>U</u></button>
+          <button class="fmt-btn" id="btn-strike" title="删除线" onmousedown="event.preventDefault(); execFmt('strikeThrough')"><s>S</s></button>
+
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" id="btn-hl-dash" title="海荔深蓝加粗 + 黄虚线" onmousedown="event.preventDefault(); applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
+          <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 黄波浪" onmousedown="event.preventDefault(); applyPreset('wavy')" style="color:#32436f;text-decoration:underline wavy #ffca00;text-underline-offset:3px;">黄波浪</button>
+          <button class="fmt-btn" id="btn-hl-gold" title="期刊淡金底高亮" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#2C2C2C;">淡金底</button>
+
+          <span class="fmt-sep"></span>
+          <span class="fmt-label">字色</span>
+          <button class="fmt-swatch" style="background:#3e3e3e" title="正文灰 #3e3e3e" onmousedown="event.preventDefault(); applyColor('#3e3e3e')"></button>
+          <button class="fmt-swatch" style="background:#32436f" title="海荔蓝 #32436f" onmousedown="event.preventDefault(); applyColor('#32436f')"></button>
+          <button class="fmt-swatch" style="background:#1E2E4F" title="深海蓝 #1E2E4F" onmousedown="event.preventDefault(); applyColor('#1E2E4F')"></button>
+          <button class="fmt-swatch" style="background:#8B6B2F" title="深金 #8B6B2F" onmousedown="event.preventDefault(); applyColor('#8B6B2F')"></button>
+          <button class="fmt-swatch" style="background:#C9A770" title="香槟金 #C9A770" onmousedown="event.preventDefault(); applyColor('#C9A770')"></button>
+          <button class="fmt-swatch" style="background:#ffca00" title="琥珀黄 #ffca00" onmousedown="event.preventDefault(); applyColor('#ffca00')"></button>
+          <button class="fmt-swatch" style="background:#f84531" title="警示红 #f84531" onmousedown="event.preventDefault(); applyColor('#f84531')"></button>
+          <button class="fmt-swatch" style="background:#8a8a8a" title="注释灰 #8a8a8a" onmousedown="event.preventDefault(); applyColor('#8a8a8a')"></button>
+          <input type="color" id="fmt-color" class="fmt-color-pick" value="#32436f" title="自定义文字颜色" onfocus="pushFmtHistory()" oninput="applyColor(this.value, true)" onchange="applyColor(this.value, false)" />
+
+          <span class="fmt-sep"></span>
+          <span class="fmt-label">底色</span>
+          <button class="fmt-swatch" style="background:#FDF0D8" title="淡金底 #FDF0D8" onmousedown="event.preventDefault(); applyBg('#FDF0D8')"></button>
+          <button class="fmt-swatch" style="background:#f5f5f5" title="浅灰底 #f5f5f5" onmousedown="event.preventDefault(); applyBg('#f5f5f5')"></button>
+          <button class="fmt-btn" title="清除背景底色" onmousedown="event.preventDefault(); applyBg('transparent')">无底</button>
+
+          <span class="fmt-sep"></span>
+          <select id="fmt-ls" class="fmt-sel" title="段落字间距" onchange="applyBlockProp('letterSpacing', this.value)">
+            <option value="">字距</option>
+            <option value="0px">0px</option>
+            <option value="0.5px">0.5px（原版）</option>
+            <option value="1px">1px</option>
+            <option value="1.5px">1.5px</option>
+            <option value="2px">2px</option>
+          </select>
+          <select id="fmt-lh" class="fmt-sel" title="段落行间距" onchange="applyBlockProp('lineHeight', this.value)">
+            <option value="">行距</option>
+            <option value="1.5">1.5</option>
+            <option value="1.8">1.8</option>
+            <option value="2">2（原版）</option>
+            <option value="2.2">2.2</option>
+            <option value="2.5">2.5</option>
+          </select>
+
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" id="btn-align-left" title="左对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','left')">左</button>
+          <button class="fmt-btn" id="btn-align-center" title="居中" onmousedown="event.preventDefault(); applyBlockProp('textAlign','center')">中</button>
+          <button class="fmt-btn" id="btn-align-right" title="右对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','right')">右</button>
+          <button class="fmt-btn" id="btn-align-justify" title="两端对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','justify')">齐</button>
+
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" title="清除选中文字格式" onmousedown="event.preventDefault(); clearInlineFormat()">清除格式</button>
+        </div>
+
+        <div class="fmt-readout" id="fmt-readout">
+          <strong>当前格式：</strong><span class="fmt-chip">点击或选中正文任意文字，实时显示字号 / 字体 / 颜色 / 字距 / 行距</span>
+        </div>
       </div>
     </div>
 
@@ -1048,6 +1250,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('btn-gold');
+      document.getElementById('fmt-bar').classList.remove('open');
       renderDetail();
       document.getElementById('detail-overlay').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -1058,6 +1261,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
+      document.getElementById('fmt-bar').classList.remove('open');
       document.getElementById('detail-overlay').classList.remove('open');
       document.body.style.overflow = '';
       currentArticle = null;
@@ -1104,6 +1308,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       currentStyle = mode;
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
+      document.getElementById('fmt-bar').classList.remove('open');
       renderDetail();
     }}
 
@@ -1117,13 +1322,21 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function toggleEdit() {{
       const el = document.getElementById('detail-content');
       const btn = document.getElementById('detail-edit-btn');
+      const fmtBar = document.getElementById('fmt-bar');
       const editing = el.getAttribute('contenteditable') === 'true';
       if (editing && currentArticle) {{
         persistCurrentEdit();
       }}
       el.setAttribute('contenteditable', editing ? 'false' : 'true');
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
-      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：直接点文字/空行改字，刷新也不丢');
+      fmtBar.classList.toggle('open', !editing);
+      if (!editing) {{
+        resetFmtHistory();
+        syncFmtBarTop();
+        try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
+        syncFmtInspector();
+      }}
+      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字即可改字体/字号/颜色/下划线');
     }}
 
     function persistCurrentEdit() {{
@@ -1146,6 +1359,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const el = document.getElementById('detail-content');
       el.setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
+      document.getElementById('fmt-bar').classList.remove('open');
       const map = loadEdits();
       delete map[editKey(currentArticle.id, currentStyle)];
       saveEdits(map);
@@ -1389,6 +1603,501 @@ def render_studio_html(data: dict[str, Any]) -> str:
         else if (document.getElementById('detail-overlay').classList.contains('open')) closeDetail();
       }}
     }});
+
+    // ===== Rich-text Inline Formatting & Real-time Selection Inspector =====
+    let lastRange = null;
+    let fmtHistory = [];
+    let fmtHistIdx = -1;
+    let fmtHistTimer = null;
+
+    function resetFmtHistory() {{
+      const root = document.getElementById('detail-content');
+      if (!root) return;
+      fmtHistory = [root.innerHTML];
+      fmtHistIdx = 0;
+    }}
+
+    function pushFmtHistory() {{
+      const root = document.getElementById('detail-content');
+      if (!root) return;
+      const snap = root.innerHTML;
+      if (fmtHistIdx >= 0 && fmtHistory[fmtHistIdx] === snap) return;
+      fmtHistory = fmtHistory.slice(0, fmtHistIdx + 1);
+      fmtHistory.push(snap);
+      if (fmtHistory.length > 40) fmtHistory.shift();
+      fmtHistIdx = fmtHistory.length - 1;
+    }}
+
+    function isOpaqueBg(bg) {{
+      if (!bg || bg === 'transparent') return false;
+      const m = bg.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*([0-9.]+))?\s*\)/i);
+      if (!m) return true;
+      return m[1] === undefined || parseFloat(m[1]) > 0.01;
+    }}
+
+    function syncFmtBarTop() {{
+      const bar = document.querySelector('.detail-bar');
+      const fmt = document.getElementById('fmt-bar');
+      if (bar && fmt && window.innerWidth > 600) {{
+        fmt.style.top = bar.offsetHeight + 'px';
+      }} else if (fmt) {{
+        fmt.style.top = '';
+      }}
+    }}
+    window.addEventListener('resize', syncFmtBarTop);
+
+    function rgbToHex(rgb) {{
+      if (!rgb) return '#3e3e3e';
+      if (rgb.startsWith('#')) return rgb.toLowerCase();
+      const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      if (!m) return '#3e3e3e';
+      return '#' + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('');
+    }}
+
+    function friendlyFontName(ff) {{
+      if (!ff) return '默认无衬线';
+      const first = ff.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
+      if (first.includes('songti') || first.includes('simsun') || first.includes('stsong')) return '宋体';
+      if (first.includes('kaiti') || first.includes('stkaiti')) return '楷体';
+      if (first.includes('heiti') || first.includes('simhei')) return '黑体';
+      if (first.includes('microsoft yahei')) return '微软雅黑';
+      if (first.includes('pingfang')) return '苹方';
+      if (first.includes('georgia') || first.includes('times new roman')) return 'Georgia 衬线';
+      return '默认无衬线';
+    }}
+
+    function saveSelectionIfInside() {{
+      const root = document.getElementById('detail-content');
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !root) return;
+      const r = sel.getRangeAt(0);
+      if (root.contains(r.commonAncestorContainer)) {{
+        lastRange = r.cloneRange();
+      }}
+    }}
+
+    function restoreSelection() {{
+      const root = document.getElementById('detail-content');
+      if (!lastRange || !root || !root.contains(lastRange.commonAncestorContainer)) return null;
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(lastRange);
+      return lastRange;
+    }}
+
+    function getActiveElement() {{
+      const root = document.getElementById('detail-content');
+      const sel = window.getSelection();
+      let node = (sel && sel.rangeCount) ? sel.getRangeAt(0).startContainer : (lastRange ? lastRange.startContainer : null);
+      if (!node || !root || !root.contains(node)) return null;
+      return node.nodeType === 1 ? node : node.parentElement;
+    }}
+
+    function findClosestBlock(el) {{
+      const root = document.getElementById('detail-content');
+      let cur = el;
+      let leafSection = null;
+      while (cur && cur !== root) {{
+        const tag = cur.tagName;
+        if (['P', 'LI', 'TD', 'TH', 'DIV', 'H1', 'H2', 'H3'].includes(tag)) return cur;
+        if (!leafSection && tag === 'SECTION' && !cur.querySelector('p, section, table')) leafSection = cur;
+        cur = cur.parentElement;
+      }}
+      return leafSection || el;
+    }}
+
+    function syncFmtInspector() {{
+      const fmtBar = document.getElementById('fmt-bar');
+      if (!fmtBar || !fmtBar.classList.contains('open')) return;
+      saveSelectionIfInside();
+      const el = getActiveElement();
+      if (!el) return;
+      const cs = window.getComputedStyle(el);
+      const block = findClosestBlock(el) || el;
+      const bcs = window.getComputedStyle(block);
+
+      const fontLabel = friendlyFontName(cs.fontFamily);
+      const fontSize = Math.round(parseFloat(cs.fontSize) || 16) + 'px';
+      const weight = parseInt(cs.fontWeight, 10) || 400;
+      const isBold = weight >= 600;
+      const isItalic = cs.fontStyle === 'italic';
+      let hasUnderline = false;
+      let hasStrike = false;
+      let decoStyle = '';
+      let walk = el;
+      const root = document.getElementById('detail-content');
+      while (walk && walk !== root) {{
+        const wcs = window.getComputedStyle(walk);
+        const wdeco = (wcs.textDecorationLine || wcs.textDecoration || '').toLowerCase();
+        if (wdeco.includes('underline') && !hasUnderline) {{
+          hasUnderline = true;
+          decoStyle = (wcs.textDecorationStyle || '').toLowerCase();
+        }}
+        if (wdeco.includes('line-through')) hasStrike = true;
+        if (walk === block) break;
+        walk = walk.parentElement;
+      }}
+      const ulLabel = hasUnderline ? (decoStyle === 'dashed' ? '虚下划线' : (decoStyle === 'wavy' ? '波浪线' : '下划线')) : '';
+      const hex = rgbToHex(cs.color);
+      let bgHex = '';
+      let bgWalk = el;
+      while (bgWalk && bgWalk !== root) {{
+        const bbg = window.getComputedStyle(bgWalk).backgroundColor;
+        if (isOpaqueBg(bbg)) {{
+          bgHex = rgbToHex(bbg);
+          break;
+        }}
+        if (bgWalk === block) break;
+        bgWalk = bgWalk.parentElement;
+      }}
+      const lsRaw = bcs.letterSpacing === 'normal' ? 0 : parseFloat(bcs.letterSpacing) || 0;
+      const lsStr = (Math.round(lsRaw * 10) / 10) + 'px';
+      const lhPx = parseFloat(bcs.lineHeight);
+      const fsPx = parseFloat(bcs.fontSize) || 16;
+      const lhRatio = isNaN(lhPx) ? 'normal' : (Math.round((lhPx / fsPx) * 10) / 10).toString();
+      const align = (bcs.textAlign || 'justify').toLowerCase();
+      const alignMap = {{ left: '左对齐', center: '居中', right: '右对齐', justify: '两端对齐', start: '左对齐' }};
+
+      // Update active buttons
+      document.getElementById('btn-bold').classList.toggle('active', isBold);
+      document.getElementById('btn-italic').classList.toggle('active', isItalic);
+      document.getElementById('btn-underline').classList.toggle('active', hasUnderline);
+      document.getElementById('btn-strike').classList.toggle('active', hasStrike);
+      ['left','center','right','justify'].forEach(a => {{
+        const btn = document.getElementById('btn-align-' + a);
+        if (btn) btn.classList.toggle('active', align === a || (a === 'left' && align === 'start'));
+      }});
+
+      // Sync dropdowns/color input
+      const fontSel = document.getElementById('fmt-font');
+      if (fontSel) {{
+        const fontValMap = {{
+          '苹方': "'PingFang SC', 'Hiragino Sans GB', sans-serif",
+          '微软雅黑': "'Microsoft YaHei', sans-serif",
+          '宋体': "'Songti SC', Georgia, serif",
+          '楷体': "'Kaiti SC', STKaiti, KaiTi, serif",
+          '黑体': "'Heiti SC', SimHei, sans-serif",
+          'Georgia 衬线': "Georgia, 'Times New Roman', serif",
+        }};
+        fontSel.value = fontValMap[fontLabel] || '';
+      }}
+      const colorInp = document.getElementById('fmt-color');
+      if (colorInp && /^#[0-9a-f]{{6}}$/i.test(hex)) colorInp.value = hex;
+      const sizeSel = document.getElementById('fmt-size');
+      if (sizeSel) {{
+        const opt = Array.from(sizeSel.options).find(o => o.value === fontSize);
+        if (opt) sizeSel.value = fontSize;
+      }}
+      const lsSel = document.getElementById('fmt-ls');
+      if (lsSel) {{
+        const opt = Array.from(lsSel.options).find(o => o.value === lsStr);
+        lsSel.value = opt ? lsStr : '';
+      }}
+      const lhSel = document.getElementById('fmt-lh');
+      if (lhSel) {{
+        const normLh = lhRatio.endsWith('.0') ? lhRatio.slice(0, -2) : lhRatio;
+        const opt = Array.from(lhSel.options).find(o => o.value === lhRatio || o.value === normLh);
+        lhSel.value = opt ? opt.value : '';
+      }}
+
+      const chips = [
+        `<span class="fmt-chip">${{escapeHtml(fontLabel)}}</span>`,
+        `<span class="fmt-chip">字号 ${{escapeHtml(fontSize)}}</span>`,
+        `<span class="fmt-chip">${{isBold ? '加粗' : '常规'}}${{isItalic ? '·斜体' : ''}}${{ulLabel ? '·' + ulLabel : ''}}${{hasStrike ? '·删除线' : ''}}</span>`,
+        `<span class="fmt-chip"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${{hex}};border:1px solid rgba(0,0,0,.2);vertical-align:middle;margin-right:4px;"></span>${{hex.toUpperCase()}}</span>`,
+      ];
+      if (bgHex && bgHex !== '#ffffff') chips.push(`<span class="fmt-chip">底 ${{bgHex.toUpperCase()}}</span>`);
+      chips.push(`<span class="fmt-chip">字距 ${{escapeHtml(lsStr)}}</span>`);
+      chips.push(`<span class="fmt-chip">行距 ${{escapeHtml(lhRatio)}}</span>`);
+      chips.push(`<span class="fmt-chip">${{alignMap[align] || align}}</span>`);
+      document.getElementById('fmt-readout').innerHTML = '<strong>当前格式：</strong>' + chips.join('');
+    }}
+
+    function ensureEditActive() {{
+      const root = document.getElementById('detail-content');
+      if (root.getAttribute('contenteditable') !== 'true') {{
+        toggleEdit();
+      }}
+      try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
+    }}
+
+    function stripStyleKeysFromTree(container, keys) {{
+      if (!container || !keys.length) return;
+      container.querySelectorAll('*').forEach(node => {{
+        if (!node.style) return;
+        keys.forEach(k => {{ node.style[k] = ''; }});
+      }});
+    }}
+
+    function findExactWrapperSpan(range) {{
+      if (!range || range.collapsed) return null;
+      const sc = range.startContainer;
+      const ec = range.endContainer;
+      const root = document.getElementById('detail-content');
+      if (sc === ec && sc.nodeType === 1 && sc.tagName === 'SPAN' && sc !== root) {{
+        if (range.startOffset === 0 && range.endOffset === sc.childNodes.length) {{
+          return sc;
+        }}
+      }}
+      if (sc === ec && sc.nodeType === 3 && sc.parentElement && sc.parentElement.tagName === 'SPAN' && sc.parentElement !== root) {{
+        const sp = sc.parentElement;
+        if (sp.childNodes.length === 1 && range.startOffset === 0 && range.endOffset === sc.nodeValue.length) {{
+          return sp;
+        }}
+      }}
+      if (sc.nodeType === 1 && ec.nodeType === 1 && sc === ec && range.endOffset - range.startOffset === 1) {{
+        const child = sc.childNodes[range.startOffset];
+        if (child && child.nodeType === 1 && child.tagName === 'SPAN') return child;
+      }}
+      return null;
+    }}
+
+    function applySpanStyle(styleMap, opts = {{}}) {{
+      ensureEditActive();
+      const range = restoreSelection();
+      if (!range || range.collapsed) {{
+        showToast('请先用鼠标选中要修改的文字');
+        return;
+      }}
+      if (!opts.skipHistory) pushFmtHistory();
+      const keys = Object.keys(styleMap);
+      const existing = findExactWrapperSpan(range);
+      if (existing) {{
+        stripStyleKeysFromTree(existing, keys);
+        keys.forEach(k => {{ existing.style[k] = styleMap[k]; }});
+        existing.style.boxSizing = 'border-box';
+        const nr = document.createRange();
+        nr.selectNodeContents(existing);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(nr);
+        lastRange = nr.cloneRange();
+        if (!opts.skipHistory) pushFmtHistory();
+        persistCurrentEdit();
+        syncFmtInspector();
+        return;
+      }}
+      const span = document.createElement('span');
+      keys.forEach(k => {{ span.style[k] = styleMap[k]; }});
+      span.style.boxSizing = 'border-box';
+      try {{
+        const frag = range.extractContents();
+        stripStyleKeysFromTree(frag, keys);
+        span.appendChild(frag);
+        range.insertNode(span);
+        const newRange = document.createRange();
+        newRange.selectNodeContents(span);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        lastRange = newRange.cloneRange();
+      }} catch (err) {{
+        showToast('无法跨越该容器修改，请缩小选中范围');
+        return;
+      }}
+      if (!opts.skipHistory) pushFmtHistory();
+      persistCurrentEdit();
+      syncFmtInspector();
+    }}
+
+    function clearStyleProp(keys) {{
+      ensureEditActive();
+      const range = restoreSelection();
+      if (!range || range.collapsed) {{
+        showToast('请先用鼠标选中要修改的文字');
+        return;
+      }}
+      pushFmtHistory();
+      const existing = findExactWrapperSpan(range);
+      if (existing) {{
+        keys.forEach(k => {{ existing.style[k] = ''; }});
+        stripStyleKeysFromTree(existing, keys);
+        const nr = document.createRange();
+        nr.selectNodeContents(existing);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(nr);
+        lastRange = nr.cloneRange();
+        pushFmtHistory();
+        persistCurrentEdit();
+        syncFmtInspector();
+        return;
+      }}
+      const map = {{}};
+      keys.forEach(k => {{ map[k] = 'inherit'; }});
+      applySpanStyle(map, {{ skipHistory: true }});
+      pushFmtHistory();
+    }}
+
+    function execFmt(cmd) {{
+      ensureEditActive();
+      const root = document.getElementById('detail-content');
+      if (cmd === 'undo') {{
+        if (fmtHistIdx > 0) {{
+          fmtHistIdx -= 1;
+          root.innerHTML = fmtHistory[fmtHistIdx];
+          lastRange = null;
+          persistCurrentEdit();
+          showToast('已撤销上一步');
+        }} else {{
+          try {{ document.execCommand('undo', false, null); persistCurrentEdit(); }} catch (e) {{}}
+        }}
+        return;
+      }}
+      if (cmd === 'redo') {{
+        if (fmtHistIdx < fmtHistory.length - 1) {{
+          fmtHistIdx += 1;
+          root.innerHTML = fmtHistory[fmtHistIdx];
+          lastRange = null;
+          persistCurrentEdit();
+          showToast('已重做');
+        }} else {{
+          try {{ document.execCommand('redo', false, null); persistCurrentEdit(); }} catch (e) {{}}
+        }}
+        return;
+      }}
+      const r = restoreSelection();
+      if (!r || r.collapsed) {{
+        showToast('请先用鼠标选中要修改的文字');
+        return;
+      }}
+      pushFmtHistory();
+      try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
+      document.execCommand(cmd, false, null);
+      pushFmtHistory();
+      persistCurrentEdit();
+      syncFmtInspector();
+    }}
+
+    function applyFont(val) {{
+      if (!val) {{
+        clearStyleProp(['fontFamily']);
+        showToast('已恢复默认无衬线字体');
+      }} else {{
+        applySpanStyle({{ fontFamily: val }});
+        showToast('已应用所选字体');
+      }}
+    }}
+
+    function applySize(val) {{
+      if (!val) return;
+      applySpanStyle({{ fontSize: val }});
+      showToast('已设为 ' + val);
+    }}
+
+    function applyColor(hex, isLive = false) {{
+      if (!hex) return;
+      applySpanStyle({{ color: hex }}, {{ skipHistory: isLive }});
+    }}
+
+    function applyBg(val) {{
+      if (val === 'transparent') {{
+        clearStyleProp(['backgroundColor', 'padding', 'borderRadius']);
+        showToast('已清除文字底色');
+      }} else {{
+        applySpanStyle({{ backgroundColor: val, padding: '1px 3px', borderRadius: '2px' }});
+      }}
+    }}
+
+    function applyPreset(kind) {{
+      if (kind === 'dashed') {{
+        applySpanStyle({{
+          color: 'rgb(50, 67, 111)',
+          fontWeight: '700',
+          textDecorationLine: 'underline',
+          textDecorationStyle: 'dashed',
+          textDecorationColor: 'rgb(255, 202, 0)',
+          textDecorationThickness: '2px',
+        }});
+        showToast('已套用：海荔深蓝加粗 + 黄虚线');
+      }} else if (kind === 'wavy') {{
+        applySpanStyle({{
+          color: 'rgb(50, 67, 111)',
+          fontWeight: '700',
+          textDecorationLine: 'underline',
+          textDecorationStyle: 'wavy',
+          textDecorationColor: 'rgb(255, 202, 0)',
+          textDecorationThickness: '2px',
+        }});
+        showToast('已套用：海荔深蓝加粗 + 黄波浪');
+      }} else if (kind === 'goldbg') {{
+        applySpanStyle({{
+          backgroundColor: '#FDF0D8',
+          color: '#2C2C2C',
+          fontWeight: '600',
+          padding: '1px 4px',
+          borderRadius: '2px',
+        }});
+        showToast('已套用：期刊淡金底高亮');
+      }}
+    }}
+
+    function applyBlockProp(prop, val) {{
+      if (!val) return;
+      ensureEditActive();
+      restoreSelection();
+      const el = getActiveElement();
+      if (!el) {{
+        showToast('请先点击要调整的段落');
+        return;
+      }}
+      const block = findClosestBlock(el);
+      if (block) {{
+        pushFmtHistory();
+        block.style[prop] = val;
+        pushFmtHistory();
+        persistCurrentEdit();
+        syncFmtInspector();
+        showToast('已更新当前段落样式');
+      }}
+    }}
+
+    function clearInlineFormat() {{
+      ensureEditActive();
+      const range = restoreSelection();
+      if (!range || range.collapsed) {{
+        showToast('请先选中要清除格式的文字');
+        return;
+      }}
+      const probe = range.cloneContents();
+      if (probe.querySelector && probe.querySelector('img, p, section, table, ul, ol, li, div, br')) {{
+        showToast('请只选中同一段内的纯文字再清除格式（避免误删图片或分段）');
+        return;
+      }}
+      pushFmtHistory();
+      const existing = findExactWrapperSpan(range);
+      const plain = range.toString();
+      const textNode = document.createTextNode(plain);
+      if (existing) {{
+        existing.replaceWith(textNode);
+      }} else {{
+        range.deleteContents();
+        range.insertNode(textNode);
+      }}
+      const newRange = document.createRange();
+      newRange.selectNodeContents(textNode);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+      lastRange = newRange.cloneRange();
+      pushFmtHistory();
+      persistCurrentEdit();
+      syncFmtInspector();
+      showToast('已清除选中文字格式');
+    }}
+
+    document.addEventListener('selectionchange', () => {{
+      if (document.getElementById('fmt-bar').classList.contains('open')) {{
+        syncFmtInspector();
+      }}
+    }});
+    document.getElementById('detail-content').addEventListener('mouseup', syncFmtInspector);
+    document.getElementById('detail-content').addEventListener('keyup', syncFmtInspector);
+    document.getElementById('detail-content').addEventListener('input', () => {{
+      if (fmtHistTimer) clearTimeout(fmtHistTimer);
+      fmtHistTimer = setTimeout(pushFmtHistory, 350);
+    }});
+    document.getElementById('fmt-bar').addEventListener('mouseenter', syncFmtBarTop);
 
     renderKpis();
     renderPills();
