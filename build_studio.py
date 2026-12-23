@@ -159,11 +159,6 @@ def build_studio() -> None:
             ["四大服务+学员案例长图", cfg["assets"]["case_card_long"]["url"]],
             ["企微二维码+品牌名片", cfg["assets"]["qr_footer_long"]["url"]],
         ],
-        "tplAssets": {
-            "sectionNumbers": cfg["assets"]["section_numbers"],
-            "roadmapPin": cfg["assets"]["roadmap_pin_icon"]["url"],
-            "ctaLine": cfg["fixed_texts"]["cta_line"],
-        },
     }
 
     page = render_studio_html(data_payload)
@@ -678,176 +673,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
     @media (max-width: 600px) {{
       .fmt-bar {{ position: static; }}
     }}
-    .detail-stage.with-tpl {{
-      max-width: 1460px;
-    }}
-    /* Xiumi-style Template Component Library */
-    .tpl-backdrop {{
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 78;
-      background: rgba(20, 28, 44, 0.38);
-    }}
-    .tpl-backdrop.open {{ display: block; }}
-    .tpl-panel {{
-      display: none;
-      width: 280px;
-      flex-shrink: 0;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 184px;
-      max-height: calc(100vh - 204px);
-      overflow: hidden;
-      flex-direction: column;
-    }}
-    .tpl-panel.open {{ display: flex; }}
-    .tpl-head {{
-      padding: 12px 14px 8px;
-      border-bottom: 1px solid #F0ECE5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }}
-    .tpl-head h3 {{
-      margin: 0;
-      font-size: 14px;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }}
-    .tpl-close {{
-      border: 1px solid var(--border);
-      background: #FAF9F6;
-      color: var(--muted);
-      border-radius: 4px;
-      width: 24px;
-      height: 24px;
-      cursor: pointer;
-      font-size: 14px;
-      line-height: 1;
-      padding: 0;
-    }}
-    .tpl-close:hover {{ color: var(--navy); border-color: var(--gold); }}
-    .tpl-tip {{
-      padding: 6px 14px 8px;
-      font-size: 11px;
-      color: #7C7362;
-      background: #FAF8F3;
-      border-bottom: 1px solid #F0ECE5;
-      line-height: 1.5;
-    }}
-    .tpl-tabs {{
-      padding: 8px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      border-bottom: 1px solid #F0ECE5;
-    }}
-    .tpl-tab {{
-      border: 1px solid #E2DDD3;
-      background: #FFFFFF;
-      color: var(--slate);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 99px;
-      cursor: pointer;
-      white-space: nowrap;
-    }}
-    .tpl-tab:hover {{ border-color: var(--gold); background: #FDF8EE; }}
-    .tpl-tab.active {{
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #FFFFFF;
-    }}
-    .tpl-list {{
-      padding: 10px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-      min-height: 0;
-    }}
-    .tpl-card {{
-      flex-shrink: 0;
-      border: 1px solid #E8E3DA;
-      border-radius: 8px;
-      background: #FFFFFF;
-      overflow: hidden;
-      cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
-    }}
-    .tpl-card:hover {{
-      border-color: var(--gold);
-      box-shadow: 0 4px 14px rgba(30, 46, 79, 0.09);
-      transform: translateY(-1px);
-    }}
-    .tpl-insert-tag {{
-      font-size: 10px;
-      color: #8A8478;
-      background: transparent;
-      border: 1px solid #E2DDD3;
-      border-radius: 2px;
-      padding: 1px 6px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      transition: all 0.15s ease;
-    }}
-    .tpl-card:hover .tpl-insert-tag {{
-      color: #1A2742;
-      border-color: #A68952;
-      background: #F8F5EE;
-    }}
-    .tpl-card-head {{
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: #FCFBF8;
-      border-bottom: 1px solid #F0ECE5;
-      font-size: 11px;
-      color: #1A2742;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }}
-    .tpl-thumb {{
-      padding: 10px 10px;
-      background: #FFFFFF;
-      pointer-events: none;
-      max-height: 240px;
-      overflow: hidden;
-      position: relative;
-    }}
-    .tpl-thumb-inner {{
-      width: 356px;
-      transform: scale(0.62);
-      transform-origin: top left;
-    }}
-    .tpl-thumb-inner > section {{
-      margin-top: 4px !important;
-      margin-bottom: 4px !important;
-    }}
-    .tpl-thumb img {{ max-width: 100%; }}
-    .tpl-flash {{
-      animation: tplFlash 1.4s ease;
-    }}
-    @keyframes tplFlash {{
-      0% {{ outline: 3px solid #ffca00; outline-offset: 2px; background-color: rgba(253, 240, 216, 0.55); }}
-      100% {{ outline: 3px solid transparent; outline-offset: 2px; background-color: transparent; }}
-    }}
-    .btn.btn-tpl-open {{
-      background: #FDF0D8;
-      border-color: #C9A770;
-      color: #1E2E4F;
-    }}
     #detail-edit-btn {{
       padding: 9px 18px;
       font-size: 14px;
@@ -866,24 +691,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
       background: #FFFFFF;
       color: #1A2742;
       border-color: #C9A770;
-    }}
-    @media (max-width: 1239px) {{
-      .tpl-panel {{
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        max-height: 100vh;
-        height: 100vh;
-        width: min(310px, 88vw);
-        border-radius: 0;
-        z-index: 82;
-        box-shadow: 8px 0 32px rgba(20, 28, 44, 0.24);
-      }}
-      .tpl-thumb-inner {{
-        width: 356px;
-        transform: scale(0.68);
-      }}
     }}
     #detail-content.drop-active {{
       outline: 2.5px dashed #2E6FBF;
@@ -1072,7 +879,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
         </div>
       </div>
       <div class="detail-right">
-        <button class="btn" id="detail-tpl-btn" onclick="toggleTplPanel()">+ 组件模板</button>
         <button class="btn" id="detail-edit-btn" onclick="toggleEdit()">开启直接编辑</button>
         <button class="btn" id="detail-reset-btn" style="display:none;" onclick="resetCurrentEdit()">还原 AI 原稿</button>
         <button class="btn" onclick="downloadStandalone()">下载单篇 .html</button>
@@ -1178,19 +984,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <button class="mini-btn primary" onclick="resetCurrentEdit()">切换为最新 AI 版</button>
     </div>
 
-    <div class="tpl-backdrop" id="tpl-backdrop" onclick="toggleTplPanel(false)"></div>
-
-    <div class="detail-stage" id="detail-stage">
-      <aside class="tpl-panel" id="tpl-panel" aria-label="秀米风组件模板库">
-        <div class="tpl-head">
-          <h3>组件模板库 <span style="font-size:11px;font-weight:500;color:var(--muted);" id="tpl-count"></span></h3>
-          <button class="tpl-close" title="收起组件库" onclick="toggleTplPanel(false)">×</button>
-        </div>
-        <div class="tpl-tip">先点正文里要插入的位置，再点任意模板卡片（未点光标时会自动插在「2026录取捷报」前）；插入后可直接改字，点 ↩ 可撤销。</div>
-        <div class="tpl-tabs" id="tpl-tabs"></div>
-        <div class="tpl-list" id="tpl-list"></div>
-      </aside>
-
+    <div class="detail-stage">
       <div class="phone-frame" id="phone-frame">
         <div class="wx-header">
           <h1 class="wx-title" id="detail-title"></h1>
@@ -1477,7 +1271,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('btn-gold', 'editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
-      toggleTplPanel(false);
       renderDetail();
       document.getElementById('detail-overlay').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -1489,7 +1282,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
         persistCurrentEdit();
       }}
       document.getElementById('fmt-bar').classList.remove('open');
-      toggleTplPanel(false);
       document.getElementById('detail-overlay').classList.remove('open');
       document.body.style.overflow = '';
       currentArticle = null;
@@ -1565,11 +1357,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         syncFmtBarTop();
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
-        if (window.innerWidth >= 1240 && !document.getElementById('tpl-panel').classList.contains('open')) {{
-          toggleTplPanel(true);
-        }}
       }}
-      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字改格式，点左侧卡片插模板');
+      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字即可改字体/字号/颜色/下划线');
     }}
 
     function persistCurrentEdit() {{
@@ -1834,7 +1623,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.addEventListener('keydown', e => {{
       if (e.key === 'Escape') {{
         if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
-        else if (document.getElementById('tpl-panel').classList.contains('open') && window.innerWidth < 1240) toggleTplPanel(false);
         else if (document.getElementById('detail-overlay').classList.contains('open')) closeDetail();
       }}
     }});
@@ -1873,30 +1661,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function syncFmtBarTop() {{
       const bar = document.querySelector('.detail-bar');
       const fmt = document.getElementById('fmt-bar');
-      const tpl = document.getElementById('tpl-panel');
       if (bar && fmt && window.innerWidth > 600) {{
         fmt.style.top = bar.offsetHeight + 'px';
       }} else if (fmt) {{
         fmt.style.top = '';
       }}
-      if (tpl && window.innerWidth >= 1240 && bar) {{
-        const fmtH = (fmt && fmt.classList.contains('open')) ? fmt.offsetHeight : 0;
-        const offset = bar.offsetHeight + fmtH + 16;
-        tpl.style.top = offset + 'px';
-        tpl.style.maxHeight = `calc(100vh - ${{offset + 20}}px)`;
-      }} else if (tpl) {{
-        tpl.style.top = '';
-        tpl.style.maxHeight = '';
-      }}
     }}
-    window.addEventListener('resize', () => {{
-      syncFmtBarTop();
-      const tpl = document.getElementById('tpl-panel');
-      const bd = document.getElementById('tpl-backdrop');
-      if (tpl && bd) {{
-        bd.classList.toggle('open', tpl.classList.contains('open') && window.innerWidth < 1240);
-      }}
-    }});
+    window.addEventListener('resize', syncFmtBarTop);
 
     function rgbToHex(rgb) {{
       if (!rgb) return '#3e3e3e';
@@ -2350,382 +2121,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
       fmtHistTimer = setTimeout(pushFmtHistory, 350);
     }});
     document.getElementById('fmt-bar').addEventListener('mouseenter', syncFmtBarTop);
-
-    // ===== Editorial Private-Bank WeChat-Safe Component Library =====
-    const TPL_CATS = [
-      {{ id: 'all', label: '全部' }},
-      {{ id: 'haili', label: '海荔原版' }},
-      {{ id: 'title', label: '刊头' }},
-      {{ id: 'quote', label: '引语' }},
-      {{ id: 'data', label: '数据与对照' }},
-      {{ id: 'flow', label: '脉络与配图' }},
-      {{ id: 'divider', label: '分隔' }},
-    ];
-    let activeTplCat = 'all';
-
-    function buildTemplates() {{
-      const ta = STUDIO.tplAssets || {{}};
-      const nums = ta.sectionNumbers || {{}};
-      const cta = ta.ctaLine || '欢迎大家咨询海荔高端留学~';
-      const SERIF = "'Songti SC', 'STSong', Georgia, 'Times New Roman', serif";
-      const SANS = "'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif";
-      const secBlock = (no, heading) => {{
-        const info = nums[no] || {{}};
-        const imgTag = info.url
-          ? `<section style="text-align: left; margin-top: 16px; margin-bottom: 8px; line-height: 0; box-sizing: border-box;">`
-            + `<section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: ${{info.width_pct || '30%'}}; height: auto; box-sizing: border-box;">`
-            + `<img src="${{info.url}}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="${{info.data_ratio || '0.65'}}" data-w="${{info.data_w || '435'}}" _width="100%">`
-            + `</section></section>`
-          : '';
-        return `${{imgTag}}<section style="line-height: 2; padding: 0px 2px; font-size: 20px; letter-spacing: 0.5px; color: rgb(26, 39, 66); box-sizing: border-box;">`
-          + `<p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;"><strong style="box-sizing: border-box;">${{heading}}</strong></p></section>`;
-      }};
-      return [
-        // 海荔原版（保留 29 篇实测固定编号图）
-        {{ id: 'hl-01', cat: 'haili', name: '原版章节 01', html: secBlock('01', '在这里填写第一个标题') }},
-        {{ id: 'hl-02', cat: 'haili', name: '原版章节 02', html: secBlock('02', '在这里填写第二个标题') }},
-        {{ id: 'hl-03', cat: 'haili', name: '原版章节 03', html: secBlock('03', '在这里填写第三个标题') }},
-        {{ id: 'hl-04', cat: 'haili', name: '原版章节 04', html: secBlock('04', '在这里填写第四个标题') }},
-        {{ id: 'hl-05', cat: 'haili', name: '原版章节 05', html: secBlock('05', '在这里填写第五个标题') }},
-        {{
-          id: 'hl-cta', cat: 'haili', name: '原版咨询落款（细线）',
-          html: `<section style="margin: 26px 2px 18px; text-align: center; box-sizing: border-box;">`
-            + `<section style="width: 32px; height: 1px; background-color: rgb(166, 137, 82); margin: 0px auto 14px; box-sizing: border-box;"></section>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 17px; line-height: 1.8; letter-spacing: 1px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">${{cta}}</p>`
-            + `</section>`
-        }},
-
-        // 刊头（Monocle / FT / 单读杂志风）
-        {{
-          id: 'ti-watermark', cat: 'title', name: '水印序号章节头',
-          html: `<section style="margin: 24px 2px 14px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px -14px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 46px; line-height: 1; letter-spacing: 2px; color: rgb(234, 228, 218); font-weight: 400; box-sizing: border-box;">01</p>`
-            + `<section style="border-top: 1px solid rgb(26, 39, 66); padding-top: 10px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2.5px; color: rgb(166, 137, 82); font-weight: 600; box-sizing: border-box;">CHAPTER ONE · PERSPECTIVE</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 21px; line-height: 1.45; letter-spacing: 0.6px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">选学校这件事，先看课程里的真实课题</p>`
-            + `</section></section>`
-        }},
-        {{
-          id: 'ti-broadsheet', cat: 'title', name: '报刊双细线刊头',
-          html: `<section style="margin: 24px 2px 16px; border-top: 1px solid rgb(26, 39, 66); border-bottom: 1px solid rgb(222, 216, 206); padding: 12px 0px 14px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 6px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2.4px; color: rgb(134, 132, 127); box-sizing: border-box;">ESSAY · 留学观察</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 20px; line-height: 1.45; letter-spacing: 0.5px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">比排名更值得翻开看的，是一份课程大纲</p>`
-            + `</section>`
-        }},
-        {{
-          id: 'ti-roman', cat: 'title', name: '罗马数字居中章名',
-          html: `<section style="margin: 26px 2px 16px; text-align: center; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 13px; letter-spacing: 4px; color: rgb(166, 137, 82); box-sizing: border-box;">I.</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 19px; line-height: 1.5; letter-spacing: 1px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">大学四年，究竟在练什么</p>`
-            + `<section style="width: 28px; height: 1px; background-color: rgb(166, 137, 82); margin: 12px auto 0px; box-sizing: border-box;"></section>`
-            + `</section>`
-        }},
-        {{
-          id: 'ti-sidebar', cat: 'title', name: '左细线编者标题',
-          html: `<section style="margin: 22px 2px 14px; padding-left: 12px; border-left: 2px solid rgb(26, 39, 66); box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 3px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); box-sizing: border-box;">KEY TAKEAWAY</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 18px; line-height: 1.5; letter-spacing: 0.4px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">第一段实习，不必非得挤进大公司</p>`
-            + `</section>`
-        }},
-
-        // 引语与洞察（私行期刊 / HBR / Monocle）
-        {{
-          id: 'qt-dark', cat: 'quote', name: '深海蓝反白金句页',
-          html: `<section style="margin: 22px 2px; padding: 26px 24px; background-color: rgb(26, 39, 66); box-sizing: border-box;">`
-            + `<section style="border-top: 1px solid rgba(166, 137, 82, 0.72); border-bottom: 1px solid rgba(166, 137, 82, 0.72); padding: 18px 4px; box-sizing: border-box;">`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 17px; line-height: 1.9; letter-spacing: 0.6px; color: rgb(245, 242, 235); text-align: justify; box-sizing: border-box;">“留学本身不保证改变任何人，它给的是让改变发生的条件。有没有把条件用上，差距通常在第三年才显出来。”</p>`
-            + `<p style="margin: 12px 0px 0px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(196, 173, 128); text-align: right; box-sizing: border-box;">HILIGHTEN JOURNAL</p>`
-            + `</section></section>`
-        }},
-        {{
-          id: 'qt-serif', cat: 'quote', name: '大幅衬线开篇引语',
-          html: `<section style="margin: 22px 10px; padding: 18px 0px; border-top: 1px solid rgb(222, 216, 206); border-bottom: 1px solid rgb(222, 216, 206); box-sizing: border-box;">`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 18px; line-height: 1.85; letter-spacing: 0.6px; color: rgb(26, 39, 66); text-align: center; box-sizing: border-box;">真正值得问的，不是孩子去了哪所学校，而是他带着什么问题回来。</p>`
-            + `<p style="margin: 10px 0px 0px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); text-align: center; box-sizing: border-box;">—— 海荔留学顾问札记</p>`
-            + `</section>`
-        }},
-        {{
-          id: 'qt-note', cat: 'quote', name: '私行洞察边注 · NOTE',
-          html: `<section style="margin: 18px 2px; padding: 16px 18px; background-color: rgb(248, 246, 241); border-left: 1.5px solid rgb(166, 137, 82); box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 6px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2.2px; color: rgb(166, 137, 82); font-weight: 700; box-sizing: border-box;">ADVISOR NOTE · 顾问札记</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 15px; line-height: 1.95; letter-spacing: 0.4px; color: rgb(47, 50, 55); text-align: justify; box-sizing: border-box;">做这行十几年，走得最稳的孩子往往不是成绩单最亮眼的，而是大二就知道自己愿意跟哪类难题较劲的人。</p>`
-            + `</section>`
-        }},
-        {{
-          id: 'qt-editor', cat: 'quote', name: '眉批 · 编者按',
-          html: `<section style="margin: 18px 2px; padding-top: 10px; border-top: 1px solid rgb(222, 216, 206); box-sizing: border-box;">`
-            + `<section style="width: 44px; height: 2px; background-color: rgb(26, 39, 66); margin-top: -11px; margin-bottom: 10px; box-sizing: border-box;"></section>`
-            + `<p style="margin: 0px 0px 6px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); font-weight: 600; box-sizing: border-box;">EDITOR'S NOTE · 编者按</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 14px; line-height: 1.9; letter-spacing: 0.4px; color: rgb(72, 74, 78); text-align: justify; box-sizing: border-box;">本文整理自近期与几位海归家长的长谈，删去了具体姓名与院校，保留了对选校、实习与长期规划最有参考价值的判断。</p>`
-            + `</section>`
-        }},
-
-        // 数据与对照（FT / McKinsey 极简风，零编造数字）
-        {{
-          id: 'dt-hero', cat: 'data', name: '关键概念大字卡',
-          html: `<section style="margin: 20px 2px; padding: 20px 18px; background-color: rgb(248, 246, 241); border-top: 1px solid rgb(26, 39, 66); box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); box-sizing: border-box;">KEY HORIZON · 关键周期</p>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SERIF}}; font-size: 42px; line-height: 1.15; letter-spacing: 1px; color: rgb(26, 39, 66); font-weight: 400; box-sizing: border-box;">四年</p>`
-            + `<section style="width: 28px; height: 1px; background-color: rgb(166, 137, 82); margin: 12px 0px 10px; box-sizing: border-box;"></section>`
-            + `<p style="margin: 0px; padding: 0px; font-family: ${{SANS}}; font-size: 13px; line-height: 1.8; color: rgb(72, 74, 78); box-sizing: border-box;">从大一选课、大二暑期摸底，到大四前确定去向——真正拉开差距的往往是中间这两年。</p>`
-            + `</section>`
-        }},
-        {{
-          id: 'dt-trio', cat: 'data', name: '三列指标横排（竖细线）',
-          html: `<section style="margin: 20px 2px; padding: 16px 0px; border-top: 1px solid rgb(222, 216, 206); border-bottom: 1px solid rgb(222, 216, 206); display: flex; flex-direction: row; align-items: stretch; box-sizing: border-box;">`
-            + `<section style="flex: 1; text-align: center; padding: 0px 8px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: rgb(26, 39, 66); line-height: 1.2; box-sizing: border-box;">01</p>`
-            + `<p style="margin: 0px; font-size: 11px; color: rgb(134, 132, 127); letter-spacing: 0.5px; line-height: 1.5; box-sizing: border-box;">入学前<br>看课程资源</p></section>`
-            + `<section style="flex: 1; text-align: center; padding: 0px 8px; border-left: 1px solid rgb(222, 216, 206); border-right: 1px solid rgb(222, 216, 206); box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: rgb(26, 39, 66); line-height: 1.2; box-sizing: border-box;">02</p>`
-            + `<p style="margin: 0px; font-size: 11px; color: rgb(134, 132, 127); letter-spacing: 0.5px; line-height: 1.5; box-sizing: border-box;">大二大三<br>练真实课题</p></section>`
-            + `<section style="flex: 1; text-align: center; padding: 0px 8px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: rgb(26, 39, 66); line-height: 1.2; box-sizing: border-box;">03</p>`
-            + `<p style="margin: 0px; font-size: 11px; color: rgb(134, 132, 127); letter-spacing: 0.5px; line-height: 1.5; box-sizing: border-box;">毕业前<br>做行业校准</p></section>`
-            + `</section>`
-        }},
-        {{
-          id: 'dt-fttable', cat: 'data', name: 'FT 风无竖线对照表',
-          html: `<section style="margin: 20px 2px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 8px; padding: 0px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); box-sizing: border-box;">TABLE 01 · 路径对照</p>`
-            + `<table style="width: 100%; border-collapse: collapse; border-top: 1.5px solid rgb(26, 39, 66); border-bottom: 1px solid rgb(26, 39, 66); font-size: 13px; line-height: 1.7; color: rgb(47, 50, 55); box-sizing: border-box;">`
-            + `<thead><tr style="border-bottom: 1px solid rgb(206, 198, 184); color: rgb(134, 132, 127); font-size: 11px; letter-spacing: 0.6px;">`
-            + `<th style="padding: 9px 6px 8px 0px; text-align: left; font-weight: 600; width: 22%;">维度</th>`
-            + `<th style="padding: 9px 6px 8px; text-align: left; font-weight: 600; width: 39%;">惯性做法</th>`
-            + `<th style="padding: 9px 0px 8px 6px; text-align: left; font-weight: 600; color: rgb(26, 39, 66); width: 39%;">更稳的做法</th></tr></thead>`
-            + `<tbody>`
-            + `<tr style="border-bottom: 1px solid rgb(232, 227, 218);">`
-            + `<td style="padding: 10px 6px 10px 0px; font-weight: 600; color: rgb(26, 39, 66);">选校</td>`
-            + `<td style="padding: 10px 6px; color: rgb(108, 110, 114);">只看综合排名</td>`
-            + `<td style="padding: 10px 0px 10px 6px;">结合课程与行业资源</td></tr>`
-            + `<tr style="border-bottom: 1px solid rgb(232, 227, 218);">`
-            + `<td style="padding: 10px 6px 10px 0px; font-weight: 600; color: rgb(26, 39, 66);">专业</td>`
-            + `<td style="padding: 10px 6px; color: rgb(108, 110, 114);">跟风追热门清单</td>`
-            + `<td style="padding: 10px 0px 10px 6px;">看是否带真实课题训练</td></tr>`
-            + `<tr>`
-            + `<td style="padding: 10px 6px 10px 0px; font-weight: 600; color: rgb(26, 39, 66);">实习</td>`
-            + `<td style="padding: 10px 6px; color: rgb(108, 110, 114);">大四才仓促投递</td>`
-            + `<td style="padding: 10px 0px 10px 6px;">大二暑期先摸清行业</td></tr>`
-            + `</tbody></table></section>`
-        }},
-        {{
-          id: 'dt-vs', cat: 'data', name: '无框双栏对照',
-          html: `<section style="margin: 20px 2px; display: flex; flex-direction: row; gap: 20px; align-items: flex-start; box-sizing: border-box;">`
-            + `<section style="flex: 1; border-top: 1px solid rgb(186, 183, 177); padding-top: 10px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 6px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(134, 132, 127); font-weight: 600; box-sizing: border-box;">MYTH · 常见误区</p>`
-            + `<p style="margin: 0px; font-size: 14px; line-height: 1.85; color: rgb(102, 104, 108); text-align: justify; box-sizing: border-box;">把好学校和好出路划等号，忽视孩子在当地是否真正进入过新圈层。</p></section>`
-            + `<section style="flex: 1; border-top: 1.5px solid rgb(26, 39, 66); padding-top: 10px; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 6px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">REALITY · 更稳判断</p>`
-            + `<p style="margin: 0px; font-size: 14px; line-height: 1.85; color: rgb(47, 50, 55); text-align: justify; box-sizing: border-box;">把选校当起点，提前查清楚企业课题、导师支持和实习通道。</p></section>`
-            + `</section>`
-        }},
-
-        // 脉络与配图（画册 / 私行年报）
-        {{
-          id: 'fl-timeline', cat: 'flow', name: '极细竖向时间轴',
-          html: `<section style="margin: 20px 4px; padding-left: 16px; border-left: 1px solid rgb(213, 204, 188); box-sizing: border-box;">`
-            + [['YEAR 01', '适应与摸底', '熟悉英文写作与课堂节奏，选一门需要动手交付的导论课。'],
-               ['YEAR 02–03', '试错与积累', '通过暑期实习或课题验证方向，弄清楚自己不想做什么也很值钱。'],
-               ['YEAR 04', '校准与落地', '对照真实行业反馈收束选择，整理出有说服力的作品与经历。']].map((row, idx) =>
-              `<section style="margin-bottom: ${{idx === 2 ? '0px' : '16px'}}; position: relative; box-sizing: border-box;">`
-              + `<span style="display: block; width: 6px; height: 6px; background-color: rgb(166, 137, 82); margin-left: -19.5px; margin-bottom: -10px; margin-top: 6px; box-sizing: border-box;"></span>`
-              + `<p style="margin: 0px 0px 2px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 11px; letter-spacing: 1.6px; color: rgb(166, 137, 82); box-sizing: border-box;">${{row[0]}}</p>`
-              + `<p style="margin: 0px 0px 3px; padding: 0px; font-family: ${{SERIF}}; font-size: 15px; font-weight: 700; color: rgb(26, 39, 66); box-sizing: border-box;">${{row[1]}}</p>`
-              + `<p style="margin: 0px; padding: 0px; font-size: 14px; line-height: 1.8; color: rgb(72, 74, 78); text-align: justify; box-sizing: border-box;">${{row[2]}}</p>`
-              + `</section>`
-            ).join('')
-            + `</section>`
-        }},
-        {{
-          id: 'fl-index', cat: 'flow', name: '细线索引清单（01–03）',
-          html: `<section style="margin: 18px 2px; border-top: 1px solid rgb(26, 39, 66); box-sizing: border-box;">`
-            + [['01', '独立负责过一个完整的小模块，能说清前因后果'],
-               ['02', '明白手头这件事对应团队的哪项真实目标'],
-               ['03', '离开之后，仍与带教前辈保持自然的专业往来']].map((row) =>
-              `<section style="display: flex; align-items: baseline; gap: 14px; padding: 12px 0px; border-bottom: 1px solid rgb(232, 227, 218); box-sizing: border-box;">`
-              + `<span style="font-family: Georgia, 'Times New Roman', serif; font-size: 16px; color: rgb(166, 137, 82); flex-shrink: 0; letter-spacing: 0.5px;">${{row[0]}}</span>`
-              + `<p style="margin: 0px; padding: 0px; font-size: 14px; line-height: 1.85; color: rgb(47, 50, 55); text-align: justify; box-sizing: border-box;">${{row[1]}}</p>`
-              + `</section>`
-            ).join('')
-            + `</section>`
-        }},
-        {{
-          id: 'fl-gallery', cat: 'flow', name: '画廊配图框 + 编号图注',
-          html: `<section style="margin: 20px 2px; box-sizing: border-box;">`
-            + `<section style="padding: 34px 16px; border: 1px solid rgb(222, 216, 206); background-color: rgb(248, 246, 241); text-align: center; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 11px; letter-spacing: 2px; color: rgb(166, 137, 82); box-sizing: border-box;">IMAGE FRAME</p>`
-            + `<p style="margin: 0px; font-size: 12px; color: rgb(134, 132, 127); line-height: 1.7; box-sizing: border-box;">拖入横幅纪实照片替换（建议无正脸、无水印）</p></section>`
-            + `<p style="margin: 8px 0px 0px; padding: 0px; font-family: ${{SANS}}; font-size: 11px; letter-spacing: 0.4px; color: rgb(134, 132, 127); line-height: 1.6; box-sizing: border-box;">`
-            + `<span style="font-family: Georgia, 'Times New Roman', serif; color: rgb(166, 137, 82); letter-spacing: 1px; margin-right: 6px;">FIG. 01</span>此处填写简洁图注与版权来源</p>`
-            + `</section>`
-        }},
-        {{
-          id: 'fl-colophon', cat: 'flow', name: '私行顾问落款信笺',
-          html: `<section style="margin: 24px 2px; padding: 20px 18px; background-color: rgb(248, 246, 241); border-top: 1px solid rgb(26, 39, 66); border-bottom: 1px solid rgb(222, 216, 206); text-align: center; box-sizing: border-box;">`
-            + `<p style="margin: 0px 0px 6px; font-family: ${{SANS}}; font-size: 10px; letter-spacing: 2.6px; color: rgb(166, 137, 82); font-weight: 600; box-sizing: border-box;">PRIVATE CONSULTATION</p>`
-            + `<p style="margin: 0px 0px 8px; font-family: ${{SERIF}}; font-size: 16px; line-height: 1.6; letter-spacing: 0.6px; color: rgb(26, 39, 66); font-weight: 700; box-sizing: border-box;">海荔留学 · 一对一路径梳理</p>`
-            + `<p style="margin: 0px; font-size: 12px; line-height: 1.85; color: rgb(110, 110, 112); box-sizing: border-box;">如需结合孩子当前年级与背景聊一遍四年方案，可在文末扫码联系顾问老师。</p>`
-            + `</section>`
-        }},
-
-        // 分隔（美术馆留白级）
-        {{
-          id: 'dv-brass', cat: 'divider', name: '短黄铜细线',
-          html: `<section style="margin: 24px 0px; text-align: center; box-sizing: border-box;">`
-            + `<section style="width: 32px; height: 1px; background-color: rgb(166, 137, 82); margin: 0px auto; box-sizing: border-box;"></section></section>`
-        }},
-        {{
-          id: 'dv-double', cat: 'divider', name: '报刊双细线',
-          html: `<section style="margin: 24px 2px; box-sizing: border-box;">`
-            + `<section style="height: 1px; background-color: rgb(26, 39, 66); margin-bottom: 3px; box-sizing: border-box;"></section>`
-            + `<section style="height: 1px; background-color: rgb(222, 216, 206); box-sizing: border-box;"></section></section>`
-        }},
-        {{
-          id: 'dv-section', cat: 'divider', name: '古典分节符 §',
-          html: `<section style="margin: 24px 0px; text-align: center; line-height: 1; box-sizing: border-box;">`
-            + `<span style="display: inline-block; width: 24px; height: 1px; background-color: rgb(213, 204, 188); vertical-align: middle; box-sizing: border-box;"></span>`
-            + `<span style="display: inline-block; margin: 0px 12px; font-family: Georgia, 'Times New Roman', serif; font-size: 14px; color: rgb(166, 137, 82); vertical-align: middle; box-sizing: border-box;">§</span>`
-            + `<span style="display: inline-block; width: 24px; height: 1px; background-color: rgb(213, 204, 188); vertical-align: middle; box-sizing: border-box;"></span></section>`
-        }},
-      ];
-    }}
-
-    const TPL_LIST = buildTemplates();
-
-    function renderTplPanel() {{
-      const tabsEl = document.getElementById('tpl-tabs');
-      const listEl = document.getElementById('tpl-list');
-      const countEl = document.getElementById('tpl-count');
-      if (!tabsEl || !listEl) return;
-      tabsEl.innerHTML = TPL_CATS.map(c =>
-        `<button class="tpl-tab ${{c.id === activeTplCat ? 'active' : ''}}" onclick="setTplCat('${{c.id}}')">${{escapeHtml(c.label)}}</button>`
-      ).join('');
-      const items = activeTplCat === 'all' ? TPL_LIST : TPL_LIST.filter(t => t.cat === activeTplCat);
-      if (countEl) countEl.textContent = `(${{items.length}})`;
-      listEl.innerHTML = items.map(t => `
-        <div class="tpl-card" data-tpl-id="${{t.id}}" onclick="insertTemplate('${{t.id}}')">
-          <div class="tpl-card-head">
-            <span>${{escapeHtml(t.name)}}</span>
-            <span class="tpl-insert-tag">插入</span>
-          </div>
-          <div class="tpl-thumb">
-            <div class="tpl-thumb-inner">${{t.html}}</div>
-          </div>
-        </div>
-      `).join('');
-      // Auto-size each miniature preview height neatly (re-run when remote imgs finish loading)
-      const fitThumb = (thumb) => {{
-        const inner = thumb.firstElementChild;
-        if (!inner) return;
-        const scale = window.innerWidth < 1240 ? 0.68 : 0.62;
-        const h = Math.ceil(inner.scrollHeight * scale) + 28;
-        thumb.style.height = Math.max(46, Math.min(240, h)) + 'px';
-      }};
-      listEl.querySelectorAll('.tpl-thumb').forEach(thumb => {{
-        fitThumb(thumb);
-        thumb.querySelectorAll('img').forEach(img => {{
-          if (!img.complete) img.addEventListener('load', () => fitThumb(thumb), {{ once: true }});
-        }});
-      }});
-    }}
-
-    function setTplCat(catId) {{
-      activeTplCat = catId;
-      renderTplPanel();
-    }}
-
-    function toggleTplPanel(force) {{
-      const panel = document.getElementById('tpl-panel');
-      const stage = document.getElementById('detail-stage');
-      const btn = document.getElementById('detail-tpl-btn');
-      const bd = document.getElementById('tpl-backdrop');
-      if (!panel) return;
-      const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
-      panel.classList.toggle('open', open);
-      if (stage) stage.classList.toggle('with-tpl', open);
-      if (btn) btn.classList.toggle('btn-tpl-open', open);
-      if (bd) bd.classList.toggle('open', open && window.innerWidth < 1240);
-      if (open) {{
-        renderTplPanel();
-        syncFmtBarTop();
-      }}
-    }}
-
-    function insertTemplate(id) {{
-      const tpl = TPL_LIST.find(t => t.id === id);
-      if (!tpl || !currentArticle) return;
-      ensureEditActive();
-      pushFmtHistory();
-
-      const root = document.getElementById('detail-content');
-      const rootSec = root.firstElementChild || root;
-      const wrap = document.createElement('section');
-      wrap.setAttribute('style', 'box-sizing: border-box;');
-      wrap.innerHTML = tpl.html;
-
-      const spacer = document.createElement('p');
-      spacer.setAttribute('style', 'white-space: normal; margin: 0px; padding: 0px; line-height: 2; font-size: 16px; box-sizing: border-box;');
-      spacer.innerHTML = '&nbsp;';
-
-      // Determine insertion point: right after active paragraph/block (never splitting inline spans or tables),
-      // or before fixed ending (2026录取捷报 image), or append
-      let anchor = null;
-      if (lastRange && root.contains(lastRange.startContainer)) {{
-        let node = lastRange.startContainer.nodeType === 1 ? lastRange.startContainer : lastRange.startContainer.parentElement;
-        const tbl = node && node.closest ? node.closest('table') : null;
-        if (tbl && root.contains(tbl)) {{
-          node = tbl;
-        }} else {{
-          while (node && node !== rootSec && node !== root) {{
-            if (['P', 'H1', 'H2', 'H3', 'DIV', 'TABLE'].includes(node.tagName)) break;
-            node = node.parentElement;
-          }}
-          if (node === rootSec || node === root) {{
-            node = lastRange.startContainer.nodeType === 1 ? lastRange.startContainer : lastRange.startContainer.parentElement;
-            while (node && node.parentElement && node.parentElement !== rootSec && node.parentElement !== root) {{
-              node = node.parentElement;
-            }}
-          }}
-        }}
-        if (node && node !== root && node !== rootSec && root.contains(node)) {{
-          anchor = node;
-        }}
-      }}
-
-      if (anchor && anchor.parentElement) {{
-        anchor.insertAdjacentElement('afterend', spacer);
-        anchor.insertAdjacentElement('afterend', wrap);
-      }} else {{
-        // Insert before fixed ending (2026录取捷报 image) if present
-        const offerImg = rootSec.querySelector('img[src*="c330e0b0"]');
-        let endingBlock = null;
-        if (offerImg) {{
-          let node = offerImg;
-          while (node && node.parentElement && node.parentElement !== rootSec && node.parentElement !== root) {{
-            node = node.parentElement;
-          }}
-          if (node && node.parentElement === rootSec) endingBlock = node;
-        }}
-        if (endingBlock) {{
-          endingBlock.insertAdjacentElement('beforebegin', wrap);
-          endingBlock.insertAdjacentElement('beforebegin', spacer);
-        }} else {{
-          rootSec.appendChild(wrap);
-          rootSec.appendChild(spacer);
-        }}
-      }}
-
-      // Persist clean HTML BEFORE adding temporary visual flash class
-      persistCurrentEdit();
-      pushFmtHistory();
-
-      wrap.classList.add('tpl-flash');
-      setTimeout(() => wrap.classList.remove('tpl-flash'), 1450);
-      wrap.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
-
-      if (window.innerWidth < 1240) toggleTplPanel(false);
-      showToast(`已插入「${{tpl.name}}」（点文字即可编辑，↩ 可撤销）`);
-    }}
 
     renderKpis();
     renderPills();
