@@ -1,15 +1,15 @@
 {
-  "title": "2027 年 1 月美国移民排期大进，EB-3 一次往前推了 17 个月：留美家庭该看懂什么？",
+  "title": "2027 年 1 月美国移民排期：EB-3 表 A 前进约 17 个月，表 B 变了吗？",
   "category": "三大点",
   "cover": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg",
   "opening_subtitle": "留美家庭别忽略绿卡排期回退",
-  "hook": "“排期大进更防年中回退，尽早锁住优先日才是留美关键。”",
+  "hook": "“表 A 前进不等于递件日期改变，境内申请还要查当月用表。”",
   "blocks": [
     {
       "type": "paragraph",
       "lines": [
-        "美国国务院（DOS）最新放出了 **2027 年 1 月移民排期公告（Visa Bulletin）**。在美工作了好几年的华人工程师群里一下热闹起来——中国大陆出生的职业移民表 A（最终裁定日），这个月好几个类别都走出了久违的大跨步。",
-        "中国大陆出生申请人的 EB-3 第三优先（不含 Other Workers）表 A 截止日比上月推进约 17 个月。**排期移动不改变移民资格，也不等同于境内递件日期同步推进。**"
+        "美国国务院（DOS）最新发布了 **2027 年 1 月移民排期公告（Visa Bulletin）**。这一期最受关注的，是中国大陆出生申请人的职业移民表 A（最终裁定日）——其中 **EB-3 第三优先（技术工人／专业人员，不含 Other Workers）表 A 一次往前推进了约 17 个月**。",
+        "不过看到排期大幅前进先别急着下结论：**排期表只反映签证名额的分配进度，不改变个人移民资格，也不意味着在美国境内递交身份调整申请（I-485）的日期同步前移。** 把表 A、表 B 和移民局当月用表三层逻辑看清楚，才能判断这波变动跟自家规划有没有关系。"
       ]
     },
     {
@@ -19,7 +19,7 @@
       "items": [
         {
           "value": "+17个月",
-          "label": "EB-3 技术",
+          "label": "EB-3 技术/专业",
           "note": "2023-06-22"
         },
         {
@@ -61,7 +61,7 @@
           "2023-01-01（维持不变）"
         ],
         [
-          "EB-3 技术",
+          "EB-3 技术工人／专业人员",
           "2023-06-22（前进约 17 个月）",
           "2024-04-01（维持不变）"
         ],
@@ -83,23 +83,27 @@
       "items": [
         {
           "label": "美国国务院｜2027 年 1 月排期",
-          "url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html"
+          "url": "https://travel.state.gov/content/dam/visas/Bulletins/visabulletin_January2027.pdf#page=4"
         },
         {
           "label": "美国国务院｜2026 年 12 月排期",
-          "url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html"
+          "url": "https://travel.state.gov/content/dam/visas/Bulletins/visabulletin_December2026_vF.pdf#page=4"
         },
         {
           "label": "USCIS｜境内递件当月用表",
           "url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin"
+        },
+        {
+          "label": "USCIS｜F-1 学生的 OPT 及延期资格",
+          "url": "https://www.uscis.gov/opt"
         }
       ]
     },
     {
       "type": "paragraph",
       "lines": [
-        "亲属移民那边几乎没怎么动，只有绿卡配偶及未成年子女（F2A）表 A 往前挪了 30 天到 2026 年 12 月 22 日，其余 F1、F2B、F3、F4 原地踏步。**这一轮真正的重点全在职业移民**。",
-        "这里有个实操细节必须拎清楚：国务院每月发的是表 A 和表 B 两套日子，但人在美国境内能不能在 1 月递交 I-485 调整身份，**得看美国移民局（USCIS）随后在官网公布的当月开关（Adjustment of Status Filing Charts）**，千万别只看一张表就盲目寄材料。"
+        "上表聚焦中国大陆出生申请人的职业移民排期（亲属移民另属不同队列）。看表时一定要盯紧一个关键细节：美国国务院虽然同时公布表 A 和表 B，但**在美国境内递交 I-485 身份调整，必须按美国移民局（USCIS）当月官网指定的用表执行**。",
+        "USCIS 已明确公布：**2027 年 1 月，境内职业移民身份调整申请统一使用表 B。** 对照上表就能发现，中国大陆出生职业移民类别的表 B 截止日并没有随表 A 同步推进；而且这份用表安排仅适用于 2027 年 1 月，不能在 2026 年 12 月提前套用，即便优先日符合，也仍须满足其他境内递件条件。"
       ]
     },
     {
@@ -115,14 +119,14 @@
     {
       "type": "paragraph",
       "lines": [
-        "EB-3 第三优先（不含 Other Workers）的中国大陆出生申请人表 A 截止日，从 2022 年 1 月 22 日推进至 2023 年 6 月 22 日。表 B 仍是 2024 年 4 月 1 日。",
+        "这期 EB-3 第三优先（不含 Other Workers）中国大陆出生申请人表 A 截止日，从 2022 年 1 月 22 日推进至 2023 年 6 月 22 日，表 B 则继续停留在 2024 年 4 月 1 日。",
         "一旦这波大进把大量积压申请激活、名额消耗过快，国务院在公告里也提前打了预防针：**后面几个月完全有可能停滞，甚至出现排期倒退（Retrogression）**。有截止日的类别，优先日必须**早于**相应表列日期，等于截止日也不算排到。能否在美国境内递交 I-485，还要按 USCIS 当月指定用表及个人资格判断。"
       ]
     },
     {
       "type": "quote_box",
       "lead": "再看一眼表上的“快慢倒挂”。",
-      "text": "眼下 **EB-3 技术类表 A（2023 年 6 月）反倒比要求硕士或更高学位的 EB-2（2022 年 4 月）快了一年零两个月**。以前出现这种倒挂时，不少办了 EB-2 的人会扎堆办“降级”去抢 EB-3 跑道，结果没过半年又把 EB-3 挤慢了——要不要动，一定让专业律师结合雇主意愿评估。",
+      "text": "仅比较中国大陆出生申请人的表 A 截止日：EB-3 技术工人和专业人员为 2023 年 6 月 22 日，EB-2 为 2022 年 4 月 1 日。**类别不同，资格要求也不同，不能仅凭排期决定换类别。**",
       "tone": "peach"
     },
     {
@@ -148,7 +152,7 @@
         {
           "num": "01",
           "title": "靠自己找工作留美的学生：专业优先盯紧 STEM 名单",
-          "desc": "绿卡排期是后话，毕业先得留得下来。非 STEM 专业毕业只有 1 年 OPT，抽不中 H-1B 很难办；**STEM 认证专业有最长 3 年 OPT**，符合条件的学生可申请 24 个月 STEM OPT 延期；它既不保证参加固定次数的 H-1B 抽签，也不保证雇主提供移民担保。"
+          "desc": "OPT 是与所学专业相关的实践训练授权，不是签证。符合资格的 F-1 学生可申请最长 12 个月 OPT；符合条件的 STEM 学位持有人还可另行申请 24 个月延期。这不保证就业、H-1B 或雇主移民担保。"
         },
         {
           "num": "02",

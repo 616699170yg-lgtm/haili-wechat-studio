@@ -30,7 +30,11 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
       font-size: 13px;
     }
-    .toolbar .meta { display: flex; align-items: center; gap: 10px; }
+    .toolbar .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    @media (max-width: 422px) {
+      body { padding-inline: 0; }
+      .toolbar { margin-inline: 0; padding: 8px; }
+    }
     .badge {
       padding: 2px 9px;
       border-radius: 3px;
@@ -89,7 +93,7 @@
       font-size: 21px;
       font-weight: 700;
       line-height: 1.45;
-      color: #191919;
+      color: #000000;
       margin: 0 0 8px;
     }
     .wx-sub {
@@ -101,6 +105,8 @@
       position: fixed;
       z-index: 1200;
       display: none;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 16px);
       gap: 6px;
       padding: 6px 8px;
       background: rgba(24, 34, 56, 0.95);
@@ -147,22 +153,23 @@
       <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 点击正文任意配图可直接换图（复制时不含本标题栏）</p>
     </div>
     <div id="article-root">
-<section data-hl-theme="navy" style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; font-weight: 400; text-align: justify; font-size: 16px; color: rgb(62, 62, 62); text-autospace: normal;">
+<section data-hl-theme="navy" style="letter-spacing: 0px; overflow-wrap: anywhere; box-sizing: border-box; font-style: normal; font-weight: 400; text-align: justify; font-size: 16px; color: #000000; text-autospace: normal;">
   <section style="line-height: 0; text-align: center; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/4e8fa735636481e048283b21e11b62b5-sz_3967741.gif" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.3832998" data-w="994" _width="100%">
     </section>
   </section>
-  <section style="text-align: center; color: #32436F; letter-spacing: 0.5px; line-height: 2; padding: 4px 2px 0px; box-sizing: border-box;">
-    <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">“学校、专业、能力、实习、规划，五环扣紧才算把这四年过值。”</strong></p>
+  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 0px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0px; line-break: strict; text-wrap: balance; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">"留学四年，孩子能带回什么”</strong></p>
+  <section data-hl-card="1" style="text-align: center; color: #32436F; letter-spacing: 0.5px; line-height: 2; margin: 14px 2px 0px; background-color: #F3F5FA; padding: 16px; border-radius: 6px; box-sizing: border-box;">
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">“选校、专业、能力、实习和规划，决定这四年能带回什么。”</strong></p>
   </section>
   <p style="white-space: normal; margin: 0px; padding: 0px; line-height: 2; font-size: 16px; box-sizing: border-box;">&nbsp;</p>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">这句话是一位妈妈说的。孩子刚回来半年，她坐在我对面，语气挺平静，但你能听出来，心里多少有点不是滋味。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">很多家庭送孩子出国读本科，最担心的其实不是花钱，而是四年读完回到家，学位稳稳拿到了、口语流利了不少，可坐下来聊未来时，却总觉得孩子跟当年出国前差不多，说不上到底少了什么。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">孩子本身挺争气的——没出什么岔子，学位稳稳拿到了，口语也流利了不少。可她说，坐下来聊以后，总觉得<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">跟当年差不多</strong>，说不上到底少了点什么。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">为什么同样花几十万出去读书，有人四年后脱胎换骨，有人只是换了个城市继续上课？</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">我们做这行十几年，类似的话听过不少。每次我都想说一句：<strong data-hl-t="hl" style="color: #32436F; font-weight: 700; border-bottom: 2px dashed #E6B022; padding-bottom: 1px; box-sizing: border-box;">留学本身不保证改变任何人，它给的是让改变发生的条件</strong>。能不能接住，要看下面这<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">五件事怎么咬合在一起</strong>。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">说到底，<strong data-hl-t="hl" style="color: #32436F; font-weight: 700; border-bottom: 2px dashed #E6B022; padding-bottom: 1px; box-sizing: border-box;">留学本身不保证改变任何人，它给的是让改变发生的条件</strong>。能不能真正把这笔投入接住，关键看下面这<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">五件事怎么咬合在一起</strong>。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>
   <section data-hl-sec="01" data-hl-sec-style="xiumi_sprite" style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
@@ -179,26 +186,26 @@
         <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">
       </section>
     </section>
-    <section style="text-align: center; font-size: 11.5px; color: #8a8a8a; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
+    <section style="text-align: center; font-size: 11.5px; color: #32436F; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
       <p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">图源：Ajay Suresh · CC BY 2.0</p>
     </section>
   </section>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">每到选校季，家长坐下来第一句话多半是：“这个学校排名怎么样？”</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">每到选校季，很多家庭最先问的一句多半是：“这个学校排名怎么样？”</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">排名当然要看，它能帮孩子解决一块<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">敲门砖</strong>。可它回答不了另一件事：这所学校到底能不能<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">接住你孩子接下来四年的成长</strong>。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">说句实在的，我们见过孩子进了排名很靠前的学校，四年下来整个人反倒缩着——学校的资源重头放在博士和研究上，<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">本科生没多少存在感</strong>；也见过孩子去了排名没那么显眼的学校，因为选对了专业项目，大三就跟着老师跑调研、做项目，毕业时手里已经攥着<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">能拿得出手的成果</strong>。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">实际读下来，经常能看到两种反差：一类学生进了综合排名很靠前的名校，四年下来却总觉得融不进去——学校把重头资源放在博士培养和科研产出上，<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">本科生在院系里存在感不高</strong>；另一类学生去了排名没那么显眼的学校，但挑对了专业项目，大三就跟着教授跑调研、做项目，毕业时手里已经攥着<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">能拿得出手的成果</strong>。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;"><strong data-hl-t="hl" style="color: #32436F; font-weight: 700; border-bottom: 2px dashed #E6B022; padding-bottom: 1px; box-sizing: border-box;">挑学校，除了看名气，还得看这个项目的资源跟孩子的方向对不对得上</strong>。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>
   <section data-hl-card="1" style="margin: 16px 2px 18px; box-sizing: border-box;">
     <section style="padding: 0px 14px; margin-bottom: -11px; position: relative; z-index: 1; box-sizing: border-box;">
-      <span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid #EAC5B4; color: #B54A2B; font-weight: 700; box-sizing: border-box;">家长可以自查一句</span>
+      <span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid #EAC5B4; color: #32436F; font-weight: 700; box-sizing: border-box;">家长可以自查一句</span>
     </section>
     <section style="border: 1px solid #EAC5B4; padding: 18px 15px 13px; background-color: #FDF2EC; border-radius: 6px; box-sizing: border-box;">
-      <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">眼下孩子能不能大致说清楚，自己想在哪个方向上花四年？如果<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">连个轮廓都没有</strong>，单靠一张排名表往里填，后面多半要走弯路。</p>
+      <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #000000; text-align: justify; box-sizing: border-box;">眼下孩子能不能大致说清楚，自己想在哪个方向上花四年？如果<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">连个轮廓都没有</strong>，单靠一张排名表往里填，后面多半要走弯路。</p>
     </section>
   </section>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
@@ -219,7 +226,7 @@
         <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">
       </section>
     </section>
-    <section style="text-align: center; font-size: 11.5px; color: #8a8a8a; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
+    <section style="text-align: center; font-size: 11.5px; color: #32436F; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
       <p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">图源：Patrick Gillespie · CC BY 2.0</p>
     </section>
   </section>
@@ -234,7 +241,7 @@
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>
   <section data-hl-card="1" style="margin: 14px 2px 18px; background-color: #FAF5EC; border: 1px solid #E5D6BF; border-left: 4px solid #9C6523; border-radius: 4px; padding: 14px 16px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;"><strong style="color: #9C6523; box-sizing: border-box;">这话听着直白，但挺实在。</strong> 专业选偏了，转专业当然来得及，可每转一次都要搭进去时间和学费。<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">早一点摸清情况</strong>，哪怕只有七八分把握，也比大二突然犯迷糊强得多。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #000000; text-align: justify; box-sizing: border-box;"><strong style="color: #32436F; box-sizing: border-box;">这话听着直白，但挺实在。</strong> 专业选偏了，转专业当然来得及，可每转一次都要搭进去时间和学费。<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">早一点摸清情况</strong>，哪怕只有七八分把握，也比大二突然犯迷糊强得多。</p>
   </section>
   <section data-hl-sec="03" data-hl-sec-style="xiumi_sprite" style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
     <section style="text-align: left; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
@@ -245,7 +252,7 @@
     <p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: #32436F; font-weight: 700; box-sizing: border-box;">有些能力，课堂真的教不出来</p>
   </section>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">跟家长聊能力，我最爱问一个具体场景：孩子一个人在海外碰到麻烦事——租房押金被扣、选课出了岔子、小组作业里有人甩锅，他能不能自己把事情<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">扛下来、处理妥当</strong>？</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">判断能力有没有真正长出来，有一个很具体的场景：孩子一个人在海外碰到麻烦事——租房押金被扣、选课出了岔子、小组作业里有人甩锅，他能不能自己把事情<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">扛下来、处理妥当</strong>？</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">这种本事，哪门必修课都不会考。它是在一次次<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">“自己去面对”</strong>的过程里长出来的。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
@@ -268,7 +275,7 @@
         <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">
       </section>
     </section>
-    <section style="text-align: center; font-size: 11.5px; color: #8a8a8a; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
+    <section style="text-align: center; font-size: 11.5px; color: #32436F; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
       <p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">图源：Bechology · CC BY 4.0</p>
     </section>
   </section>
@@ -283,7 +290,7 @@
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">很多家长会问，孩子当地找不到实习，家里要不要提前托关系安排好？我的建议是可以帮着牵线了解信息，但<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">别全包办</strong>。自己改简历、自己发邮件、自己面试碰壁，本身就是这段经历里最值钱的部分。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">很多家长会问，孩子在当地找不到实习，家里要不要提前托关系安排好？更稳妥的做法是可以帮着牵线了解信息，但<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">别全包办</strong>。自己改简历、自己发邮件、自己面试碰壁，本身就是这段经历里最值钱的部分。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>
   <section data-hl-sec="05" data-hl-sec-style="xiumi_sprite" style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
@@ -307,59 +314,59 @@
   <section data-hl-card="1" style="letter-spacing: 0.3px; line-height: 1.75; padding: 0px 2px; margin: 12px 0px 18px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px 0px 8px; padding: 0px; font-size: 15.5px; font-weight: 700; color: #32436F; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">同样出国四年，两种常见走法</p>
     <table style="width: 100%; border-collapse: collapse; border: 1px solid #E5D6BF; box-sizing: border-box;">
-      <tr data-hl-t="bg" style="background-color: #32436F; box-sizing: border-box;">
-        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid #32436F; width: 25%; box-sizing: border-box;">类别</th>
-        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid #32436F; width: 37.5%; box-sizing: border-box;">换个地方继续上学</th>
-        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid #32436F; width: 37.5%; box-sizing: border-box;">真正打开了局面</th>
+      <tr data-hl-t="bg" style="background-color: #F2E7D5; box-sizing: border-box;">
+        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #32436F; text-align: left; border: 1px solid #32436F; width: 25%; box-sizing: border-box;">类别</th>
+        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #32436F; text-align: left; border: 1px solid #32436F; width: 37.5%; box-sizing: border-box;">换个地方继续上学</th>
+        <th style="padding: 8px 6px; font-size: 12.5px; font-weight: 700; color: #32436F; text-align: left; border: 1px solid #32436F; width: 37.5%; box-sizing: border-box;">真正打开了局面</th>
       </tr>
-      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">学校</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #555555; vertical-align: top; width: 37.5%; box-sizing: border-box;">只盯排名，听着好听就行</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 37.5%; box-sizing: border-box;">找到跟自己方向对得上的项目与资源</td></tr>
-      <tr style="background-color: #FAF5EC; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">专业</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #555555; vertical-align: top; width: 37.5%; box-sizing: border-box;">凭感觉挑，或全听家长拍板</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 37.5%; box-sizing: border-box;">提前摸清毕业去向再选，调整也有依据</td></tr>
-      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">能力</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #555555; vertical-align: top; width: 37.5%; box-sizing: border-box;">考试还行，遇事仍等家里拍板</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 37.5%; box-sizing: border-box;">扛过真实麻烦，自己能拿主意、能收尾</td></tr>
-      <tr style="background-color: #FAF5EC; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">实习</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #555555; vertical-align: top; width: 37.5%; box-sizing: border-box;">大三才想起来，起步晚选择窄</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 37.5%; box-sizing: border-box;">大一暑假就先踩进去，越试越清楚</td></tr>
-      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">规划</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #555555; vertical-align: top; width: 37.5%; box-sizing: border-box;">毕业季才开始海投，被动等结果</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 37.5%; box-sizing: border-box;">大二先有轮廓，后面每一步都往一处使劲</td></tr>
+      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">学校</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">只盯排名，听着好听就行</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">找到跟自己方向对得上的项目与资源</td></tr>
+      <tr style="background-color: #FAF5EC; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">专业</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">凭感觉挑，或全听家长拍板</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">提前摸清毕业去向再选，调整也有依据</td></tr>
+      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">能力</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">考试还行，遇事仍等家里拍板</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">扛过真实麻烦，自己能拿主意、能收尾</td></tr>
+      <tr style="background-color: #FAF5EC; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">实习</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">大三才想起来，起步晚选择窄</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">大一暑假就先踩进去，越试越清楚</td></tr>
+      <tr style="background-color: #ffffff; box-sizing: border-box;"><td data-hl-t="fg" style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; font-weight: 700; color: #32436F; vertical-align: top; width: 25%; line-height: 1.6; box-sizing: border-box;">规划</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">毕业季才开始海投，被动等结果</td><td style="padding: 9px 6px; border: 1px solid #E5D6BF; font-size: 13px; line-height: 1.65; color: #000000; vertical-align: top; width: 37.5%; box-sizing: border-box;">大二先有轮廓，后面每一步都往一处使劲</td></tr>
     </table>
   </section>
   <section data-hl-card="1" style="margin: 14px 2px 18px; padding: 16px 14px; background-color: #FDF5E2; border: 1px solid #E7CD96; border-radius: 6px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px 0px 12px; padding: 0px 0px 8px; border-bottom: 1px dashed #E7CD96; font-size: 15.5px; font-weight: 700; color: #32436F; letter-spacing: 0.5px; box-sizing: border-box;">想把这四年过值，家长可以盯住这三个节点</p>
     <section style="display: flex; flex-flow: row; align-items: stretch; margin: 0px; box-sizing: border-box;">
       <section style="flex: 0 0 28px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
-        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #32436F; color: #ffffff; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">1</section>
+        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #F6E5BE; color: #32436F; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">1</section>
         <section style="flex: 1 1 auto; width: 2px; background-color: #E7CD96; min-height: 18px; box-sizing: border-box;"></section>
       </section>
       <section style="flex: 1 1 0%; padding: 0px 0px 14px 10px; box-sizing: border-box;">
         <section style="margin-bottom: 4px; box-sizing: border-box;">
-          <span style="display: inline-block; background-color: #F6E5BE; color: #AF6E11; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">入学前 · 选校选专业那阵</span>
+          <span style="display: inline-block; background-color: #F6E5BE; color: #32436F; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">入学前 · 选校选专业那阵</span>
         </section>
-        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">先看孩子能不能讲出个<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">大方向</strong>，再看学校的<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">项目和师资</strong>能不能接住他想走的路，别光拿一张排名表当菜单。</p>
+        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #000000; text-align: justify; box-sizing: border-box;">先看孩子能不能讲出个<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">大方向</strong>，再看学校的<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">项目和师资</strong>能不能接住他想走的路，别光拿一张排名表当菜单。</p>
       </section>
     </section>
     <section style="display: flex; flex-flow: row; align-items: stretch; margin: 0px; box-sizing: border-box;">
       <section style="flex: 0 0 28px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
-        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #32436F; color: #ffffff; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">2</section>
+        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #F6E5BE; color: #32436F; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">2</section>
         <section style="flex: 1 1 auto; width: 2px; background-color: #E7CD96; min-height: 18px; box-sizing: border-box;"></section>
       </section>
       <section style="flex: 1 1 0%; padding: 0px 0px 14px 10px; box-sizing: border-box;">
         <section style="margin-bottom: 4px; box-sizing: border-box;">
-          <span style="display: inline-block; background-color: #F6E5BE; color: #AF6E11; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">大二前后 · 别一直窝在教室里</span>
+          <span style="display: inline-block; background-color: #F6E5BE; color: #32436F; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">大二前后 · 别一直窝在教室里</span>
         </section>
-        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">大一结束的暑假就可以迈出第一步，机会小一点没关系，关键是<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">先碰真实的活</strong>。选课也别只挑好拿高分的课。</p>
+        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #000000; text-align: justify; box-sizing: border-box;">大一结束的暑假就可以迈出第一步，机会小一点没关系，关键是<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">先碰真实的活</strong>。选课也别只挑好拿高分的课。</p>
       </section>
     </section>
     <section style="display: flex; flex-flow: row; align-items: stretch; margin: 0px; box-sizing: border-box;">
       <section style="flex: 0 0 28px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
-        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #32436F; color: #ffffff; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">3</section>
+        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: #F6E5BE; color: #32436F; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">3</section>
         
       </section>
       <section style="flex: 1 1 0%; padding: 0px 0px 0px 10px; box-sizing: border-box;">
         <section style="margin-bottom: 4px; box-sizing: border-box;">
-          <span style="display: inline-block; background-color: #F6E5BE; color: #AF6E11; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">毕业前一年半 · 提前把路探一遍</span>
+          <span style="display: inline-block; background-color: #F6E5BE; color: #32436F; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">毕业前一年半 · 提前把路探一遍</span>
         </section>
-        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">这时候手里最好已经攒下实习体感。打算回国的<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">提前看国内招聘节奏</strong>，想留当地的，<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">签证和落地的手续</strong>要提前动起来。</p>
+        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #000000; text-align: justify; box-sizing: border-box;">这时候手里最好已经攒下实习体感。打算回国的<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">提前看国内招聘节奏</strong>，想留当地的，<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">签证和落地的手续</strong>要提前动起来。</p>
       </section>
     </section>
   </section>
   <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">平时家长来聊规划，问得最多的一句还是“我们家孩子到底适不适合出国”。说到底，出国只是一张<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">门票</strong>，这张票值不值，要看孩子进去以后怎么用、家里怎么陪。</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">很多家庭在规划初期，问得最多的一句还是“我们家孩子到底适不适合出国”。说到底，出国只是一张<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">门票</strong>，这张票值不值，要看孩子进去以后怎么用、家里怎么陪。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">学校、专业、能力、实习、规划——<strong data-hl-t="fg" style="color: #32436F; font-weight: 700; box-sizing: border-box;">这五件事本来就是一盘棋</strong>，哪一步都值得早一点想清楚。</p>
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
@@ -369,7 +376,7 @@
   <section style="text-align: center; font-size: 17px; color: #32436F; margin: 20px 0px 16px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: #32436F; box-sizing: border-box;"><span style="border-bottom: 2px solid #E6B022; padding-bottom: 2px; box-sizing: border-box;"><strong style="box-sizing: border-box;">欢迎大家咨询海荔高端留学</strong></span></p>
   </section>
-  <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
+  <section data-hl-ending="1" style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/c330e0b0697982231b3a9dd30cdd7780-sz_25633.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_202,w_990,x_0,y_48/format,webp" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.2040404" data-w="990" _width="100%">
     </section>
@@ -388,7 +395,7 @@
       </section>
     </section>
     <section style="display: inline-block; vertical-align: middle; width: auto; min-width: 10%; max-width: 100%; flex: 0 0 auto; height: auto; align-self: center; box-sizing: border-box;">
-      <section style="color: #8a8a8a; font-size: 10px; letter-spacing: 0.5px; box-sizing: border-box;">
+      <section style="color: #32436F; font-size: 10px; letter-spacing: 0.5px; box-sizing: border-box;">
         <p style="margin: 0px; padding: 0px; box-sizing: border-box;">滑动查看更多</p>
       </section>
     </section>
@@ -413,7 +420,7 @@
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/61f965d64e234102524e7cbd8a5d0a4e-sz_749795.jpg?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_1149,w_990,x_0,y_163/format,webp" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="1.1606061" data-w="990" _width="100%">
     </section>
   </section>
-  <section style="text-align: center; font-size: 10px; color: #8a8a8a; letter-spacing: 0.5px; box-sizing: border-box;">
+  <section style="text-align: center; font-size: 10px; color: #000000; letter-spacing: 0.5px; box-sizing: border-box;">
     <p style="margin: 0px; padding: 0px; box-sizing: border-box;">* 学员案例均为真实案例，已获得学生本人授权展示 *</p>
   </section>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
@@ -421,7 +428,7 @@
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/ce2281d230fc2bae790e139c406115e2-sz_803628.jpg?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_982,w_990,x_0,y_0/format,webp" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.9919192" data-w="990" _width="100%">
     </section>
   </section>
-  <section style="font-size: 12px; color: #8a8a8a; line-height: 1.8; letter-spacing: 0.5px; padding: 0px 2px; box-sizing: border-box;">
+  <section style="font-size: 12px; color: #000000; line-height: 1.8; letter-spacing: 0.5px; padding: 0px 2px; box-sizing: border-box;">
     <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。</p>
   </section>
 </section>
@@ -437,17 +444,51 @@
   <div id="toast">已复制</div>
 
   <script>
+
+    const wordBlocks = new Set(["section", "article", "div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "table", "tr", "th", "td", "li", "ul", "ol", "blockquote", "pre", "br", "hr"]);
+    const wordToken = new RegExp("(?:[0-9]{1,3}(?:,[0-9]{3}(?![0-9]))+|[A-Za-z0-9]+)(?:[./%-][A-Za-z0-9]+)*%?", 'g');
+
+    function computeTextWordStats(rawText) {
+      const txt = String(rawText || '').replace(/[\u200b\ufeff]/g, '')
+        .replace(/[■—]\s*（?图片来源：[^）\n]+）?/g, ' ')
+        .split('\n').filter(line => !/^\s*(图源|图片来源)[:：]/.test(line)
+          && line.trim() !== '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问').join('\n');
+      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+      const en = (txt.match(wordToken) || []).length;
+      const total = cjk + en;
+      return { total, cjk, en, chars: txt.replace(/\s+/g, '').length, mins: Math.max(1, Math.ceil(total / 420)) };
+    }
+
+    function computeBodyWordStats(root) {
+      const parts = [];
+      function walk(el) {
+        if (el.nodeType === 3) { parts.push(el.nodeValue); return; }
+        if (el.nodeType !== 1 && el.nodeType !== 11) return;
+        const tag = el.localName;
+        if (el.nodeType === 1) {
+          if (el.hasAttribute('data-hl-ending') ||
+              (tag === 'img' && (el.getAttribute('src') || '').includes('c330e0b0697982231b3a9dd30cdd7780'))) return true;
+          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-source-note') || el.hasAttribute('data-hl-sticker') ||
+              tag === 'style' || tag === 'script' || tag === 'template') return;
+        }
+        const block = wordBlocks.has(tag);
+        if (block) parts.push('\n');
+        for (let node = el.firstChild; node; node = node.nextSibling) {
+          if (walk(node)) return true;
+        }
+        if (block) parts.push('\n');
+      }
+      walk(root);
+      return computeTextWordStats(parts.join(''));
+    }
+
     let activeImg = null;
+    const previewCaptions = {"https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg": "图源：Patrick Gillespie · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg": "图源：Bechology · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg": "图源：Cadop · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg": "图源：Chong Fat · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg": "图源：Bernard Spragg. NZ · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg": "图源：Gnarlycraig · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg": "图源：Radosław Botev · CC BY 3.0 pl", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg": "图源：Noclip · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg": "图源：Nina R · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg": "图源：Carol M. Highsmith · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg": "图源：Honcques Laus · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg": "图源：Peter · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg": "图源：Steve Jurvetson · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg": "图源：Ajay Suresh · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg": "图源：Wikimedia Commons · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg": "图源：brent · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/oxford_christ_church.jpg": "图源：Dmitry Djouce · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/berkeley_bancroft.jpg": "图源：Daderot · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/yale_harkness_cc0.jpg": "图源：Wobbanight · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/hku_university_hall.jpg": "图源：Tksteven · CC BY 3.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/community_college_campus.jpg": "图源：TMCC · CC BY 2.0"};
+    const pendingImages = new WeakMap();
     function countBodyWords() {
       const root = document.getElementById('article-root');
       if (!root) return;
-      let txt = root.innerText || '';
-      ['滑动查看更多', '* 学员案例均为真实案例，已获得学生本人授权展示 *', '@注：本文部分内容来自于网络素材，如侵删', '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。', '← 左右滑动查看全部录取捷报 →', '← 左右滑动查看全部录取院校 →', '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问'].forEach(s => { txt = txt.split(s).join(' '); });
-      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ').split('\n').filter(l => !l.trim().startsWith('图源：')).join('\n');
-      const cjk = (txt.match(/[一-鿿]/g) || []).length;
-      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
-      const total = cjk + en;
-      const mins = Math.max(1, Math.ceil(total / 420));
+      const { total, cjk, mins } = computeBodyWordStats(root);
       const b1 = document.getElementById('word-badge');
       const b2 = document.getElementById('wx-word-inline');
       if (b1) b1.textContent = `正文 ${total} 字（约 ${mins} 分钟）`;
@@ -455,53 +496,189 @@
     }
     document.addEventListener('DOMContentLoaded', countBodyWords);
     document.addEventListener('input', countBodyWords);
-    document.getElementById('article-root').addEventListener('click', e => {
+    const previewRoot = document.getElementById('article-root');
+    function lockPreviewBlocks() {
+      const article = previewRoot.firstElementChild;
+      if (!article) return;
+      function lock(el) {
+        if (!el) return;
+        el.setAttribute('contenteditable', 'false');
+        el.setAttribute('data-hl-ui-locked', '1');
+      }
+      for (let el = article.querySelector(':scope > [data-hl-ending]'); el; el = el.nextElementSibling) lock(el);
+      article.querySelectorAll('img[data-hl-fixed]').forEach(img => {
+        // Only the badge is fixed, not the editable heading following it.
+        if (!img.closest('[data-hl-ui-locked]')) lock(img.parentElement?.parentElement);
+      });
+    }
+    function cleanPreviewClone() {
+      const clone = previewRoot.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.removeAttribute('contenteditable');
+      clone.querySelectorAll('[data-hl-ui-locked]').forEach(el => {
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('data-hl-ui-locked');
+      });
+      return clone;
+    }
+    function guardPreviewEdit(e) {
+      const sel = window.getSelection();
+      const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
+      // Backspace/Delete can target a neighbouring fixed block even at a collapsed caret.
+      for (const target of e.getTargetRanges?.() || []) {
+        const range = document.createRange();
+        range.setStart(target.startContainer, target.startOffset);
+        range.setEnd(target.endContainer, target.endOffset);
+        ranges.push(range);
+      }
+      const locked = previewRoot.querySelectorAll('[data-hl-ui-locked]');
+      if (!ranges.some(range => Array.from(locked).some(el => range.intersectsNode(el)))) return false;
+      e.preventDefault();
+      showToast('选区包含固定片头、角标或片尾，请只选正文');
+      return true;
+    }
+
+    function activeArticleLine() {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount) return null;
+      const node = sel.getRangeAt(0).commonAncestorContainer;
+      return (node.nodeType === 1 ? node : node.parentElement)
+        ?.closest('[data-hl-opening-subtitle], [data-hl-sec-title], [data-hl-cap]');
+    }
+    function keepArticleLine(e) {
+      if (e.isComposing || !e.cancelable ||
+          !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+      const line = activeArticleLine();
+      if (!line) return;
+      if (line.hasAttribute('data-hl-cap')) {
+        e.preventDefault();
+        showToast('图源请保持单行');
+      } else if (e.inputType === 'insertParagraph') {
+        e.preventDefault();
+        document.execCommand('insertLineBreak', false, null);
+      }
+    }
+    function insertArticleText(text) {
+      text = text.replace(/\r\n?/g, '\n');
+      if (activeArticleLine()?.hasAttribute('data-hl-cap')) text = text.replace(/\n+/g, ' ');
+      // Native line breaks keep the caret and the next line in the same styled element.
+      // insertHTML can push the last line outside the heading when pasting at its end.
+      const lines = text.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (i && !document.execCommand('insertLineBreak', false, null)) return false;
+        if (lines[i] && !document.execCommand('insertText', false, lines[i])) return false;
+      }
+      return true;
+    }
+
+    previewRoot.addEventListener('beforeinput', e => {
+      if (!guardPreviewEdit(e)) keepArticleLine(e);
+    });
+    previewRoot.addEventListener('paste', e => {
+      if (!previewRoot.isContentEditable || guardPreviewEdit(e)) return;
+      e.preventDefault();
+      const text = e.clipboardData?.getData('text/plain');
+      if (!text) return showToast('请粘贴文字；更换图片请点击正文配图');
+      // Keep line breaks and native undo without importing external colours or HTML.
+      if (!insertArticleText(text)) {
+        showToast('粘贴失败，请先选中可编辑正文');
+      }
+    });
+    previewRoot.addEventListener('click', e => {
       const img = e.target.closest('img[data-hl-img="1"]');
       const pop = document.getElementById('img-pop');
       if (!img) { pop.style.display = 'none'; return; }
       activeImg = img;
       const r = img.getBoundingClientRect();
       pop.style.display = 'flex';
-      pop.style.top = Math.max(58, r.top + 10) + 'px';
-      pop.style.left = Math.max(12, Math.min(window.innerWidth - 240, r.right - 225)) + 'px';
+      pop.style.left = '8px';
+      const toolbarBottom = document.querySelector('.toolbar').getBoundingClientRect().bottom;
+      pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8,
+        Math.max(toolbarBottom + 8, r.top + 8))) + 'px';
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - 8, r.right) - pop.offsetWidth) + 'px';
     });
     function closeImgPop() { document.getElementById('img-pop').style.display = 'none'; }
+    window.addEventListener('scroll', closeImgPop);
+    window.addEventListener('resize', closeImgPop);
     function pickLocalImg() { if (activeImg) document.getElementById('pv-img-input').click(); }
-    document.getElementById('pv-img-input').addEventListener('change', e => {
-      const f = e.target.files && e.target.files[0];
-      if (!f || !activeImg) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          const maxW = 1080, sc = im.naturalWidth > maxW ? maxW / im.naturalWidth : 1;
+
+    function updatePhotoCredit(cap, before, src, lookup, supplied) {
+      function key(value) {
+        if (!value || !/^https?:/i.test(value)) return value;
+        try {
+          const url = new URL(value);
+          if (url.username || url.password) return value;
+          url.hash = '';
+          const file = url.origin + url.pathname;
+          // Only registered static files may ignore the query. External image
+          // services often use the query itself to select a different picture.
+          return lookup(file) ? file : url.href;
+        } catch (_) { return value; }
+      }
+      const current = key(src);
+      const old = cap.textContent.trim();
+      if (old && old !== '图源：待补充' && key(before) === current) return true;
+      const credit = supplied || lookup(current);
+      cap.textContent = credit || '图源：待补充';
+      return !!credit;
+    }
+
+    function changePreviewImage(target, src, local) {
+      closeImgPop();
+      // Only the latest successful request for this slot may replace its photo and credit.
+      const im = new Image();
+      pendingImages.set(target, im);
+      im.onload = im.onerror = event => {
+        if (local) URL.revokeObjectURL(src);
+        if (pendingImages.get(target) !== im || !target.isConnected) return;
+        pendingImages.delete(target);
+        let w = im.naturalWidth, h = im.naturalHeight, output = src;
+        if (event.type === 'error' || !w || !h) return showToast('图片读取失败，已保留原图');
+        if (local) {
           const c = document.createElement('canvas');
-          c.width = Math.round(im.naturalWidth * sc);
-          c.height = Math.round(im.naturalHeight * sc);
+          c.width = Math.min(1080, w);
+          c.height = Math.max(1, Math.round(h * c.width / w));
           const ctx = c.getContext('2d');
+          if (!ctx) return showToast('图片处理失败，已保留原图');
           ctx.fillStyle = '#fff';
           ctx.fillRect(0, 0, c.width, c.height);
           ctx.drawImage(im, 0, 0, c.width, c.height);
-          activeImg.src = c.toDataURL('image/jpeg', 0.84);
-          const wrap = activeImg.closest('[data-hl-img-wrap]');
-          const cap = wrap && wrap.querySelector('[data-hl-cap]');
-          if (cap) cap.textContent = '■（图片来源：海荔配图）';
-          closeImgPop();
-          showToast('已替换为本地图片');
-        };
-        im.src = rd.result;
+          output = c.toDataURL('image/jpeg', 0.84);
+          if (output === 'data:,') return showToast('图片过大，已保留原图');
+          w = c.width;
+          h = c.height;
+        }
+        const wrap = target.closest('[data-hl-img-wrap]');
+        if (!wrap) return;
+        let cap = wrap.querySelector('[data-hl-cap]');
+        if (!cap) {
+          cap = document.createElement('p');
+          cap.setAttribute('data-hl-cap', '1');
+          cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:#32436F;line-height:1.5;';
+          wrap.appendChild(cap);
+        }
+        const credit = updatePhotoCredit(cap, target.getAttribute('src'), src, key => previewCaptions[key]);
+        target.src = output;
+        target.setAttribute('data-w', String(w));
+        target.setAttribute('data-ratio', String(h / w));
+        showToast(credit ? '已替换配图和图源' : '已换图，请补充图源');
       };
-      rd.readAsDataURL(f);
+      im.src = src;
+    }
+    document.getElementById('pv-img-input').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (f && activeImg) changePreviewImage(activeImg, URL.createObjectURL(f), true);
       e.target.value = '';
     });
     function pasteUrlImg() {
       if (!activeImg) return;
-      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeImg.src);
-      if (u && u.trim()) {
-        activeImg.src = u.trim();
-        closeImgPop();
-        showToast('已替换图片链接');
-      }
+      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：',
+        activeImg.src.startsWith('data:') ? '' : activeImg.src);
+      if (!u || !u.trim()) return;
+      let url;
+      try { url = new URL(u.trim()); } catch { return showToast('请粘贴完整的图片链接'); }
+      if (!['https:', 'http:'].includes(url.protocol)) return showToast('请粘贴 HTTP 或 HTTPS 图片链接');
+      changePreviewImage(activeImg, url.href, false);
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -517,6 +694,7 @@
       const node = document.getElementById('article-root');
       const btn = document.getElementById('edit-btn');
       const editing = node.getAttribute('contenteditable') === 'true';
+      if (!editing) lockPreviewBlocks();
       node.setAttribute('contenteditable', editing ? 'false' : 'true');
       btn.classList.toggle('active', !editing);
       btn.textContent = editing ? '开启直接编辑' : '完成编辑';
@@ -526,25 +704,30 @@
       closeImgPop();
       const node = document.getElementById('article-root');
       try {
-        const htmlBlob = new Blob([node.innerHTML], { type: 'text/html' });
+        const htmlBlob = new Blob([cleanPreviewClone().innerHTML], { type: 'text/html' });
         const textBlob = new Blob([node.innerText], { type: 'text/plain' });
         await navigator.clipboard.write([
           new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
         ]);
         showToast('富文本已复制，可直接粘进公众号后台');
       } catch (err) {
+        const clean = cleanPreviewClone();
+        clean.style.cssText = 'position:fixed;left:-10000px;top:0;';
+        document.body.appendChild(clean);
         const range = document.createRange();
-        range.selectNodeContents(node);
+        range.selectNodeContents(clean);
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
-        document.execCommand('copy');
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
         sel.removeAllRanges();
-        showToast('已用兼容模式复制富文本');
+        clean.remove();
+        showToast(ok ? '已用兼容模式复制富文本' : '复制失败，请检查剪贴板权限');
       }
     }
     async function copySource() {
-      const raw = document.getElementById('article-root').innerHTML.trim();
+      const raw = cleanPreviewClone().innerHTML.trim();
       try {
         await navigator.clipboard.writeText(raw);
         showToast('HTML 源码已复制');
@@ -553,9 +736,10 @@
         ta.value = raw;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('HTML 源码已复制（兼容模式）');
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        showToast(ok ? 'HTML 源码已复制（兼容模式）' : '复制失败，请检查剪贴板权限');
       }
     }
   </script>
