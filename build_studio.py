@@ -2078,7 +2078,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const badge = meta
         ? `<section style="text-align: left; margin-bottom: 10px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: ${{meta.width_pct}}; box-sizing: border-box;"><img src="${{meta.url}}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" _width="100%"></section></section>`
         : `<section style="margin-bottom: 8px; font-size: 24px; color: ${{p}};"><strong>${{numRaw}}.</strong></section>`;
-      return `<section ${{attrs}} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">${{badge}}<p data-hl-sec-title="1" data-hl-t="fg" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: ${{p}}; font-weight: 700; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+      return `<section ${{attrs}} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">${{badge}}<p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: #32436F; font-weight: 700; box-sizing: border-box;">${{titleHtml}}</p></section>`;
     }}
 
     function rebuildSectionHeadersInDom(hstyle, t) {{

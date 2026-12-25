@@ -586,7 +586,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
         badge_html = f"""    <section style="margin-bottom: 8px; font-size: 24px; color: {primary}; box-sizing: border-box;"><strong>{esc(num_raw)}.</strong></section>"""
     return f"""  <section {data_attrs} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
 {badge_html}
-    <p data-hl-sec-title="1" data-hl-t="fg" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: {primary}; font-weight: 700; box-sizing: border-box;">{title}</p>
+    <p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: #32436F; font-weight: 700; box-sizing: border-box;">{title}</p>
   </section>"""
 
 
