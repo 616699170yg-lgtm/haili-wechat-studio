@@ -168,7 +168,7 @@
   "theme": "charcoal",
   "eyebrow": "海归求职真实画像 · 投入产出算账",
   "opening_style": "dark_banner",
-  "header_style": "big_num_overlap",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "marker_sweep",
   "cta_style": "framed_card"
 }

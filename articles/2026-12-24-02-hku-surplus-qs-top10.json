@@ -154,7 +154,7 @@
   "theme": "burgundy",
   "eyebrow": "港校财报与就业账 · 2026/27 选校参照",
   "opening_style": "left_bar_note",
-  "header_style": "big_num_overlap",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "solid_underline",
   "cta_style": "framed_card"
 }

@@ -123,7 +123,7 @@
   "theme": "plum",
   "eyebrow": "名校招生审阅真相 · 标化与主线拆解",
   "opening_style": "double_frame",
-  "header_style": "circle_num",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "tinted_bg",
   "cta_style": "framed_card"
 }

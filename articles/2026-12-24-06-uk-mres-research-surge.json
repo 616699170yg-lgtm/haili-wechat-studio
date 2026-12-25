@@ -122,7 +122,7 @@
   "theme": "emerald",
   "eyebrow": "英国 HESA 数据与签证新规 · 硕博选型",
   "opening_style": "left_bar_note",
-  "header_style": "top_rule_center",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "tinted_bg",
   "cta_style": "warm_pill"
 }

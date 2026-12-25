@@ -154,7 +154,7 @@
   "theme": "terracotta",
   "eyebrow": "College Board 学费账单 · 美本底层价值",
   "opening_style": "top_ribbon_box",
-  "header_style": "pill_badge",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "solid_underline",
   "cta_style": "warm_pill"
 }

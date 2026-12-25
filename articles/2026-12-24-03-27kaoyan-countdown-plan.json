@@ -146,7 +146,7 @@
   "theme": "walnut",
   "eyebrow": "27 考研查分窗口 · 寒假补救时间表",
   "opening_style": "double_frame",
-  "header_style": "folder_tab",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "tinted_bg",
   "cta_style": "warm_pill"
 }

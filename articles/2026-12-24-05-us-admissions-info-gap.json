@@ -168,7 +168,7 @@
   "theme": "crimson",
   "eyebrow": "Common App 早申实据 · 美本规划避坑",
   "opening_style": "minimal_drop",
-  "header_style": "circle_num",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "marker_sweep",
   "cta_style": "wavy_line"
 }

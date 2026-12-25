@@ -165,7 +165,7 @@
   "theme": "slate_coral",
   "eyebrow": "美国国务院 2027 年 1 月排期 · 留美身份线",
   "opening_style": "dark_banner",
-  "header_style": "side_bracket",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "dashed_accent",
   "cta_style": "framed_card"
 }

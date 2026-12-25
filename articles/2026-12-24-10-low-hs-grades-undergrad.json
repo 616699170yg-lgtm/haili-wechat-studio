@@ -173,7 +173,7 @@
   "theme": "olive",
   "eyebrow": "本科弯道爬坡指南 · 加州 TAG 与国际大一",
   "opening_style": "minimal_drop",
-  "header_style": "folder_tab",
+  "header_style": "xiumi_sprite",
   "emphasis_style": "dashed_accent",
   "cta_style": "warm_pill"
 }
