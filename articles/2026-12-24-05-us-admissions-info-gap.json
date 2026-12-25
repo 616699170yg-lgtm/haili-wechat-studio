@@ -18,18 +18,18 @@
       "items": [
         {
           "value": "+9%",
-          "label": "国际新生早申总量",
-          "note": "整体回暖 · 中国微降约1%"
+          "label": "国际早申量",
+          "note": "中国微降约1%"
         },
         {
           "value": "+35%",
-          "label": "录取率<25%名校申请量",
-          "note": "全球高分生源高度扎堆"
+          "label": "名校申请量",
+          "note": "录取率<25%"
         },
         {
           "value": "4%–5%",
-          "label": "藤校与顶尖私校录取率",
-          "note": "大一招生名额并未扩招"
+          "label": "藤校录取率",
+          "note": "名额并未扩招"
         }
       ],
       "item_tones": [
@@ -52,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Nina R from Africa (CC BY 2.0)"
+      "caption": "图源：Nina R · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -74,7 +74,7 @@
     },
     {
       "type": "checklist_box",
-      "heading": "2026–2028 顶尖美本 SAT / ACT 最新政策核对表",
+      "heading": "2026–2028 顶尖美本标化政策核对表",
       "items": [
         "**本季（2026–2027）已强制要求提交标化**：哈佛、耶鲁、达特茅斯、MIT、斯坦福、布朗、康奈尔、宾夕法尼亚大学。",
         "**已官宣下一季（2027–2028）恢复强制提交**：普林斯顿大学、哥伦比亚大学（至此八大藤校全部回归标化）。",
@@ -123,7 +123,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
+      "caption": "图源：Carol M. Highsmith · 公有领域实拍"
     },
     {
       "type": "section_header",
@@ -162,7 +162,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "crimson",

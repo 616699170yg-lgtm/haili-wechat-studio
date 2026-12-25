@@ -18,18 +18,18 @@
       "items": [
         {
           "value": "$46,350",
-          "label": "私立四年制大学",
-          "note": "同比上涨 3.7%"
+          "label": "私立四年制",
+          "note": "同比+3.7%"
         },
         {
           "value": "$32,730",
-          "label": "公立四年制（外州/国际）",
-          "note": "同比上涨 3.5%"
+          "label": "公立外州/国际",
+          "note": "同比+3.5%"
         },
         {
           "value": "$4,210",
-          "label": "公立两年制社区大学",
-          "note": "州内标价 · 国际生略高"
+          "label": "公立社区大学",
+          "note": "2+2跳板首选"
         }
       ],
       "item_tones": [
@@ -52,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Steve Jurvetson from Menlo Park, USA (CC BY 2.0)"
+      "caption": "图源：Steve Jurvetson · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -70,7 +70,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
+      "caption": "图源：Matt Brown · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -100,7 +100,7 @@
     {
       "type": "section_header",
       "number": "04",
-      "title": "其实去美国读本科，未必非得花满三百万"
+      "title": "去美国读本科，未必非得花三百万"
     },
     {
       "type": "paragraph",
@@ -148,7 +148,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "terracotta",

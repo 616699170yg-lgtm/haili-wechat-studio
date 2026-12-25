@@ -18,18 +18,18 @@
       "items": [
         {
           "value": "+17个月",
-          "label": "EB-3 技术类大幅推进",
-          "note": "裁定日到 2023-06-22"
+          "label": "EB-3 技术",
+          "note": "2023-06-22"
         },
         {
           "value": "+6个月",
-          "label": "EB-2 / NIW 同步前进",
-          "note": "裁定日到 2022-04-01"
+          "label": "EB-2/NIW",
+          "note": "2022-04-01"
         },
         {
           "value": "无排期",
-          "label": "EB-5 预留签证类别",
-          "note": "表A与表B均 Current"
+          "label": "EB-5 预留",
+          "note": "双表 Current"
         }
       ],
       "item_tones": [
@@ -41,7 +41,7 @@
     {
       "type": "section_header",
       "number": "01",
-      "title": "2027 年 1 月官方排期表，重点看这五行"
+      "title": "2027 年 1 月排期表，重点看五行"
     },
     {
       "type": "comparison_table",
@@ -50,27 +50,27 @@
       "col_b": "表 B（递件排期）",
       "rows": [
         [
-          "EB-1 杰出人才",
+          "EB-1 杰出",
           "2023-10-01（前进 61 天）",
           "2024-07-01（维持不变）"
         ],
         [
-          "EB-2 / NIW",
+          "EB-2/NIW",
           "2022-04-01（前进约 6 个月）",
           "2023-01-01（维持不变）"
         ],
         [
-          "EB-3 技术类",
+          "EB-3 技术",
           "2023-06-22（前进约 17 个月）",
           "2024-04-01（维持不变）"
         ],
         [
-          "EB-5 传统直投",
+          "EB-5 直投",
           "2017-06-01（前进约 5 个月）",
           "2021-03-01（维持不变）"
         ],
         [
-          "EB-5 预留类别",
+          "EB-5 预留",
           "Current（乡村/高失业区无排期）",
           "Current（维持可双递交）"
         ]
@@ -87,12 +87,12 @@
     {
       "type": "section_header",
       "number": "02",
-      "title": "推进得越猛，越要留心后半财年“踩刹车”"
+      "title": "推进越猛，越要留心年中“踩刹车”"
     },
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg",
-      "caption": "图片来源：Architect of the Capitol / Wikimedia Commons（Public domain）"
+      "caption": "图源：Architect of the Capitol · 公有领域实拍"
     },
     {
       "type": "paragraph",
@@ -115,7 +115,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Ajay Suresh from New York, NY, USA (CC BY 2.0)"
+      "caption": "图源：Ajay Suresh · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -159,7 +159,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "slate_coral",

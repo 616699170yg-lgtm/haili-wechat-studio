@@ -38,7 +38,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
+      "caption": "图源：Wikimedia Commons · 公有领域实拍"
     },
     {
       "type": "paragraph",
@@ -53,18 +53,18 @@
       "items": [
         {
           "value": "75%–77%",
-          "label": "UC 系统整体转学录取率",
-          "note": "远高于大一直申难度"
+          "label": "UC整体转学",
+          "note": "远高于直申"
         },
         {
           "value": "6所分校",
-          "label": "支持 TAG 保底转学协议",
-          "note": "达标即100%锁定录取"
+          "label": "TAG保底协议",
+          "note": "达标锁定录取"
         },
         {
           "value": "20%–25%",
-          "label": "伯克利 / UCLA 转学率",
-          "note": "大一直申仅个位数"
+          "label": "UCB/UCLA",
+          "note": "直申仅个位数"
         }
       ],
       "item_tones": [
@@ -94,7 +94,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by b r e n t (CC BY 2.0)"
+      "caption": "图源：brent · CC BY 2.0"
     },
     {
       "type": "numbered_cards",
@@ -167,7 +167,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "olive",

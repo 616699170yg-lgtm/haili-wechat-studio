@@ -19,7 +19,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Ajay Suresh from New York, NY, USA (CC BY 2.0)"
+      "caption": "图源：Ajay Suresh · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -50,7 +50,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Patrick Gillespie (CC BY 2.0)"
+      "caption": "图源：Patrick Gillespie · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -89,7 +89,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Bechology (CC BY 4.0)"
+      "caption": "图源：Bechology · CC BY 4.0"
     },
     {
       "type": "paragraph",
@@ -183,7 +183,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "navy",

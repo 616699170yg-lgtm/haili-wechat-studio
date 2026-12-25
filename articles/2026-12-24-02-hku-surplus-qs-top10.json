@@ -15,7 +15,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
+      "caption": "图源：Chong Fat · 公有领域实拍"
     },
     {
       "type": "stat_cards",
@@ -24,18 +24,18 @@
       "items": [
         {
           "value": "66.2亿",
-          "label": "2025/26 财年盈余",
-          "note": "港元 · 八大高校居首"
+          "label": "财年盈余",
+          "note": "港元·八大居首"
         },
         {
-          "value": "全球第11",
-          "label": "2027 QS 世界排名",
-          "note": "仅次于第10名新国立"
+          "value": "第11名",
+          "label": "QS世界排名",
+          "note": "紧追新国立"
         },
         {
-          "value": "亚洲第1",
-          "label": "2027 QS 亚洲排名",
-          "note": "连续两年蝉联第一"
+          "value": "第1名",
+          "label": "QS亚洲排名",
+          "note": "连续两年蝉联"
         }
       ],
       "item_tones": [
@@ -71,7 +71,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
+      "caption": "图源：Bernard Spragg. NZ · 公有领域实拍"
     },
     {
       "type": "paragraph",
@@ -118,17 +118,17 @@
       "col_b": "把入学当起跑的学生",
       "rows": [
         [
-          "选专业时",
+          "选校干啥",
           "只要带港大名字就行，课程干嘛的不看",
           "翻遍课程提纲，挑带实战项目或就业出口的系"
         ],
         [
-          "开学前暑假",
+          "开学前",
           "在家躺平旅游，等 9 月开学再说",
           "7–8 月已经改好简历投完第一波内地秋招网申"
         ],
         [
-          "在港十个月",
+          "在校十月",
           "下课只跟内地室友逛街吃饭，英语几乎没张嘴",
           "盯紧学院招聘会、练粤语和英文面试、找校友内推"
         ],
@@ -148,7 +148,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "burgundy",

@@ -1677,7 +1677,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         '← 左右滑动查看全部录取院校 →',
         '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问',
       ].forEach(s => {{ txt = txt.split(s).join(' '); }});
-      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ');
+      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ').split('\\n').filter(l => !l.trim().startsWith('图源：')).join('\\n');
       const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
       const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
       const total = cjk + en;
@@ -2240,7 +2240,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         imgs[0].src = newSrc;
         const wrap = imgs[0].closest('[data-hl-img-wrap]');
         const cap = wrap && wrap.querySelector('[data-hl-cap]');
-        if (cap && newCaption) cap.textContent = '■（' + newCaption + '）';
+        if (cap && newCaption) cap.textContent = newCaption;
       }}
       const map = loadEdits();
       map[editKey(art.id, 'original')] = {{
@@ -2350,7 +2350,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const wrap = imgEl.closest('[data-hl-img-wrap]');
       const cap = wrap && wrap.querySelector('[data-hl-cap]');
       if (cap) {{
-        cap.textContent = currentStyle === 'editorial' ? ('— ' + captionText) : ('■（' + captionText + '）');
+        cap.textContent = currentStyle === 'editorial' ? ('— ' + captionText) : captionText;
       }}
     }}
 
@@ -2541,8 +2541,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         wrap.setAttribute('style', 'padding: 6px 22px 20px; box-sizing: border-box;');
         wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #8A8A8A; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— ${{capTxt}}</p>`;
       }} else {{
-        wrap.setAttribute('style', 'margin: 12px 0px 14px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 5px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: left; font-size: 12px; color: rgb(138, 138, 138); box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">■（${{capTxt}}）</p></section>`;
+        wrap.setAttribute('style', 'margin: 12px 0px 16px; box-sizing: border-box;');
+        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 6px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: center; font-size: 11.5px; color: rgb(138, 138, 138); letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">${{capTxt}}</p></section>`;
       }}
       return wrap;
     }}

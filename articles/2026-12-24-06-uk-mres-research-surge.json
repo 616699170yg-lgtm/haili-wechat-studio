@@ -20,7 +20,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
+      "caption": "图源：Wikimedia Commons · CC0 免版权实拍"
     },
     {
       "type": "paragraph",
@@ -44,7 +44,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Peter (CC BY 2.0)"
+      "caption": "图源：Peter · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -116,7 +116,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "emerald",

@@ -18,18 +18,18 @@
       "items": [
         {
           "value": "80.9%",
-          "label": "求职海归硕士占比",
-          "note": "硕士文凭已成标配"
+          "label": "海归硕士占比",
+          "note": "本科16%·博3%"
         },
         {
           "value": "+12%",
-          "label": "应届海归回国增速",
-          "note": "创近八年来人数新高"
+          "label": "应届回国增速",
+          "note": "近八年新高"
         },
         {
           "value": ">90%",
-          "label": "新材料/机器人投递增幅",
-          "note": "博士均薪达 30,564 元"
+          "label": "硬科技投递",
+          "note": "博士均薪3万+"
         }
       ],
       "item_tones": [
@@ -52,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
+      "caption": "图源：Wikimedia Commons · CC0 免版权实拍"
     },
     {
       "type": "paragraph",
@@ -117,17 +117,17 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
+      "caption": "图源：Matt Brown · CC BY 2.0"
     },
     {
       "type": "section_header",
       "number": "04",
-      "title": "反过来，遇上这三种情况我们通常直接劝退"
+      "title": "这三种情况，我们通常直接劝退"
     },
     {
       "type": "dark_callout",
       "kicker": "HONEST ADVICE · 劝退清单",
-      "text": "① **需要卖唯一住房或借钱凑学费**，心里天天盘算孩子毕业月薪必须过两万才够还账的；② **孩子本人极度抗拒出国**，纯粹是爸妈为了在亲戚面前争口气的；③ **以为交了学费就能躺拿高薪**，连英文课堂讨论和找实习都懒得张嘴的——这三种情况，把钱留在手里比送出去强。",
+      "text": "① **需要卖唯一住房或借钱凑学费**，心里天天盘算孩子毕业月薪必须过两万才够还账的；\n② **孩子本人极度抗拒出国**，纯粹是爸妈为了在亲戚面前争口气的；\n③ **以为交了学费就能躺拿高薪**，连英文课堂讨论和找实习都懒得张嘴的——这三种情况，把钱留在手里比送出去强。",
       "tone": "dark_espresso"
     },
     {
@@ -162,7 +162,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "charcoal",

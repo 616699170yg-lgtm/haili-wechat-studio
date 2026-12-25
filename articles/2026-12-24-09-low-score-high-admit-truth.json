@@ -18,7 +18,7 @@
       "title": "先泼点冷水：网上那些“低分逆袭帖”藏着三个盲区"
     },
     {
-      "type": "grid_cards",
+      "type": "numbered_cards",
       "items": [
         {
           "num": "01",
@@ -39,8 +39,7 @@
       "item_tones": [
         "lavender",
         "cream",
-        "amber",
-        "mint"
+        "peach"
       ]
     },
     {
@@ -51,7 +50,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by ajay_suresh (CC BY 2.0)"
+      "caption": "图源：Ajay Suresh · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -69,7 +68,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by ajay_suresh (CC BY 4.0)"
+      "caption": "图源：Ajay Suresh · CC BY 4.0"
     },
     {
       "type": "paragraph",
@@ -117,7 +116,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "plum",

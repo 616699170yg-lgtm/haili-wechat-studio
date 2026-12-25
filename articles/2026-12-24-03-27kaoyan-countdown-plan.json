@@ -20,7 +20,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
+      "caption": "图源：Gnarlycraig · 公有领域实拍"
     },
     {
       "type": "paragraph",
@@ -42,21 +42,21 @@
       ]
     },
     {
-      "type": "grid_cards",
+      "type": "numbered_cards",
       "heading": "按初试分数提前排好的三条路",
       "items": [
         {
-          "num": "情况一",
+          "num": "01",
           "title": "比往年复试线高出一截：关掉杂念专攻复试",
           "desc": "立刻找目标院系学长学姐摸清复试笔试书目和面试偏好，把本科毕设、大创项目理出三分钟中英文介绍，礼貌给意向导师发简历。"
         },
         {
-          "num": "情况二",
+          "num": "02",
           "title": "刚好擦线、排位悬在半空：复试、调剂、海外补申同步推",
           "desc": "擦线生最容易吃“死等”的亏。一边按一志愿准备复试和搜集调剂院校，**一边把海外能无雅思递交的院校先投出去占坑**，给自己留张底牌。"
         },
         {
-          "num": "情况三",
+          "num": "03",
           "title": "单科没过或差距明显：果断转战春招或当年 9 月海外入学",
           "desc": "==别在最疲惫的时候硬逼自己二战==。只要本科均分还过得去，1–3 月补申英澳及部分港新项目，今年秋天照样能准时去读硕士。"
         }
@@ -64,7 +64,6 @@
       "item_tones": [
         "cream",
         "amber",
-        "peach",
         "mint"
       ]
     },
@@ -76,7 +75,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Radosław Botev (CC BY 3.0 pl)"
+      "caption": "图源：Radosław Botev · CC BY 3.0 pl"
     },
     {
       "type": "paragraph",
@@ -140,7 +139,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "walnut",

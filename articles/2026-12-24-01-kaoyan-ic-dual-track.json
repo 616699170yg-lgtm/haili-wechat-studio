@@ -19,18 +19,18 @@
       "items": [
         {
           "value": "347万",
-          "label": "2027 考研报名人数",
-          "note": "连降三年后微增4万"
+          "label": "27考研报名",
+          "note": "较去年微增4万"
         },
         {
-          "value": "世界第2",
-          "label": "帝国理工 2027 QS",
-          "note": "与斯坦福并列全球第二"
+          "value": "第2名",
+          "label": "IC 27年QS",
+          "note": "并列斯坦福"
         },
         {
-          "value": "4个轮次",
-          "label": "IC 商学院分批截止",
-          "note": "首轮11月25日已发榜"
+          "value": "4轮次",
+          "label": "商学院申请",
+          "note": "首轮11月发榜"
         }
       ],
       "item_tones": [
@@ -47,7 +47,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg",
-      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
+      "caption": "图源：Matt Brown · CC BY 2.0"
     },
     {
       "type": "paragraph",
@@ -87,7 +87,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg",
-      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
+      "caption": "图源：Wikimedia Commons · CC0 免版权实拍"
     },
     {
       "type": "paragraph",
@@ -151,7 +151,7 @@
     },
     {
       "type": "cta_line",
-      "text": "欢迎大家咨询海荔高端留学~"
+      "text": "欢迎大家咨询海荔高端留学"
     }
   ],
   "theme": "teal",
