@@ -360,7 +360,7 @@ def opening_heading(article: dict[str, Any]) -> str:
         return ""
     # The reference uses a half-width opening quote and a Chinese closing quote.
     return f"""
-  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 2px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0.5px; color: {NAVY}; box-sizing: border-box;"><strong style="box-sizing: border-box;">"{esc(title)}”</strong></p>"""
+  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 0px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0px; line-break: strict; text-wrap: balance; color: {NAVY}; box-sizing: border-box;"><strong style="box-sizing: border-box;">"{esc(title)}”</strong></p>"""
 
 
 def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
@@ -888,10 +888,16 @@ def render_stat_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> 
     if not items:
         return ""
 
+    # Let the three columns shrink evenly, even for long currency values.
+    card_fit = "flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere;"
+    # Keep long ranges (75%–77%) together and all values in a row the same size.
+    compact = any("–" in str(it.get("value", "")) and len(str(it["value"])) >= 7 for it in items)
+    value_size = 15 if compact else (19 if mode == "editorial" else 17)
     if mode == "editorial":
         cards = []
         for it in items:
             val = esc(str(it.get("value", "")))
+            tracking = "-0.4px" if len(str(it.get("value", ""))) >= 7 else "0px"
             lbl = esc(str(it.get("label", "")))
             note = esc(str(it.get("note", "")))
             is_featured = theme_variant in ("navy", "dark")
@@ -903,19 +909,19 @@ def render_stat_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> 
             )
             if is_featured:
                 cards.append(
-                    f'<section style="flex: 1 1 0%; background-color: {ED["panel"]}; border-top: 2px solid {ED["gold"]}; '
-                    f'border-radius: 4px; padding: 12px 8px; text-align: center; box-sizing: border-box;">'
-                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {NAVY}; '
-                    f'font-family: {FONT_SERIF}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
+                    f'<section style="{card_fit} background-color: {ED["panel"]}; border-top: 2px solid {ED["gold"]}; '
+                    f'border-radius: 4px; padding: 12px 3px; text-align: center; box-sizing: border-box;">'
+                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: {value_size}px; font-weight: 700; color: {NAVY}; '
+                    f'font-family: {FONT_SERIF}; letter-spacing: {tracking}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
                     f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 600; color: {INK}; '
                     f'line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
                 )
             else:
                 cards.append(
-                    f'<section style="flex: 1 1 0%; background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; '
-                    f'border-top: 3px solid {ED["navy"]}; border-radius: 4px; padding: 12px 8px; text-align: center; box-sizing: border-box;">'
-                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {NAVY}; '
-                    f'font-family: {FONT_SERIF}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
+                    f'<section style="{card_fit} background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; '
+                    f'border-top: 3px solid {ED["navy"]}; border-radius: 4px; padding: 12px 3px; text-align: center; box-sizing: border-box;">'
+                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: {value_size}px; font-weight: 700; color: {NAVY}; '
+                    f'font-family: {FONT_SERIF}; letter-spacing: {tracking}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
                     f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: {INK}; '
                     f'line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
                 )
@@ -943,9 +949,9 @@ def render_stat_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> 
             else ""
         )
         cards.append(
-            f'<section data-hl-card="1" style="flex: 1 1 0%; background-color: {tn["bg"]}; border: 1px solid {tn["border"]}; '
+            f'<section data-hl-card="1" style="{card_fit} background-color: {tn["bg"]}; border: 1px solid {tn["border"]}; '
             f'border-top: 3px solid {tn["accent"]}; border-radius: 5px; padding: 12px 4px; text-align: center; box-sizing: border-box;">'
-            f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 17px; font-weight: 700; color: {NAVY}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
+            f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: {value_size}px; font-weight: 700; color: {NAVY}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
             f'<p style="margin: 0px; padding: 0px; font-size: 11.5px; font-weight: 700; color: {INK}; line-height: 1.4; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
         )
     hdr = (
@@ -1448,7 +1454,8 @@ def build_article_html(article: dict[str, Any], cfg: dict[str, Any], mode: str) 
         body_parts.append(renderer(block, ctx, mode))
     body_html = "\n".join(body_parts)
     issues = lint_editorial(body_html) if mode == "editorial" else []
-    ending = render_fixed_ending(ctx, mode)
+    # Mark the boundary, not the carousel: no new wrapper or whitespace between Offer cards.
+    ending = render_fixed_ending(ctx, mode).replace("<section ", '<section data-hl-ending="1" ', 1)
 
     font_decl = f" font-family: {FONT_SANS};" if mode == "editorial" else " text-autospace: normal;"
     inner = "\n".join([opening, body_html, ending])
@@ -1462,6 +1469,54 @@ def build_article_html(article: dict[str, Any], cfg: dict[str, Any], mode: str) 
     return full_html, issues
 
 
+# The preview and studio embed exactly the same counter. Hard block boundaries
+# separate words; inline emphasis and CSS wrapping must not split a token.
+WORD_BLOCKS = "section article div p h1 h2 h3 h4 h5 h6 table tr th td li ul ol blockquote pre br hr".split()
+WORD_TOKEN = r"[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?"
+# Old drafts have no end marker. The offer banner follows this editorial bridge.
+LEGACY_OFFER = "c330e0b0697982231b3a9dd30cdd7780"
+LEGACY_BRIDGE = "如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问"
+
+WORD_STATS_JS = rf"""
+    const wordBlocks = new Set({json.dumps(WORD_BLOCKS)});
+    const wordToken = new RegExp({json.dumps(WORD_TOKEN)}, 'g');
+
+    function computeTextWordStats(rawText) {{
+      const txt = String(rawText || '').replace(/[\u200b\ufeff]/g, '')
+        .replace(/[■—]\s*（?图片来源：[^）\n]+）?/g, ' ')
+        .split('\n').filter(line => !/^\s*(图源|图片来源)[:：]/.test(line)
+          && line.trim() !== '{LEGACY_BRIDGE}').join('\n');
+      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+      const en = (txt.match(wordToken) || []).length;
+      const total = cjk + en;
+      return {{ total, cjk, en, chars: txt.replace(/\s+/g, '').length, mins: Math.max(1, Math.ceil(total / 420)) }};
+    }}
+
+    function computeBodyWordStats(root) {{
+      const parts = [];
+      function walk(el) {{
+        if (el.nodeType === 3) {{ parts.push(el.nodeValue); return; }}
+        if (el.nodeType !== 1 && el.nodeType !== 11) return;
+        const tag = el.localName;
+        if (el.nodeType === 1) {{
+          if (el.hasAttribute('data-hl-ending') ||
+              (tag === 'img' && (el.getAttribute('src') || '').includes('{LEGACY_OFFER}'))) return true;
+          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-sticker') ||
+              tag === 'style' || tag === 'script' || tag === 'template') return;
+        }}
+        const block = wordBlocks.has(tag);
+        if (block) parts.push('\n');
+        for (let node = el.firstChild; node; node = node.nextSibling) {{
+          if (walk(node)) return true;
+        }}
+        if (block) parts.push('\n');
+      }}
+      walk(root);
+      return computeTextWordStats(parts.join(''));
+    }}
+"""
+
+
 def build_preview_page(title: str, mode: str, article_html: str) -> str:
     escaped_title = html.escape(title)
     labels = {
@@ -1472,6 +1527,10 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     frame_pad = "24px 0px 36px" if mode == "editorial" else "24px 16px 36px"
     hdr_pad = "0 22px 14px" if mode == "editorial" else "0 2px 14px"
     mode_label = labels[mode]
+    credits_path = ROOT / "outputs" / "IMAGE_CREDITS.json"
+    credits = json.loads(credits_path.read_text(encoding="utf-8")) if credits_path.is_file() else []
+    captions = {item["url"]: item["caption"] for item in credits if item.get("url") and item.get("caption")}
+    captions_json = json.dumps(captions, ensure_ascii=False).replace("<", "\\u003c")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1504,7 +1563,11 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
       font-size: 13px;
     }}
-    .toolbar .meta {{ display: flex; align-items: center; gap: 10px; }}
+    .toolbar .meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }}
+    @media (max-width: 422px) {{
+      body {{ padding-inline: 0; }}
+      .toolbar {{ margin-inline: 0; padding: 8px; }}
+    }}
     .badge {{
       padding: 2px 9px;
       border-radius: 3px;
@@ -1575,6 +1638,8 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       position: fixed;
       z-index: 1200;
       display: none;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 16px);
       gap: 6px;
       padding: 6px 8px;
       background: rgba(24, 34, 56, 0.95);
@@ -1634,17 +1699,14 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
   <div id="toast">已复制</div>
 
   <script>
+{WORD_STATS_JS}
     let activeImg = null;
+    const previewCaptions = {captions_json};
+    const pendingImages = new WeakMap();
     function countBodyWords() {{
       const root = document.getElementById('article-root');
       if (!root) return;
-      let txt = root.innerText || '';
-      ['滑动查看更多', '* 学员案例均为真实案例，已获得学生本人授权展示 *', '@注：本文部分内容来自于网络素材，如侵删', '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。', '← 左右滑动查看全部录取捷报 →', '← 左右滑动查看全部录取院校 →', '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问'].forEach(s => {{ txt = txt.split(s).join(' '); }});
-      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ').split('\\n').filter(l => !l.trim().startsWith('图源：')).join('\\n');
-      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
-      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
-      const total = cjk + en;
-      const mins = Math.max(1, Math.ceil(total / 420));
+      const {{ total, cjk, mins }} = computeBodyWordStats(root);
       const b1 = document.getElementById('word-badge');
       const b2 = document.getElementById('wx-word-inline');
       if (b1) b1.textContent = `正文 ${{total}} 字（约 ${{mins}} 分钟）`;
@@ -1659,46 +1721,73 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       activeImg = img;
       const r = img.getBoundingClientRect();
       pop.style.display = 'flex';
-      pop.style.top = Math.max(58, r.top + 10) + 'px';
-      pop.style.left = Math.max(12, Math.min(window.innerWidth - 240, r.right - 225)) + 'px';
+      pop.style.left = '8px';
+      const toolbarBottom = document.querySelector('.toolbar').getBoundingClientRect().bottom;
+      pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8,
+        Math.max(toolbarBottom + 8, r.top + 8))) + 'px';
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - 8, r.right) - pop.offsetWidth) + 'px';
     }});
     function closeImgPop() {{ document.getElementById('img-pop').style.display = 'none'; }}
+    window.addEventListener('scroll', closeImgPop);
+    window.addEventListener('resize', closeImgPop);
     function pickLocalImg() {{ if (activeImg) document.getElementById('pv-img-input').click(); }}
-    document.getElementById('pv-img-input').addEventListener('change', e => {{
-      const f = e.target.files && e.target.files[0];
-      if (!f || !activeImg) return;
-      const rd = new FileReader();
-      rd.onload = () => {{
-        const im = new Image();
-        im.onload = () => {{
-          const maxW = 1080, sc = im.naturalWidth > maxW ? maxW / im.naturalWidth : 1;
+    function changePreviewImage(target, src, local) {{
+      closeImgPop();
+      // Only the latest successful request for this slot may replace its photo and credit.
+      const im = new Image();
+      pendingImages.set(target, im);
+      im.onload = im.onerror = event => {{
+        if (local) URL.revokeObjectURL(src);
+        if (pendingImages.get(target) !== im || !target.isConnected) return;
+        pendingImages.delete(target);
+        let w = im.naturalWidth, h = im.naturalHeight, output = src;
+        if (event.type === 'error' || !w || !h) return showToast('图片读取失败，已保留原图');
+        if (local) {{
           const c = document.createElement('canvas');
-          c.width = Math.round(im.naturalWidth * sc);
-          c.height = Math.round(im.naturalHeight * sc);
+          c.width = Math.min(1080, w);
+          c.height = Math.max(1, Math.round(h * c.width / w));
           const ctx = c.getContext('2d');
+          if (!ctx) return showToast('图片处理失败，已保留原图');
           ctx.fillStyle = '#fff';
           ctx.fillRect(0, 0, c.width, c.height);
           ctx.drawImage(im, 0, 0, c.width, c.height);
-          activeImg.src = c.toDataURL('image/jpeg', 0.84);
-          const wrap = activeImg.closest('[data-hl-img-wrap]');
-          const cap = wrap && wrap.querySelector('[data-hl-cap]');
-          if (cap) cap.textContent = '■（图片来源：海荔配图）';
-          closeImgPop();
-          showToast('已替换为本地图片');
-        }};
-        im.src = rd.result;
+          output = c.toDataURL('image/jpeg', 0.84);
+          if (output === 'data:,') return showToast('图片过大，已保留原图');
+          w = c.width;
+          h = c.height;
+        }}
+        const wrap = target.closest('[data-hl-img-wrap]');
+        if (!wrap) return;
+        let cap = wrap.querySelector('[data-hl-cap]');
+        if (!cap) {{
+          cap = document.createElement('p');
+          cap.setAttribute('data-hl-cap', '1');
+          cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:{NAVY};line-height:1.5;';
+          wrap.appendChild(cap);
+        }}
+        const credit = local ? null : previewCaptions[src];
+        target.src = output;
+        target.setAttribute('data-w', String(w));
+        target.setAttribute('data-ratio', String(h / w));
+        cap.textContent = credit || '图源：待补充';
+        showToast(credit ? '已替换配图和图源' : '已换图，请补充图源');
       }};
-      rd.readAsDataURL(f);
+      im.src = src;
+    }}
+    document.getElementById('pv-img-input').addEventListener('change', e => {{
+      const f = e.target.files && e.target.files[0];
+      if (f && activeImg) changePreviewImage(activeImg, URL.createObjectURL(f), true);
       e.target.value = '';
     }});
     function pasteUrlImg() {{
       if (!activeImg) return;
-      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeImg.src);
-      if (u && u.trim()) {{
-        activeImg.src = u.trim();
-        closeImgPop();
-        showToast('已替换图片链接');
-      }}
+      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：',
+        activeImg.src.startsWith('data:') ? '' : activeImg.src);
+      if (!u || !u.trim()) return;
+      let url;
+      try {{ url = new URL(u.trim()); }} catch {{ return showToast('请粘贴完整的图片链接'); }}
+      if (!['https:', 'http:'].includes(url.protocol)) return showToast('请粘贴 HTTP 或 HTTPS 图片链接');
+      changePreviewImage(activeImg, url.href, false);
     }}
     function showToast(msg) {{
       const el = document.getElementById('toast');
@@ -1735,9 +1824,10 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
-        document.execCommand('copy');
+        let ok = false;
+        try {{ ok = document.execCommand('copy'); }} catch (_) {{}}
         sel.removeAllRanges();
-        showToast('已用兼容模式复制富文本');
+        showToast(ok ? '已用兼容模式复制富文本' : '复制失败，请检查剪贴板权限');
       }}
     }}
     async function copySource() {{
@@ -1750,9 +1840,10 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
         ta.value = raw;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('HTML 源码已复制（兼容模式）');
+        let ok = false;
+        try {{ ok = document.execCommand('copy'); }} catch (_) {{}}
+        ta.remove();
+        showToast(ok ? 'HTML 源码已复制（兼容模式）' : '复制失败，请检查剪贴板权限');
       }}
     }}
   </script>

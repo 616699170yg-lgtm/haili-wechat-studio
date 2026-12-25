@@ -30,7 +30,11 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
       font-size: 13px;
     }
-    .toolbar .meta { display: flex; align-items: center; gap: 10px; }
+    .toolbar .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    @media (max-width: 422px) {
+      body { padding-inline: 0; }
+      .toolbar { margin-inline: 0; padding: 8px; }
+    }
     .badge {
       padding: 2px 9px;
       border-radius: 3px;
@@ -101,6 +105,8 @@
       position: fixed;
       z-index: 1200;
       display: none;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 16px);
       gap: 6px;
       padding: 6px 8px;
       background: rgba(24, 34, 56, 0.95);
@@ -153,7 +159,7 @@
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/4e8fa735636481e048283b21e11b62b5-sz_3967741.gif" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.3832998" data-w="994" _width="100%">
     </section>
   </section>
-  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 2px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">"留学四年，孩子能带回什么”</strong></p>
+  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 0px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0px; line-break: strict; text-wrap: balance; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">"留学四年，孩子能带回什么”</strong></p>
   <section data-hl-card="1" style="text-align: center; color: #32436F; letter-spacing: 0.5px; line-height: 2; margin: 14px 2px 0px; background-color: #F3F5FA; padding: 16px; border-radius: 6px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: #32436F; box-sizing: border-box;"><strong style="box-sizing: border-box;">“学校、专业、能力、实习、规划，五环扣紧才算把这四年过值。”</strong></p>
   </section>
@@ -370,7 +376,7 @@
   <section style="text-align: center; font-size: 17px; color: #32436F; margin: 20px 0px 16px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: #32436F; box-sizing: border-box;"><span style="border-bottom: 2px solid #E6B022; padding-bottom: 2px; box-sizing: border-box;"><strong style="box-sizing: border-box;">欢迎大家咨询海荔高端留学</strong></span></p>
   </section>
-  <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
+  <section data-hl-ending="1" style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/c330e0b0697982231b3a9dd30cdd7780-sz_25633.png?x-oss-process=image/resize,limit_1,m_lfit,w_1080/crop,h_202,w_990,x_0,y_48/format,webp" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.2040404" data-w="990" _width="100%">
     </section>
@@ -438,17 +444,51 @@
   <div id="toast">已复制</div>
 
   <script>
+
+    const wordBlocks = new Set(["section", "article", "div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "table", "tr", "th", "td", "li", "ul", "ol", "blockquote", "pre", "br", "hr"]);
+    const wordToken = new RegExp("[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?", 'g');
+
+    function computeTextWordStats(rawText) {
+      const txt = String(rawText || '').replace(/[\u200b\ufeff]/g, '')
+        .replace(/[■—]\s*（?图片来源：[^）\n]+）?/g, ' ')
+        .split('\n').filter(line => !/^\s*(图源|图片来源)[:：]/.test(line)
+          && line.trim() !== '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问').join('\n');
+      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+      const en = (txt.match(wordToken) || []).length;
+      const total = cjk + en;
+      return { total, cjk, en, chars: txt.replace(/\s+/g, '').length, mins: Math.max(1, Math.ceil(total / 420)) };
+    }
+
+    function computeBodyWordStats(root) {
+      const parts = [];
+      function walk(el) {
+        if (el.nodeType === 3) { parts.push(el.nodeValue); return; }
+        if (el.nodeType !== 1 && el.nodeType !== 11) return;
+        const tag = el.localName;
+        if (el.nodeType === 1) {
+          if (el.hasAttribute('data-hl-ending') ||
+              (tag === 'img' && (el.getAttribute('src') || '').includes('c330e0b0697982231b3a9dd30cdd7780'))) return true;
+          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-sticker') ||
+              tag === 'style' || tag === 'script' || tag === 'template') return;
+        }
+        const block = wordBlocks.has(tag);
+        if (block) parts.push('\n');
+        for (let node = el.firstChild; node; node = node.nextSibling) {
+          if (walk(node)) return true;
+        }
+        if (block) parts.push('\n');
+      }
+      walk(root);
+      return computeTextWordStats(parts.join(''));
+    }
+
     let activeImg = null;
+    const previewCaptions = {"https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg": "图源：Patrick Gillespie · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg": "图源：Bechology · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg": "图源：Chong Fat · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg": "图源：Bernard Spragg. NZ · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg": "图源：Gnarlycraig · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg": "图源：Radosław Botev · CC BY 3.0 pl", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg": "图源：Architect of the Capitol · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg": "图源：Nina R · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg": "图源：Carol M. Highsmith · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg": "图源：Peter · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg": "图源：Steve Jurvetson · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg": "图源：Ajay Suresh · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg": "图源：Wikimedia Commons · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg": "图源：brent · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/oxford_christ_church.jpg": "图源：Dmitry Djouce · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/berkeley_bancroft.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/yale_harkness_cc0.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/hku_university_hall.jpg": "图源：Tksteven · CC BY 3.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/community_college_campus.jpg": "图源：Wikimedia Commons · CC BY 2.0"};
+    const pendingImages = new WeakMap();
     function countBodyWords() {
       const root = document.getElementById('article-root');
       if (!root) return;
-      let txt = root.innerText || '';
-      ['滑动查看更多', '* 学员案例均为真实案例，已获得学生本人授权展示 *', '@注：本文部分内容来自于网络素材，如侵删', '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。', '← 左右滑动查看全部录取捷报 →', '← 左右滑动查看全部录取院校 →', '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问'].forEach(s => { txt = txt.split(s).join(' '); });
-      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ').split('\n').filter(l => !l.trim().startsWith('图源：')).join('\n');
-      const cjk = (txt.match(/[一-鿿]/g) || []).length;
-      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
-      const total = cjk + en;
-      const mins = Math.max(1, Math.ceil(total / 420));
+      const { total, cjk, mins } = computeBodyWordStats(root);
       const b1 = document.getElementById('word-badge');
       const b2 = document.getElementById('wx-word-inline');
       if (b1) b1.textContent = `正文 ${total} 字（约 ${mins} 分钟）`;
@@ -463,46 +503,73 @@
       activeImg = img;
       const r = img.getBoundingClientRect();
       pop.style.display = 'flex';
-      pop.style.top = Math.max(58, r.top + 10) + 'px';
-      pop.style.left = Math.max(12, Math.min(window.innerWidth - 240, r.right - 225)) + 'px';
+      pop.style.left = '8px';
+      const toolbarBottom = document.querySelector('.toolbar').getBoundingClientRect().bottom;
+      pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8,
+        Math.max(toolbarBottom + 8, r.top + 8))) + 'px';
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - 8, r.right) - pop.offsetWidth) + 'px';
     });
     function closeImgPop() { document.getElementById('img-pop').style.display = 'none'; }
+    window.addEventListener('scroll', closeImgPop);
+    window.addEventListener('resize', closeImgPop);
     function pickLocalImg() { if (activeImg) document.getElementById('pv-img-input').click(); }
-    document.getElementById('pv-img-input').addEventListener('change', e => {
-      const f = e.target.files && e.target.files[0];
-      if (!f || !activeImg) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          const maxW = 1080, sc = im.naturalWidth > maxW ? maxW / im.naturalWidth : 1;
+    function changePreviewImage(target, src, local) {
+      closeImgPop();
+      // Only the latest successful request for this slot may replace its photo and credit.
+      const im = new Image();
+      pendingImages.set(target, im);
+      im.onload = im.onerror = event => {
+        if (local) URL.revokeObjectURL(src);
+        if (pendingImages.get(target) !== im || !target.isConnected) return;
+        pendingImages.delete(target);
+        let w = im.naturalWidth, h = im.naturalHeight, output = src;
+        if (event.type === 'error' || !w || !h) return showToast('图片读取失败，已保留原图');
+        if (local) {
           const c = document.createElement('canvas');
-          c.width = Math.round(im.naturalWidth * sc);
-          c.height = Math.round(im.naturalHeight * sc);
+          c.width = Math.min(1080, w);
+          c.height = Math.max(1, Math.round(h * c.width / w));
           const ctx = c.getContext('2d');
+          if (!ctx) return showToast('图片处理失败，已保留原图');
           ctx.fillStyle = '#fff';
           ctx.fillRect(0, 0, c.width, c.height);
           ctx.drawImage(im, 0, 0, c.width, c.height);
-          activeImg.src = c.toDataURL('image/jpeg', 0.84);
-          const wrap = activeImg.closest('[data-hl-img-wrap]');
-          const cap = wrap && wrap.querySelector('[data-hl-cap]');
-          if (cap) cap.textContent = '■（图片来源：海荔配图）';
-          closeImgPop();
-          showToast('已替换为本地图片');
-        };
-        im.src = rd.result;
+          output = c.toDataURL('image/jpeg', 0.84);
+          if (output === 'data:,') return showToast('图片过大，已保留原图');
+          w = c.width;
+          h = c.height;
+        }
+        const wrap = target.closest('[data-hl-img-wrap]');
+        if (!wrap) return;
+        let cap = wrap.querySelector('[data-hl-cap]');
+        if (!cap) {
+          cap = document.createElement('p');
+          cap.setAttribute('data-hl-cap', '1');
+          cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:#32436F;line-height:1.5;';
+          wrap.appendChild(cap);
+        }
+        const credit = local ? null : previewCaptions[src];
+        target.src = output;
+        target.setAttribute('data-w', String(w));
+        target.setAttribute('data-ratio', String(h / w));
+        cap.textContent = credit || '图源：待补充';
+        showToast(credit ? '已替换配图和图源' : '已换图，请补充图源');
       };
-      rd.readAsDataURL(f);
+      im.src = src;
+    }
+    document.getElementById('pv-img-input').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (f && activeImg) changePreviewImage(activeImg, URL.createObjectURL(f), true);
       e.target.value = '';
     });
     function pasteUrlImg() {
       if (!activeImg) return;
-      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeImg.src);
-      if (u && u.trim()) {
-        activeImg.src = u.trim();
-        closeImgPop();
-        showToast('已替换图片链接');
-      }
+      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：',
+        activeImg.src.startsWith('data:') ? '' : activeImg.src);
+      if (!u || !u.trim()) return;
+      let url;
+      try { url = new URL(u.trim()); } catch { return showToast('请粘贴完整的图片链接'); }
+      if (!['https:', 'http:'].includes(url.protocol)) return showToast('请粘贴 HTTP 或 HTTPS 图片链接');
+      changePreviewImage(activeImg, url.href, false);
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -539,9 +606,10 @@
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
-        document.execCommand('copy');
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
         sel.removeAllRanges();
-        showToast('已用兼容模式复制富文本');
+        showToast(ok ? '已用兼容模式复制富文本' : '复制失败，请检查剪贴板权限');
       }
     }
     async function copySource() {
@@ -554,9 +622,10 @@
         ta.value = raw;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('HTML 源码已复制（兼容模式）');
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        showToast(ok ? 'HTML 源码已复制（兼容模式）' : '复制失败，请检查剪贴板权限');
       }
     }
   </script>

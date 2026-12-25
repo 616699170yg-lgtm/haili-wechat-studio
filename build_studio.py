@@ -36,30 +36,16 @@ sys.path.insert(0, str(ROOT))
 import build as article_builder  # noqa: E402
 
 
-def _collect_prose(obj: Any) -> list[str]:
-    out: list[str] = []
-    if isinstance(obj, dict):
-        if obj.get("type") == "image":
-            return out
-        for k, v in obj.items():
-            if k in ("type", "src", "cover", "theme", "number", "num", "align"):
-                continue
-            out.extend(_collect_prose(v))
-    elif isinstance(obj, list):
-        for item in obj:
-            out.extend(_collect_prose(item))
-    elif isinstance(obj, str):
-        s = re.sub(r"[=*_]+", "", obj)
-        out.append(s)
-    return out
-
-
-def count_cjk_words(article: dict[str, Any]) -> tuple[int, int]:
-    pieces = [article.get("opening_subtitle", ""), article.get("hook", "")] + _collect_prose(article.get("blocks", []))
-    text = " ".join(pieces)
+def count_cjk_words(original_html: str) -> tuple[int, int]:
+    """Only generated, escaped markup here; edited HTML uses the shared DOM walker."""
+    body = re.split(r'<[^>]*(?:data-hl-ending\b|' + article_builder.LEGACY_OFFER + r')', original_html, 1)[0]
+    body = re.sub(r'<p\b[^>]*data-hl-cap\b[^>]*>.*?</p>', '', body, flags=re.S)
+    body = re.sub(r'</?(?:' + '|'.join(article_builder.WORD_BLOCKS) + r')\b[^>]*>', '\n', body)
+    text = html.unescape(re.sub(r'<[^>]*>', '', body)).replace('\u200b', '').replace('\ufeff', '')
+    text = '\n'.join(line for line in text.splitlines() if line.strip() != article_builder.LEGACY_BRIDGE
+                     and not re.match(r'^\s*(图源|图片来源)[:：]', line))
     cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
-    en_num = len(re.findall(r"[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?", text))
-    return cjk + en_num, cjk
+    return cjk + len(re.findall(article_builder.WORD_TOKEN, text)), cjk
 
 
 def extract_cover_url(article: dict[str, Any], cfg: dict[str, Any]) -> str:
@@ -131,7 +117,7 @@ def build_studio() -> None:
         standalone_preview = article_builder.build_preview_page(title, "original", orig_html)
         (out_dir / "preview.html").write_text(standalone_preview, encoding="utf-8")
 
-        total_words, cjk_only = count_cjk_words(art)
+        total_words, cjk_only = count_cjk_words(orig_html)
         t_id = str(art.get("theme", "navy"))
         if t_id not in article_builder.THEMES:
             t_id = "navy"
@@ -178,9 +164,8 @@ def build_studio() -> None:
         "articles": records,
         "themes": article_builder.THEMES,
         "cardTones": article_builder.CARD_TONES,
-        "headerStyles": article_builder.HEADER_STYLE_NAMES,
         "freeGallery": free_gallery,
-        "sectionNumbers": cfg["assets"]["section_numbers"],
+        "offerHeader": cfg["assets"]["offer_header"]["url"],
         "specRows": [
             ["字体 (font-family)", "29/29 无显式字体（系统默认无衬线，无 Georgia）"],
             ["根容器", "16px / #000000 / justify / letter-spacing: 0px"],
@@ -528,7 +513,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       background: var(--bg);
       overflow-y: auto;
     }}
-    .detail-overlay.open {{ display: block; }}
+    .detail-overlay.open {{ display: block; scroll-padding-top: var(--tools-height, 0px); }}
     .detail-bar {{
       position: sticky;
       top: 0;
@@ -576,9 +561,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       justify-content: center;
       align-items: flex-start;
       gap: 24px;
-      flex-wrap: wrap;
     }}
     .phone-frame {{
+      min-width: 0;
       width: 100%;
       max-width: 390px;
       background: #FFFFFF;
@@ -804,7 +789,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       padding: 16px;
       box-shadow: var(--shadow);
       position: sticky;
-      top: 72px;
+      flex: 0 0 260px;
+      top: calc(var(--tools-height, 0px) + 12px);
+      max-height: calc(100vh - var(--tools-height, 0px) - 24px);
+      overflow-y: auto;
       font-size: 13px;
     }}
     .side-panel h3 {{
@@ -1006,7 +994,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     #img-action-bar {{
       position: fixed;
-      z-index: 105;
+      z-index: 85;
+      max-width: calc(100vw - 28px);
       display: none;
       flex-wrap: wrap;
       align-items: center;
@@ -1050,8 +1039,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       background: #FAF9F6;
     }}
     .side-img-item img {{
-      width: 52px;
-      height: 38px;
+      width: 46px;
+      height: 36px;
       object-fit: cover;
       border-radius: 4px;
       flex-shrink: 0;
@@ -1090,11 +1079,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
     .gal-item-meta strong {{ display: block; color: #222; margin-bottom: 2px; }}
     .gal-item-meta span {{ color: #777; font-size: 10.5px; }}
 
+    #gal-custom-url {{ min-width: 0; }}
+    #toggle-palette {{ display: none; }}
     @media (max-width: 1050px) {{
-      .side-panel {{ width: 100%; max-width: 718px; position: static; }}
+      .detail-stage {{ padding: 16px 12px 48px; gap: 14px; }}
+      .side-panel {{ flex-basis: 248px; padding: 12px; }}
+    }}
+    @media (max-width: 719px) {{
+      .detail-stage {{ flex-direction: column; align-items: center; padding: 12px 0 36px; }}
+      .side-panel {{ position: static; flex: auto; width: 100%; max-height: none; }}
+    }}
+    @media (min-width: 601px) {{
+      .fmt-bar {{ max-height: 32vh; overflow-y: auto; }}
+    }}
+    @media (max-width: 600px), (max-height: 480px) {{
+      .detail-bar, .fmt-bar {{ position: static; }}
     }}
     @media (max-width: 600px) {{
-      .detail-bar {{ position: static; }}
+      .detail-bar, .theme-strip, .fmt-bar {{ padding: 8px; }}
+      .detail-bar .btn, .seg button {{ padding: 6px 7px; font-size: 12px; }}
+      .detail-left, .detail-right {{ gap: 5px; }}
+      .modal-backdrop {{ padding: 10px; }}
+      .modal {{ padding: 14px; }}
+      .modal-head .mini-btn {{ flex-shrink: 0; }}
+      .theme-row, .fmt-row {{ min-width: 0; }}
+      .theme-row > div {{ max-width: 100%; }}
+      .topbar {{ position: static; }}
+      #toggle-palette {{ display: block; width: 100%; text-align: left; padding: 8px; }}
+      #toggle-palette[aria-expanded="false"] + .theme-strip-inner {{ display: none; }}
+      #toggle-palette[aria-expanded="true"] {{ margin-bottom: 8px; }}
+    }}
+    @media (max-width: 360px) {{
+      .detail-stage .phone-frame {{ padding-left: 10px; padding-right: 10px; }}
+      .detail-stage .phone-frame.editorial-pad {{ padding-inline: 0; }}
     }}
   </style>
 </head>
@@ -1151,7 +1168,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
 
     <div class="theme-strip" id="theme-strip">
-      <div class="theme-strip-inner">
+      <button id="toggle-palette" class="mini-btn" aria-controls="theme-palette" aria-expanded="false" onclick="togglePalette()">展开配色 · 整篇主题和卡片底色</button>
+      <div class="theme-strip-inner" id="theme-palette">
         <div class="theme-row">
           <span class="theme-row-label">整篇主题色：</span>
           <div id="theme-chips-wrap" style="display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
@@ -1160,8 +1178,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
             <span>自选色</span>
           </label>
           <span class="fmt-sep"></span>
-          <span class="theme-row-label">章节头模板：</span>
-          <select id="hdr-tpl-select" class="fmt-sel" onchange="applyHeaderTemplate(this.value)"></select>
+          <span class="theme-row-label">章节角标 01–05 · 海荔原版已锁定</span>
         </div>
         <div class="theme-row">
           <span class="theme-row-label" id="card-tone-label">卡片换底色（先点正文某张卡片，或直接混搭）：</span>
@@ -1271,6 +1288,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
     </div>
 
+    <div id="save-warning" role="alert" hidden style="max-width:740px;margin:12px auto 0;padding:10px 14px;border-radius:6px;background:#FCE8EB;color:#32436F;font-size:13px;">
+      修改尚未保存到本机。请下载当前稿备份，或释放浏览器存储空间后重试。
+      <button class="mini-btn" onclick="downloadStandalone()">下载当前稿</button>
+      <button class="mini-btn" onclick="persistCurrentEdit()">重试保存</button>
+    </div>
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
       <span>已保留本机修改并应用新版字色。仅在不再需要手改内容时还原底稿。</span>
       <button class="mini-btn primary" onclick="resetCurrentEdit()">还原最新底稿</button>
@@ -1290,7 +1312,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         <h3>本篇信息与配图管理</h3>
         <div class="info-row"><span>发布日期</span><strong id="info-date"></strong></div>
         <div class="info-row"><span>结构分类</span><strong id="info-cat"></strong></div>
-        <div class="info-row"><span>默认配色</span><strong id="info-theme"></strong></div>
+        <div class="info-row"><span>当前配色</span><strong id="info-theme"></strong></div>
         <div class="info-row"><span>正文字数</span><strong id="info-words"></strong></div>
         <div class="info-row"><span>含标点字符</span><strong id="info-chars"></strong></div>
         <div class="info-row"><span>正文配图</span><strong id="info-imgs"></strong></div>
@@ -1318,7 +1340,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
         <div class="side-tip">
           <strong>换图 4 种方式任选：</strong><br />
-          1. 鼠标移到正文任意图片上 → 点 <strong>本地换图 / 免版权图库 / 贴链接</strong>；<br />
+          1. 鼠标移到正文配图上 → 点 <strong>本地换图 / 免版权图库 / 贴链接</strong>；<br />
           2. 直接把电脑里的图片<strong>拖到现有图片上</strong>；<br />
           3. 点一下正文图片后直接 <strong>Ctrl+V / Cmd+V</strong> 粘贴截图；<br />
           4. 去免版权站找图：<a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> · <a href="https://www.pexels.com/zh-cn/" target="_blank" rel="noopener">Pexels</a> · <a href="https://pixabay.com/zh/" target="_blank" rel="noopener">Pixabay</a>。
@@ -1342,14 +1364,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <div class="modal-head">
         <div>
           <h2 id="gal-modal-title">免版权实拍图库（100% 开放商业授权 · 零 AI 图）</h2>
-          <div style="font-size:12px;color:#666;margin-top:3px;">点击任意照片即可直接替换；也可上传你电脑里的图，或去外部免版权站复制图片链接粘贴</div>
+          <div id="gal-help" style="font-size:12px;color:#666;margin-top:3px;"></div>
         </div>
         <button class="mini-btn" onclick="closeGalleryModal()">关闭</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #EEE;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gal-cat-pills"></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
-          <button class="mini-btn primary" onclick="galUploadLocal()">📁 从电脑选本地图片</button>
+          <button id="gal-local" class="mini-btn primary" onclick="galUploadLocal()">📁 从电脑选本地图片</button>
           <a class="mini-btn" style="text-decoration:none;" href="https://unsplash.com/s/photos/university-campus" target="_blank" rel="noopener">去 Unsplash 搜图 ↗</a>
           <a class="mini-btn" style="text-decoration:none;" href="https://www.pexels.com/zh-cn/search/%E5%A4%A7%E5%AD%A6/" target="_blank" rel="noopener">去 Pexels 搜图 ↗</a>
           <a class="mini-btn" style="text-decoration:none;" href="https://pixabay.com/zh/images/search/%E5%A4%A7%E5%AD%A6/" target="_blank" rel="noopener">去 Pixabay 搜图 ↗</a>
@@ -1392,27 +1414,34 @@ def render_studio_html(data: dict[str, Any]) -> str:
     let currentStyle = 'original';
     let currentViewport = 'mobile';
     let saveTimer = null;
+    let savedSnapshot = '';
+    let uneditedSnapshot = null;
+    let saveFailed = false;
 
-    function loadEdits() {{
-      try {{ return JSON.parse(localStorage.getItem(EDITS_KEY) || '{{}}'); }}
-      catch (e) {{ return {{}}; }}
+    function loadStoredMap(key, forWrite) {{
+      try {{
+        const map = JSON.parse(localStorage.getItem(key) ?? '{{}}');
+        if (map && typeof map === 'object' && !Array.isArray(map)) return map;
+      }} catch (e) {{}}
+      // A failed read must not turn the next write into a wipe of every article.
+      if (forWrite) showToast('无法读取本地记录，未覆盖原有数据');
+      return forWrite ? null : {{}};
+    }}
+    function loadEdits(forWrite = false) {{
+      return loadStoredMap(EDITS_KEY, forWrite);
     }}
     function saveEdits(map) {{
       try {{
         localStorage.setItem(EDITS_KEY, JSON.stringify(map));
         return true;
       }} catch (e) {{
-        showToast('本地缓存已满（约5MB），图仍在页面里，请下载单篇 .html 或发我传图库');
+        showToast('未保存：浏览器存储不可用或空间不足，请先备份修改');
         return false;
       }}
     }}
     function editKey(id, mode) {{ return `${{id}}::${{mode}}`; }}
     function getSavedEdit(art, mode) {{
       return loadEdits()[editKey(art.id, mode)] || null;
-    }}
-    function hasAnyEdit(art) {{
-      const map = loadEdits();
-      return Boolean(map[editKey(art.id, 'original')] || map[editKey(art.id, 'editorial')]);
     }}
     function currentRev(art, mode) {{
       return mode === 'original' ? art.revOriginal : art.revEditorial;
@@ -1470,7 +1499,25 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function mountArticle(root, art, mode, saved) {{
       root.innerHTML = saved ? saved.html : currentBaseHtml(art, mode);
       if (!saved) return;
-      const gif = root.firstElementChild?.firstElementChild;
+      const article = root.firstElementChild;
+      const gif = article?.firstElementChild;
+      // Restore only the original badge in drafts made with the old template selector.
+      // Keep the author's own chapter title, including inline formatting.
+      const changed = root.querySelectorAll('[data-hl-sec-style]:not([data-hl-sec-style="xiumi_sprite"])');
+      if (mode === 'original' && changed.length) {{
+        const template = document.createElement('template');
+        template.innerHTML = art.htmlOriginal;
+        const headers = Array.from(template.content.querySelectorAll('[data-hl-sec]'));
+        changed.forEach(el => {{
+          const heading = el.querySelector('[data-hl-sec-title]');
+          const orig = headers.find(h => h.dataset.hlSec === el.dataset.hlSec)?.cloneNode(true);
+          if (!orig || !heading) return;
+          orig.querySelector('[data-hl-sec-title]').replaceChildren(...heading.childNodes);
+          el.replaceWith(orig);
+        }});
+      }}
+      const ending = firstEnding(article);
+      if (ending) ending.setAttribute('data-hl-ending', '1');
       if (art.openingSubtitle && saved.baseRev !== currentRev(art, mode) &&
           !root.querySelector('[data-hl-opening-subtitle]') &&
           gif?.querySelector('img')?.src === STUDIO.assets[0][1]) {{
@@ -1482,22 +1529,22 @@ def render_studio_html(data: dict[str, Any]) -> str:
       normalizeArticleInk(root);
     }}
 
-    function loadStatuses() {{
-      try {{ return JSON.parse(localStorage.getItem(STATUS_KEY) || '{{}}'); }}
-      catch (e) {{ return {{}}; }}
+    function loadStatuses(forWrite = false) {{
+      return loadStoredMap(STATUS_KEY, forWrite);
     }}
     function saveStatuses(map) {{
-      try {{ localStorage.setItem(STATUS_KEY, JSON.stringify(map)); }}
-      catch (e) {{}}
+      try {{ localStorage.setItem(STATUS_KEY, JSON.stringify(map)); return true; }}
+      catch (e) {{ showToast('发布状态未保存，请检查浏览器存储空间'); return false; }}
     }}
     function getStatus(art) {{
       const map = loadStatuses();
       return map[art.id] || art.statusDefault || 'todo';
     }}
     function setStatus(id, val) {{
-      const map = loadStatuses();
+      const map = loadStatuses(true);
+      if (!map) return false;
       map[id] = val;
-      saveStatuses(map);
+      return saveStatuses(map);
     }}
 
     function showToast(msg) {{
@@ -1555,21 +1602,29 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
-    function getEffectiveCover(a) {{
-      const s1 = getSavedEdit(a, 'original');
-      if (s1 && s1.coverUrl) return s1.coverUrl;
-      const s2 = getSavedEdit(a, 'editorial');
-      if (s2 && s2.coverUrl) return s2.coverUrl;
-      return a.cover;
-    }}
-
-    function getEffectiveImgCount(a) {{
-      const s1 = getSavedEdit(a, 'original');
-      if (s1 && typeof s1.imgCount === 'number') return s1.imgCount;
-      return a.bodyImages;
+    // Match quickCopyRich: an original draft wins; otherwise use the editorial draft.
+    // Use an inert document to avoid fetching images just to count a saved draft.
+    const draftWordCache = new Map();
+    function gridWordCount(a, edits) {{
+      const orig = edits[editKey(a.id, 'original')];
+      const saved = orig || edits[editKey(a.id, 'editorial')];
+      if (!saved) {{
+        draftWordCache.delete(a.id);
+        return a.wordCount;
+      }}
+      const mode = orig ? 'original' : 'editorial';
+      const cached = draftWordCache.get(a.id);
+      if (cached && cached.mode === mode && cached.rev === saved.baseRev && cached.html === saved.html) return cached.total;
+      const doc = document.createElement('template').content.ownerDocument;
+      const root = doc.createElement('div');
+      mountArticle(root, a, mode, saved);
+      const total = computeBodyWordStats(root).total;
+      draftWordCache.set(a.id, {{ mode, rev: saved.baseRev, html: saved.html, total }});
+      return total;
     }}
 
     function renderGrid() {{
+      const wordEdits = loadEdits();
       const list = getFiltered();
       const grid = document.getElementById('card-grid');
       if (!list.length) {{
@@ -1580,10 +1635,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const st = getStatus(a);
         const stLabel = st === 'done' ? '已发布' : '待发布';
         const stCls = st === 'done' ? 'tag-done' : 'tag-todo';
-        const coverSrc = getEffectiveCover(a);
-        const imgCnt = getEffectiveImgCount(a);
-        const tColor = a.themePrimary || '#32436F';
-        const tName = a.themeName || '海荔经典蓝';
+        const orig = wordEdits[editKey(a.id, 'original')];
+        const saved = orig || wordEdits[editKey(a.id, 'editorial')];
+        const coverSrc = saved?.coverUrl || a.cover;
+        const imgCnt = saved?.imgCount ?? a.bodyImages;
+        const theme = saved && !orig ? {{name: '海荔期刊体', primary: '#32436F'}} : saved?.theme;
+        const tColor = theme?.primary || a.themePrimary || '#32436F';
+        const tName = theme?.name || a.themeName || '海荔经典蓝';
         return `
           <article class="card" data-action="open" data-id="${{escapeHtml(a.id)}}">
             <div class="thumb-wrap">
@@ -1596,8 +1654,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
             </div>
             <div class="card-body">
               <div class="card-meta">
-                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{hasAnyEdit(a) ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : ''}}</span>
-                <span class="word-pill">共 ${{a.wordCount}} 字 · ${{imgCnt}} 图</span>
+                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{saved ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : ''}}</span>
+                <span class="word-pill">共 ${{gridWordCount(a, wordEdits)}} 字 · ${{imgCnt}} 图</span>
               </div>
               <h2 class="card-title">${{escapeHtml(a.title)}}</h2>
               <p class="card-hook">${{escapeHtml(a.hook)}}</p>
@@ -1615,7 +1673,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const slot = `
         <div class="add-slot">
           <strong>每天新稿自动上线这里</strong>
-          <p>每篇默认独立主题配色 + 多底色卡片 + 100% 免版权实拍图，点进任意一篇都能自己换图、换色、换章节模板。</p>
+          <p>每篇默认独立主题配色 + 多底色卡片 + 100% 免版权实拍图，点进任意一篇都能自己换图、换底色，章节角标保留海荔原版。</p>
         </div>
       `;
       grid.innerHTML = cards + (activeFilter === '全部' && !searchQuery.trim() ? slot : '');
@@ -1625,7 +1683,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const art = STUDIO.articles.find(x => x.id === id);
       if (!art) return;
       const next = getStatus(art) === 'done' ? 'todo' : 'done';
-      setStatus(id, next);
+      if (!setStatus(id, next)) return;
       renderKpis();
       renderPills();
       renderGrid();
@@ -1638,6 +1696,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const textBlob = new Blob([plainStr], {{ type: 'text/plain' }});
         await navigator.clipboard.write([new ClipboardItem({{ 'text/html': htmlBlob, 'text/plain': textBlob }})]);
         showToast('富文本已复制，可直接粘进公众号后台');
+        return true;
       }} catch (err) {{
         const tmp = document.createElement('div');
         tmp.contentEditable = 'true';
@@ -1650,10 +1709,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
-        document.execCommand('copy');
-        sel.removeAllRanges();
-        document.body.removeChild(tmp);
-        showToast('已用兼容模式复制富文本');
+        try {{
+          if (!document.execCommand('copy')) throw new Error();
+          showToast('已用兼容模式复制富文本');
+          return true;
+        }} catch (_) {{
+          showToast('复制失败，请检查剪贴板权限或下载单篇');
+          return false;
+        }} finally {{
+          sel.removeAllRanges();
+          tmp.remove();
+        }}
       }}
     }}
 
@@ -1666,9 +1732,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
         ta.value = str;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(msg);
+        try {{
+          if (!document.execCommand('copy')) throw new Error();
+          showToast(msg);
+        }} catch (_) {{
+          showToast('复制失败，请检查剪贴板权限');
+        }} finally {{
+          ta.remove();
+        }}
       }}
     }}
 
@@ -1681,16 +1752,18 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const note = useEditorial ? '（已复制你手改的期刊体版本）' : '';
       const tmp = document.createElement('div');
       mountArticle(tmp, art, useEditorial ? 'editorial' : 'original', savedOrig || savedEd);
-      copyHtmlPayload(tmp.innerHTML, tmp.innerText).then(() => {{
-        if (note) showToast('富文本已复制 ' + note);
+      copyHtmlPayload(tmp.innerHTML, tmp.innerText).then(ok => {{
+        if (ok && note) showToast('富文本已复制 ' + note);
       }});
     }}
 
     function openDetail(id) {{
       const art = STUDIO.articles.find(x => x.id === id);
       if (!art) return;
+      if (currentArticle && !canLeaveDraft()) return;
       currentArticle = art;
-      currentStyle = 'original';
+      const edits = loadEdits();
+      currentStyle = !edits[editKey(id, 'original')] && edits[editKey(id, 'editorial')] ? 'editorial' : 'original';
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('btn-gold', 'editing-on');
@@ -1699,12 +1772,18 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('detail-overlay').classList.add('open');
       document.body.style.overflow = 'hidden';
       document.getElementById('detail-overlay').scrollTop = 0;
+      syncFmtBarTop();
     }}
 
     function closeDetail() {{
-      if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
-        persistCurrentEdit();
-      }}
+      if (!canLeaveDraft()) return;
+      ++photoRequest;
+      hideImgActionBar();
+      lastRange = null;
+      fmtHistory = [];
+      fmtHistIdx = -1;
+      savedSnapshot = '';
+      uneditedSnapshot = null;
       document.getElementById('fmt-bar').classList.remove('open');
       document.getElementById('detail-overlay').classList.remove('open');
       document.body.style.overflow = '';
@@ -1714,30 +1793,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
       renderGrid();
     }}
 
-    function computeTextWordStats(rawText) {{
-      let txt = String(rawText || '');
-      [
-        '滑动查看更多',
-        '* 学员案例均为真实案例，已获得学生本人授权展示 *',
-        '@注：本文部分内容来自于网络素材，如侵删',
-        '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。',
-        '← 左右滑动查看全部录取捷报 →',
-        '← 左右滑动查看全部录取院校 →',
-        '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问',
-      ].forEach(s => {{ txt = txt.split(s).join(' '); }});
-      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ').split('\\n').filter(l => !l.trim().startsWith('图源：')).join('\\n');
-      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
-      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
-      const total = cjk + en;
-      const chars = txt.replace(/\s+/g, '').length;
-      const mins = Math.max(1, Math.ceil(total / 420));
-      return {{ total, cjk, en, chars, mins }};
-    }}
-
+{article_builder.WORD_STATS_JS}
     function refreshLiveWordCount() {{
       const root = document.getElementById('detail-content');
       if (!root || !currentArticle) return;
-      const st = computeTextWordStats(root.innerText || '');
+      const st = computeBodyWordStats(root);
       const topPill = document.getElementById('top-word-pill');
       if (topPill) topPill.textContent = `正文 ${{st.total}} 字 · 约 ${{st.mins}} 分钟`;
       const bar = document.getElementById('detail-word-bar');
@@ -1761,9 +1821,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function getReplaceableImages(root) {{
       if (!root) return [];
       const marked = Array.from(root.querySelectorAll('img[data-hl-img="1"]'));
-      if (marked.length) return marked;
+      if (marked.length) return marked.filter(im => !im.closest('[data-hl-fixed], [data-hl-ui-locked]'));
       return Array.from(root.querySelectorAll('img')).filter(im => {{
-        if (im.getAttribute('data-hl-fixed') === '1') return false;
+        if (im.closest('[data-hl-fixed], [data-hl-ui-locked]')) return false;
         if (im.closest('svg')) return false;
         const s = im.getAttribute('src') || '';
         if (s.includes('img.xiumi.us/xmi/ua/3alkz/i/')) return false;
@@ -1771,33 +1831,67 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
+    function firstEnding(article) {{
+      if (!article) return null;
+      const marker = article.querySelector(':scope > [data-hl-ending]');
+      if (marker) return marker;
+      // Older drafts have no marker. The arrows occur AFTER the carousel.
+      const header = Array.from(article.children).find(el => el.querySelector('img')?.src === STUDIO.offerHeader);
+      const bridge = header?.previousElementSibling;
+      return bridge?.textContent.trim() === '{article_builder.LEGACY_BRIDGE}' ? bridge : header;
+    }}
+
+    function lockFixedBlocks(root) {{
+      const lock = el => {{
+        if (!el) return;
+        el.setAttribute('contenteditable', 'false');
+        el.setAttribute('data-hl-ui-locked', '1');
+      }};
+      const article = root.firstElementChild;
+      if (!article) return;
+      for (let el = firstEnding(article); el; el = el.nextElementSibling) lock(el);
+      // Only the image block is fixed; the subtitle and chapter text stay editable.
+      article.querySelectorAll('img[data-hl-fixed]').forEach(im => {{
+        if (!im.closest('[data-hl-ui-locked]')) lock(im.parentElement?.parentElement);
+      }});
+    }}
+    function crossesFixedBlock(range) {{
+      return range && !range.collapsed && Array.from(detailContentEl.querySelectorAll('[data-hl-ui-locked]'))
+        .some(el => range.intersectsNode(el));
+    }}
+
     function getCleanDetailHtml() {{
       const el = document.getElementById('detail-content');
       const clone = el.cloneNode(true);
+      clone.querySelectorAll('[data-hl-ui-locked]').forEach(el => {{
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('data-hl-ui-locked');
+      }});
       normalizeArticleInk(clone);
-      clone.querySelectorAll('.hl-img-hover, .hl-card-selected').forEach(n => {{
+      clone.querySelectorAll('.hl-img-hover, .hl-card-selected, [class=""]').forEach(n => {{
         n.classList.remove('hl-img-hover', 'hl-card-selected');
-        if (!n.className.trim()) n.removeAttribute('class');
+        if (!n.classList.length) n.removeAttribute('class');
       }});
       return clone.innerHTML;
+    }}
+
+    function togglePalette() {{
+      const button = document.getElementById('toggle-palette');
+      const expanded = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = (expanded ? '收起配色' : '展开配色') + ' · 整篇主题和卡片底色';
     }}
 
     function renderThemeAndCardControls() {{
       const tw = document.getElementById('theme-chips-wrap');
       const rootSec = document.querySelector('#detail-content > section');
       const curTid = (rootSec && rootSec.getAttribute('data-hl-theme')) || (currentArticle && currentArticle.theme) || 'navy';
-      currentThemeObj = STUDIO.themes[curTid] || STUDIO.themes.navy;
+      const customColor = rootSec?.getAttribute('data-hl-custom-color');
+      currentThemeObj = (curTid === 'custom' && customColor ? customTheme(customColor) : STUDIO.themes[curTid]) || STUDIO.themes.navy;
+      document.getElementById('custom-theme-pick').value = currentThemeObj.primary;
       if (tw) {{
         tw.innerHTML = Object.entries(STUDIO.themes).map(([tid, t]) =>
           `<button class="th-chip ${{tid === curTid ? 'active' : ''}}" onclick="applyArticleTheme('${{tid}}')" title="${{escapeHtml(t.name)}}"><span class="th-dot" style="background:${{t.primary}};"></span>${{escapeHtml(t.name)}}</button>`
-        ).join('');
-      }}
-      const sel = document.getElementById('hdr-tpl-select');
-      if (sel) {{
-        const firstSec = document.querySelector('#detail-content [data-hl-sec]');
-        const curH = (firstSec && firstSec.getAttribute('data-hl-sec-style')) || (currentArticle && currentArticle.headerStyle) || 'pill_badge';
-        sel.innerHTML = Object.entries(STUDIO.headerStyles).map(([k, name]) =>
-          `<option value="${{k}}" ${{k === curH ? 'selected' : ''}}>${{escapeHtml(name)}}</option>`
         ).join('');
       }}
       const cw = document.getElementById('card-tones-wrap');
@@ -1807,7 +1901,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         ).join('');
       }}
       const infoTh = document.getElementById('info-theme');
-      if (infoTh && currentThemeObj) infoTh.textContent = currentThemeObj.name;
+      if (infoTh && currentThemeObj) infoTh.textContent = currentStyle === 'editorial' ? '海荔期刊体' : currentThemeObj.name;
     }}
 
     function refreshSideImageList() {{
@@ -1815,7 +1909,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const listEl = document.getElementById('side-img-list');
       if (!root || !listEl || !currentArticle) return;
       const imgs = getReplaceableImages(root);
-      document.getElementById('info-imgs').textContent = imgs.length + ' 张（免版权实拍/可换）';
+      document.getElementById('info-imgs').textContent = imgs.length + ' 张（正文配图，可换）';
       if (!imgs.length) {{
         listEl.innerHTML = `<div style="font-size:12px;color:#888;padding:4px 0;">当前无正文配图，可点下方新增</div>`;
         return;
@@ -1826,9 +1920,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <div style="flex:1;min-width:0;">
             <div style="font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:3px;">配图 ${{idx + 1}} ${{idx === 0 ? '（兼封面）' : ''}}</div>
             <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button class="mini-btn primary" style="padding:2px 6px;font-size:11px;" onclick="sidePickLocal(${{idx}})">换本地</button>
-              <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="sideOpenGal(${{idx}})">选图库</button>
-              <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="sidePasteUrl(${{idx}})">链接</button>
+              <button class="mini-btn primary" style="padding:3px 4px;font-size:11px;" onclick="sidePickLocal(${{idx}})">换本地</button>
+              <button class="mini-btn" style="padding:3px 4px;font-size:11px;" onclick="sideOpenGal(${{idx}})">选图库</button>
+              <button class="mini-btn" style="padding:3px 4px;font-size:11px;" onclick="sidePasteUrl(${{idx}})">链接</button>
             </div>
           </div>
         </div>
@@ -1857,8 +1951,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function sidePasteUrl(idx) {{
       const imgs = getReplaceableImages(document.getElementById('detail-content'));
       if (!imgs[idx]) return;
-      activeHoverImg = imgs[idx];
-      imgBarPasteUrl();
+      imgBarPasteUrl(imgs[idx]);
     }}
     function triggerAddNewImage(kind) {{
       const imgs = getReplaceableImages(document.getElementById('detail-content'));
@@ -1874,6 +1967,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function renderDetail() {{
       if (!currentArticle) return;
+      cancelPendingSave();
       hideImgActionBar();
       selectedCardEl = null;
       const frame = document.getElementById('phone-frame');
@@ -1891,15 +1985,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
       document.getElementById('detail-title').textContent = currentArticle.title;
       document.getElementById('detail-sub').textContent =
-        `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点任意图片可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
-      mountArticle(document.getElementById('detail-content'), currentArticle, currentStyle, saved);
+        `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点正文配图可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
+      mountArticle(detailContentEl, currentArticle, currentStyle, saved);
+      lockFixedBlocks(detailContentEl);
+      // Start from the normalized mounted DOM, not the older serialized HTML.
+      savedSnapshot = getCleanDetailHtml();
+      uneditedSnapshot = saved ? null : savedSnapshot;
+      resetFmtHistory(savedSnapshot);
+      updateDraftStatus(false);
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
       banner.style.display = (saved && saved.baseRev && saved.baseRev !== rev) ? 'flex' : 'none';
 
       document.getElementById('info-date').textContent = currentArticle.date;
       document.getElementById('info-cat').textContent = currentArticle.category;
-      document.getElementById('info-words').textContent = currentArticle.wordCount + ' 字';
       const st = getStatus(currentArticle);
       document.getElementById('info-status').textContent = st === 'done' ? '已发布' : '待发布';
       document.getElementById('side-toggle-status').textContent = st === 'done' ? '改回待发布' : '标记为已发布';
@@ -1911,9 +2010,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function setStyleMode(mode) {{
-      if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
-        persistCurrentEdit();
-      }}
+      if (mode === currentStyle || !canLeaveDraft()) return;
+      ++photoRequest;
       currentStyle = mode;
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
@@ -1934,63 +2032,100 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const btn = document.getElementById('detail-edit-btn');
       const fmtBar = document.getElementById('fmt-bar');
       const editing = el.getAttribute('contenteditable') === 'true';
-      if (editing && currentArticle) {{
-        persistCurrentEdit();
-      }}
+      if (editing && !persistCurrentEdit()) return;
       el.setAttribute('contenteditable', editing ? 'false' : 'true');
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
       btn.classList.toggle('editing-on', !editing);
       fmtBar.classList.toggle('open', !editing);
       if (!editing) {{
-        resetFmtHistory();
         syncFmtBarTop();
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
       }}
-      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：字色可选黑色、海荔深蓝，底色可自选');
+      showToast(editing ? '已完成编辑' : '已开启编辑：字色可选黑色、海荔深蓝，底色可自选');
+    }}
+
+    function cancelPendingSave() {{
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }}
+
+    function updateDraftStatus(failed, message = '') {{
+      saveFailed = failed;
+      document.getElementById('save-warning').hidden = !failed;
+      const sub = document.getElementById('detail-sub');
+      sub.textContent = sub.textContent.replace(/ · (已自动保存本地修改|修改未保存|正在保存)/g, '');
+      if (message) sub.textContent += ' · ' + message;
+    }}
+
+    function canLeaveDraft() {{
+      return persistCurrentEdit() || window.confirm('本次修改未能保存。取消可继续编辑或下载备份；确定将放弃未保存的修改。');
     }}
 
     function persistCurrentEdit() {{
-      if (!currentArticle) return;
+      cancelPendingSave();
+      if (!currentArticle) return true;
       const root = document.getElementById('detail-content');
       normalizeArticleInk(root);
+      const html = getCleanDetailHtml();
+      pushFmtHistory(html);
+      if (html === savedSnapshot) {{
+        if (saveFailed || document.getElementById('detail-sub').textContent.includes('正在保存')) updateDraftStatus(false);
+        return true;
+      }}
       const imgs = getReplaceableImages(root);
-      const map = loadEdits();
-      map[editKey(currentArticle.id, currentStyle)] = {{
-        html: getCleanDetailHtml(),
+      const map = loadEdits(true);
+      // Undoing the first edit back to an untouched base should not shadow a draft in the other style.
+      const key = editKey(currentArticle.id, currentStyle);
+      const backToBase = html === uneditedSnapshot;
+      if (map && backToBase) delete map[key];
+      else if (map) map[key] = {{
+        html,
+        theme: currentThemeObj && {{name: currentThemeObj.name, primary: currentThemeObj.primary}},
         coverUrl: imgs.length ? imgs[0].src : currentArticle.cover,
         imgCount: imgs.length,
         baseRev: currentRev(currentArticle, currentStyle),
         updatedAt: new Date().toISOString(),
       }};
-      saveEdits(map);
-      document.getElementById('detail-reset-btn').style.display = 'inline-block';
+      if (!map || !saveEdits(map)) {{
+        updateDraftStatus(true, '修改未保存');
+        refreshSideImageList();
+        return false;
+      }}
+      savedSnapshot = html;
+      updateDraftStatus(false, backToBase ? '' : '已自动保存本地修改');
+      document.getElementById('detail-reset-btn').style.display = backToBase ? 'none' : 'inline-block';
+      document.getElementById('sync-banner').style.display = 'none';
       refreshSideImageList();
+      return true;
     }}
 
     function resetCurrentEdit() {{
       if (!currentArticle) return;
-      clearTimeout(saveTimer);
-      saveTimer = null;
+      if (!window.confirm('还原默认稿将删除这一版的本地修改，是否继续？')) return;
+      const map = loadEdits(true);
+      if (!map) return;
+      delete map[editKey(currentArticle.id, currentStyle)];
+      if (!saveEdits(map)) return;
+      cancelPendingSave();
       hideImgActionBar();
       const el = document.getElementById('detail-content');
       el.setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
-      const map = loadEdits();
-      delete map[editKey(currentArticle.id, currentStyle)];
-      saveEdits(map);
       renderDetail();
       renderGrid();
-      showToast('已还原为默认多色实拍底稿');
+      showToast('已还原当前版式的默认底稿');
     }}
 
     function toggleCurrentStatus() {{
       if (!currentArticle) return;
       const next = getStatus(currentArticle) === 'done' ? 'todo' : 'done';
-      setStatus(currentArticle.id, next);
-      renderDetail();
+      if (!setStatus(currentArticle.id, next)) return;
+      // Remounting the article here would discard keystrokes pending the 350 ms save.
+      document.getElementById('info-status').textContent = next === 'done' ? '已发布' : '待发布';
+      document.getElementById('side-toggle-status').textContent = next === 'done' ? '改回待发布' : '标记为已发布';
       showToast(next === 'done' ? '已标记为已发布' : '已改回待发布');
     }}
 
@@ -2018,7 +2153,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function copyCoverUrl() {{
       if (!currentArticle) return;
-      copyPlainText(getEffectiveCover(currentArticle), '首图链接已复制');
+      const img = getReplaceableImages(document.getElementById('detail-content'))[0];
+      if (!img) {{ showToast('当前版式没有正文配图'); return; }}
+      copyPlainText(img.src, '首图链接已复制');
     }}
 
     function downloadStandalone() {{
@@ -2033,8 +2170,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const pad = currentStyle === 'editorial' ? '24px 0px 36px' : '24px 16px 36px';
       const hdrPad = currentStyle === 'editorial' ? '0 22px 14px' : '0 2px 12px';
       const safeTitle = escapeHtml(currentArticle.title).replace(/<\//g, '<\\/');
-      const liveStats = computeTextWordStats(document.getElementById('detail-content').innerText || '');
-      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 16px 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 -16px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#000000;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();alert('已复制富文本');}}}}<\\/script></body></html>`;
+      const liveStats = computeBodyWordStats(document.getElementById('detail-content'));
+      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 0 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="box-sizing:border-box;width:100%;max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#000000;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{{ok=document.execCommand('copy');}}catch(_){{}}s.removeAllRanges();alert(ok?'已复制富文本':'复制失败，请检查剪贴板权限');}}}}<\\/script></body></html>`;
       const blob = new Blob([fileContent], {{ type: 'text/html;charset=utf-8' }});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2052,12 +2189,19 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!root || !currentArticle) return;
       pushFmtHistory();
       const rootSec = root.querySelector(':scope > section');
-      if (rootSec && tidLabel) rootSec.setAttribute('data-hl-theme', tidLabel);
+      if (rootSec && tidLabel) {{
+        rootSec.setAttribute('data-hl-theme', tidLabel);
+        if (tidLabel === 'custom') rootSec.setAttribute('data-hl-custom-color', t.primary);
+        else rootSec.removeAttribute('data-hl-custom-color');
+      }}
       currentThemeObj = t;
       // Theme changes paint only decorative surfaces, not the copy or chapter title.
       const intro = root.querySelector('[data-hl-opening-subtitle]')?.nextElementSibling;
       if (intro && intro.hasAttribute('data-hl-card')) {{
         if (intro.style.backgroundColor) intro.style.backgroundColor = t.soft;
+        const panel = intro.querySelector(':scope > section:last-child');
+        if (panel?.style.backgroundColor) panel.style.backgroundColor = t.soft;
+        if (panel?.style.borderStyle) panel.style.borderColor = t.accent;
         if (intro.style.borderTopWidth) intro.style.borderTopColor = t.primary;
         if (intro.style.borderLeftWidth) intro.style.borderLeftColor = t.primary;
       }}
@@ -2076,9 +2220,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
           el.style.borderBottomColor = t.accent;
         }}
       }});
-      // Re-sync chapter headers with new theme colors
-      const sel = document.getElementById('hdr-tpl-select');
-      if (sel && sel.value && sel.value !== 'xiumi_sprite') rebuildSectionHeadersInDom(sel.value, t);
       persistCurrentEdit();
       renderThemeAndCardControls();
     }}
@@ -2090,9 +2231,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       showToast('已切换整篇主题色：' + t.name);
     }}
 
-    function applyCustomArticleTheme(hex) {{
-      if (!hex) return;
-      const customT = {{
+    function customTheme(hex) {{
+      return {{
         name: '自选色 ' + hex.toUpperCase(),
         primary: hex,
         dark: hex,
@@ -2103,56 +2243,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
         tag: hex,
         hl: readablePaper(hex),
       }};
-      applyThemeObjectToDom(customT, 'custom');
     }}
-
-    function buildSectionHeaderHtml(numRaw, titleHtml, hstyle, t) {{
-      const p = t.primary, ac = t.accent;
-      const attrs = `data-hl-sec="${{numRaw}}" data-hl-sec-style="${{hstyle}}"`;
-      if (hstyle === 'pill_badge') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="margin-bottom: 8px; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; padding: 2px 11px; background-color: ${{t.hl}}; color: #32436F; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 12px 12px 12px 2px; box-sizing: border-box;">PART ${{numRaw}}</span><span style="display: inline-block; width: 34px; height: 3px; background-color: ${{ac}}; vertical-align: middle; margin-left: 8px; border-radius: 2px; box-sizing: border-box;"></span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
-      }}
-      if (hstyle === 'circle_num') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; display: flex; flex-flow: row; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid ${{t.border}}; box-sizing: border-box;"><section data-hl-t="bg" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background-color: ${{t.hl}}; color: #32436F; text-align: center; line-height: 36px; font-size: 15px; font-weight: 700; font-family: Georgia, serif; box-sizing: border-box;">${{numRaw}}</section><section style="flex: 1 1 0%; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
-      }}
-      if (hstyle === 'big_num_overlap') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><p style="margin: 0px 0px -8px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1; color: #32436F; opacity: 0.88; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}}<span style="font-size: 20px; color: #32436F;">.</span></p><section style="border-left: 3px solid ${{p}}; padding-left: 10px; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
-      }}
-      if (hstyle === 'folder_tab') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="border-bottom: 2px solid ${{p}}; margin-bottom: 10px; line-height: 1.4; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; background-color: ${{t.hl}}; color: #32436F; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 5px 5px 0px 0px; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}} · 重点拆解</span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
-      }}
-      if (hstyle === 'side_bracket') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; background-color: ${{t.warm}}; border: 1px solid ${{t.border}}; border-left: 4px solid ${{p}}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;"><span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #32436F; padding: 2px 7px; border: 1px solid ${{t.border}}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">${{numRaw}}</span><p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
-      }}
-      if (hstyle === 'top_rule_center') {{
-        return `<section ${{attrs}} style="margin: 28px 2px 14px; text-align: center; box-sizing: border-box;"><p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: #32436F; box-sizing: border-box;">— SECTION ${{numRaw}} —</p><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px 8px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; text-align: center; box-sizing: border-box;">${{titleHtml}}</p><section style="width: 36px; height: 3px; background-color: ${{ac}}; margin: 8px auto 0px; border-radius: 2px; box-sizing: border-box;"></section></section>`;
-      }}
-      const meta = STUDIO.sectionNumbers && STUDIO.sectionNumbers[numRaw];
-      const badge = meta
-        ? `<section style="text-align: left; margin-bottom: 10px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: ${{meta.width_pct}}; box-sizing: border-box;"><img src="${{meta.url}}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" _width="100%"></section></section>`
-        : `<section style="margin-bottom: 8px; font-size: 24px; color: #32436F;"><strong>${{numRaw}}.</strong></section>`;
-      return `<section ${{attrs}} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">${{badge}}<p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: #32436F; font-weight: 700; box-sizing: border-box;">${{titleHtml}}</p></section>`;
-    }}
-
-    function rebuildSectionHeadersInDom(hstyle, t) {{
-      const root = document.getElementById('detail-content');
-      if (!root) return;
-      root.querySelectorAll('[data-hl-sec]').forEach(sec => {{
-        const num = sec.getAttribute('data-hl-sec') || '01';
-        const titleNode = sec.querySelector('[data-hl-sec-title]');
-        const titleHtml = titleNode ? titleNode.innerHTML : sec.innerText.trim();
-        const tmp = document.createElement('div');
-        tmp.innerHTML = buildSectionHeaderHtml(num, titleHtml, hstyle, t || currentThemeObj || STUDIO.themes.navy);
-        sec.replaceWith(tmp.firstElementChild);
-      }});
-    }}
-
-    function applyHeaderTemplate(hstyle) {{
-      if (!currentArticle) return;
-      pushFmtHistory();
-      rebuildSectionHeadersInDom(hstyle, currentThemeObj || STUDIO.themes.navy);
-      persistCurrentEdit();
-      showToast('已切换章节头模板：' + (STUDIO.headerStyles[hstyle] || hstyle));
+    function applyCustomArticleTheme(hex) {{
+      if (hex) applyThemeObjectToDom(customTheme(hex), 'custom');
     }}
 
     function paintSingleCardEl(card, tn) {{
@@ -2211,6 +2304,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const customTn = {{ name: '自选底色', bg: hex, border: '#D8D2C7', accent: (currentThemeObj && currentThemeObj.primary) || '#32436F', head_bg: hex, dark: false }};
       const root = document.getElementById('detail-content');
       if (selectedCardEl && root.contains(selectedCardEl)) {{
+        pushFmtHistory();
         paintSingleCardEl(selectedCardEl, customTn);
         persistCurrentEdit();
       }} else {{
@@ -2265,29 +2359,35 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyGridCoverSwap(newSrc, newCaption) {{
       const art = STUDIO.articles.find(x => x.id === pendingGridArtId);
-      if (!art) return;
-      const saved = getSavedEdit(art, 'original');
+      if (!art) return false;
+      const map = loadEdits(true);
+      if (!map) return false;
+      // The home card, its word count and quick-copy action all reflect the same draft.
+      const mode = !map[editKey(art.id, 'original')] && map[editKey(art.id, 'editorial')] ? 'editorial' : 'original';
+      const key = editKey(art.id, mode);
+      const saved = map[key];
       const tmp = document.createElement('div');
-      mountArticle(tmp, art, 'original', saved);
+      mountArticle(tmp, art, mode, saved);
       const imgs = getReplaceableImages(tmp);
       if (imgs.length) {{
-        imgs[0].src = newSrc;
-        const wrap = imgs[0].closest('[data-hl-img-wrap]');
-        const cap = wrap && wrap.querySelector('[data-hl-cap]');
-        if (cap && newCaption) cap.textContent = newCaption;
+        replacePhoto(imgs[0], newSrc, newCaption);
+      }} else {{
+        const block = buildInsertedImageBlock({{dataUrl: newSrc}}, newCaption, mode);
+        insertBodyPhoto(tmp.firstElementChild, block, null);
       }}
-      const map = loadEdits();
-      map[editKey(art.id, 'original')] = {{
+      map[key] = {{
         html: tmp.innerHTML,
+        theme: saved?.theme,
         coverUrl: newSrc,
-        imgCount: imgs.length || art.bodyImages,
-        baseRev: art.revOriginal,
+        imgCount: imgs.length || 1,
+        baseRev: currentRev(art, mode),
         updatedAt: new Date().toISOString(),
       }};
-      saveEdits(map);
+      if (!saveEdits(map)) return false;
       pendingGridArtId = null;
       renderGrid();
-      showToast('已更新该篇封面与首张配图');
+      showToast('已更新该篇封面与首张配图' + (mode === 'editorial' ? '（期刊体草稿）' : ''));
+      return true;
     }}
 
     document.getElementById('card-grid').addEventListener('click', e => {{
@@ -2315,13 +2415,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function positionImgBar(img) {{
       if (!img || !document.body.contains(img)) {{ hideImgActionBar(); return; }}
       const r = img.getBoundingClientRect();
-      if (r.bottom < 60 || r.top > window.innerHeight - 30 || r.width < 40) {{
+      const edge = Number(detailOverlay.style.getPropertyValue('--tools-height').replace('px', '')) || 0;
+      if (r.bottom < edge + 30 || r.top > window.innerHeight - 30 || r.width < 40) {{
         imgActionBar.style.display = 'none';
         return;
       }}
       imgActionBar.style.display = 'flex';
-      const top = Math.max(58, r.top + 8);
-      const left = Math.max(12, Math.min(window.innerWidth - 355, r.right - 340));
+      const top = Math.max(edge + 4, Math.min(window.innerHeight - imgActionBar.offsetHeight - 8, r.top + 8));
+      const left = Math.max(8, Math.min(detailOverlay.clientWidth, r.right) - imgActionBar.offsetWidth - 8);
       imgActionBar.style.top = top + 'px';
       imgActionBar.style.left = left + 'px';
     }}
@@ -2337,6 +2438,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function hideImgActionBar() {{
       clearTimeout(hideBarTimer);
       if (activeHoverImg) activeHoverImg.classList.remove('hl-img-hover');
+      activeHoverImg = null;
       imgActionBar.style.display = 'none';
     }}
 
@@ -2363,6 +2465,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         showImgActionBar(img);
         return;
       }}
+      hideImgActionBar();
       const card = e.target.closest('[data-hl-card="1"]');
       document.querySelectorAll('#detail-content .hl-card-selected').forEach(n => n.classList.remove('hl-card-selected'));
       const lbl = document.getElementById('card-tone-label');
@@ -2376,16 +2479,59 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }}
     }});
     document.getElementById('detail-overlay').addEventListener('scroll', () => {{
-      if (imgActionBar.style.display === 'flex' && activeHoverImg) positionImgBar(activeHoverImg);
+      if (activeHoverImg) positionImgBar(activeHoverImg);
     }});
 
-    function updateImageCaption(imgEl, captionText) {{
-      if (!imgEl || !captionText) return;
-      const wrap = imgEl.closest('[data-hl-img-wrap]');
-      const cap = wrap && wrap.querySelector('[data-hl-cap]');
-      if (cap) {{
-        cap.textContent = currentStyle === 'editorial' ? ('— ' + captionText) : captionText;
+    function replacePhoto(img, src, caption, info) {{
+      const wrap = img.closest('[data-hl-img-wrap]');
+      const unchanged = img.getAttribute('src') === src;
+      img.src = src;
+      // An old picture's dimensions must not be copied into WeChat with a different one.
+      img.removeAttribute('data-w');
+      img.removeAttribute('data-ratio');
+      if (info?.width && info.ratio) {{
+        img.setAttribute('data-w', info.width);
+        img.setAttribute('data-ratio', info.ratio);
       }}
+      if (!wrap) return;
+      let cap = wrap.querySelector('[data-hl-cap]');
+      if (!cap) {{
+        cap = document.createElement('p');
+        cap.setAttribute('data-hl-cap', '1');
+        cap.style.cssText = 'margin:8px 0 0;padding:0;text-align:center;font-size:11.5px;color:#32436F;line-height:1.5;';
+        wrap.appendChild(cap);
+      }}
+      const known = (STUDIO.freeGallery || []).find(item => item.url === src);
+      cap.textContent = caption || known?.caption || (unchanged && cap.textContent.trim()) || '图源：待补充';
+    }}
+
+    function insertBodyPhoto(article, block, target) {{
+      // Always insert at the article level, never inside a card, chapter badge or fixed ending.
+      const ending = firstEnding(article);
+      let anchor = target;
+      while (anchor && anchor !== article && anchor.parentElement !== article) anchor = anchor.parentElement;
+      if (!anchor || anchor === article || anchor === article.firstElementChild ||
+          anchor.hasAttribute('data-hl-opening-subtitle') ||
+          (ending && !(anchor.compareDocumentPosition(ending) & Node.DOCUMENT_POSITION_FOLLOWING))) {{
+        article.insertBefore(block, ending || null);
+      }} else {{
+        anchor.after(block);
+      }}
+    }}
+
+    let photoRequest = 0;
+    function loadPhotoUrl(val, apply) {{
+      const ticket = ++photoRequest;
+      let url;
+      try {{ url = new URL(val); }} catch (_) {{}}
+      if (!url || url.protocol !== 'https:' || url.username || url.password) {{
+        showToast('请使用完整的 https:// 图片直链');
+        return;
+      }}
+      const probe = new Image();
+      probe.onload = () => {{ if (ticket === photoRequest) apply(url.href); }};
+      probe.onerror = () => {{ if (ticket === photoRequest) showToast('图片无法加载，原图和图源未变'); }};
+      probe.src = url.href;
     }}
 
     function imgBarPickLocal() {{
@@ -2398,17 +2544,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!activeHoverImg) return;
       openGalleryModal(activeHoverImg, 'replace');
     }}
-    function imgBarPasteUrl() {{
-      if (!activeHoverImg) return;
-      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeHoverImg.src.startsWith('data:') ? '' : activeHoverImg.src);
-      if (u && u.trim()) {{
-        pushFmtHistory();
-        activeHoverImg.src = u.trim();
-        updateImageCaption(activeHoverImg, '图片来源：免版权图库 / 自选配图');
-        persistCurrentEdit();
-        showToast('已更新图片链接');
-      }}
+    function imgBarPasteUrl(img = activeHoverImg) {{
+      if (!img) return;
+      const u = prompt('粘贴图片直链（https://...），非图库照片请手动补充图源：', img.src.startsWith('data:') ? '' : img.src);
+      if (!u?.trim() || u.trim() === img.src) return;
+      const before = img.src;
+      loadPhotoUrl(u.trim(), src => {{
+        if (img.src === before) applyImageSourceToArticle(src, null, img, 'replace');
+      }});
     }}
+
     function imgBarInsertBelow() {{
       if (!activeHoverImg) return;
       const wrap = activeHoverImg.closest('[data-hl-img-wrap]') || activeHoverImg.parentElement;
@@ -2417,7 +2562,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function imgBarDelete() {{
       if (!activeHoverImg) return;
       pushFmtHistory();
-      const wrap = activeHoverImg.closest('[data-hl-img-wrap]') || activeHoverImg.closest('section');
+      const wrap = activeHoverImg.closest('[data-hl-img-wrap]');
       if (wrap) wrap.remove();
       else activeHoverImg.remove();
       activeHoverImg = null;
@@ -2428,12 +2573,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function openGalleryModal(targetEl, mode = 'replace') {{
+      ++photoRequest;
+      hideImgActionBar();
       if (mode !== 'gridCover') {{
         pendingImgTarget = targetEl;
         pendingImgMode = targetEl ? mode : (currentArticle ? 'append' : 'browse');
       }}
       activeGalCat = '全部';
       document.getElementById('gal-custom-url').value = '';
+      const browsing = pendingImgMode === 'browse';
+      document.getElementById('gal-local').hidden = browsing;
+      document.getElementById('gal-custom-url').parentElement.style.display = browsing ? 'none' : 'flex';
+      document.getElementById('gal-help').textContent = browsing
+        ? '点击照片复制图片链接。打开文章后可直接选图、换图。'
+        : '图库照片自动注明图源。本地上传或粘贴未登记链接后，请在正文补充图源。';
       const titleEl = document.getElementById('gal-modal-title');
       if (titleEl) {{
         titleEl.textContent = pendingImgMode === 'browse'
@@ -2445,6 +2598,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function closeGalleryModal() {{
+      ++photoRequest;
+      pendingGridArtId = null;
       document.getElementById('gallery-modal').classList.remove('open');
     }}
 
@@ -2482,16 +2637,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
-        applyGridCoverSwap(item.url, item.caption);
-        closeGalleryModal();
+        if (applyGridCoverSwap(item.url, item.caption)) closeGalleryModal();
         return;
       }}
       applyImageSourceToArticle(item.url, item.caption);
       closeGalleryModal();
     }}
 
+    document.getElementById('gal-custom-url').addEventListener('input', () => {{ ++photoRequest; }});
     function galUploadLocal() {{
       if (pendingImgMode === 'gridCover') {{
+        ++photoRequest;
         document.getElementById('cover-only-input').click();
         return;
       }}
@@ -2502,36 +2658,32 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function galApplyUrlInput() {{
       const val = document.getElementById('gal-custom-url').value.trim();
       if (!val) {{ showToast('请先粘贴图片 https:// 链接'); return; }}
-      if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
-        applyGridCoverSwap(val, '图片来源：免版权图库 / 自选配图');
+      loadPhotoUrl(val, src => {{
+        if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
+          if (applyGridCoverSwap(src)) closeGalleryModal();
+          return;
+        }}
+        applyImageSourceToArticle(src);
         closeGalleryModal();
-        return;
-      }}
-      applyImageSourceToArticle(val, '图片来源：免版权图库 / 自选配图');
-      closeGalleryModal();
+      }});
     }}
 
-    function applyImageSourceToArticle(srcUrl, captionText) {{
-      if (!currentArticle) return;
-      const root = document.getElementById('detail-content');
-      const rootSec = root.firstElementChild || root;
+    function applyImageSourceToArticle(src, caption, target = pendingImgTarget, mode = pendingImgMode) {{
+      if (!currentArticle || !detailContentEl.firstElementChild) return;
+      if (target && !detailContentEl.contains(target)) return;
       pushFmtHistory();
-      if (pendingImgMode === 'replace' && pendingImgTarget && pendingImgTarget.tagName === 'IMG' && root.contains(pendingImgTarget)) {{
-        pendingImgTarget.src = srcUrl;
-        updateImageCaption(pendingImgTarget, captionText);
+      if (mode === 'replace') {{
+        if (!getReplaceableImages(detailContentEl).includes(target)) return;
+        replacePhoto(target, src, caption);
         showToast('已替换配图');
       }} else {{
-        const block = buildInsertedImageBlock({{ dataUrl: srcUrl, ratio: '0.6666667', width: 1080 }}, captionText);
-        if (pendingImgMode === 'insertAfter' && pendingImgTarget && root.contains(pendingImgTarget)) {{
-          pendingImgTarget.insertAdjacentElement('afterend', block);
-        }} else {{
-          const firstEnding = Array.from(rootSec.children).find(el => el.innerHTML && el.innerHTML.includes('offer_header') || (el.querySelector && el.querySelector('svg')));
-          if (firstEnding) firstEnding.insertAdjacentElement('beforebegin', block);
-          else rootSec.appendChild(block);
-        }}
+        const block = buildInsertedImageBlock({{dataUrl: src}}, caption);
+        insertBodyPhoto(detailContentEl.firstElementChild, block, mode === 'insertAfter' ? target : null);
         showToast('已插入新配图');
       }}
+      hideImgActionBar();
       persistCurrentEdit();
+      refreshLiveWordCount();
     }}
 
     function compressImageFile(file) {{
@@ -2567,17 +2719,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
-    function buildInsertedImageBlock(info, customCaption) {{
-      const capTxt = escapeHtml(customCaption || '图片来源：海荔自选配图');
+    function buildInsertedImageBlock(info, caption, mode = currentStyle) {{
       const wrap = document.createElement('section');
       wrap.setAttribute('data-hl-img-wrap', '1');
-      if (currentStyle === 'editorial') {{
-        wrap.setAttribute('style', 'padding: 6px 22px 20px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #000000; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— ${{capTxt}}</p>`;
-      }} else {{
-        wrap.setAttribute('style', 'margin: 12px 0px 16px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 6px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: center; font-size: 11.5px; color: #000000; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">${{capTxt}}</p></section>`;
-      }}
+      wrap.style.cssText = mode === 'editorial' ? 'padding:6px 22px 20px;box-sizing:border-box;' : 'margin:12px 0 16px;box-sizing:border-box;';
+      // Assign user URLs via .src, never as markup.
+      wrap.innerHTML = '<section style="text-align:center;line-height:0;box-sizing:border-box;"><img data-hl-img="1" style="vertical-align:middle;max-width:100%;width:100%;border-radius:4px;box-sizing:border-box;" _width="100%"></section>';
+      replacePhoto(wrap.querySelector('img'), info.dataUrl, caption, info);
       return wrap;
     }}
 
@@ -2589,42 +2737,36 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       const root = document.getElementById('detail-content');
-      const rootSec = root.firstElementChild || root;
+      const rootSec = root.firstElementChild;
+      if (!rootSec) return;
       const validImgs = getReplaceableImages(root);
       const isValidImg = targetEl && targetEl.tagName === 'IMG' && validImgs.includes(targetEl);
       const replaceTarget = (explicitMode === 'replace' || (!explicitMode && isValidImg)) && isValidImg ? targetEl : null;
 
-      let anchor = null;
-      if (!replaceTarget && targetEl && root.contains(targetEl)) {{
-        let node = targetEl;
-        while (node && node.parentElement && node.parentElement !== rootSec && node.parentElement !== root) {{
-          node = node.parentElement;
-        }}
-        if (node && (node.parentElement === rootSec || node.parentElement === root)) anchor = node;
-      }}
-
-      pushFmtHistory();
+      if (explicitMode === 'replace' && !replaceTarget) return;
+      const art = currentArticle;
+      let anchor = targetEl && root.contains(targetEl) ? targetEl : null;
+      ++photoRequest;
+      hideImgActionBar();
       for (let i = 0; i < imgFiles.length; i++) {{
         try {{
           const info = await compressImageFile(imgFiles[i]);
+          if (currentArticle !== art || root.firstElementChild !== rootSec || (anchor && !root.contains(anchor))) {{
+            showToast('文章、版式或配图已变，请重新选择');
+            return;
+          }}
+          pushFmtHistory();
           if (i === 0 && replaceTarget) {{
-            replaceTarget.src = info.dataUrl;
-            replaceTarget.setAttribute('data-w', String(info.width));
-            replaceTarget.setAttribute('data-ratio', String(info.ratio));
-            updateImageCaption(replaceTarget, '图片来源：海荔配图');
-            showToast(`已替换配图（约 ${{info.kb}} KB，已自动保存）`);
+            replacePhoto(replaceTarget, info.dataUrl, null, info);
+            showToast('已替换配图，请补充图源');
           }} else {{
-            const block = buildInsertedImageBlock(info, '图片来源：海荔配图');
-            if (anchor && anchor.parentElement) {{
-              anchor.insertAdjacentElement('afterend', block);
-              anchor = block;
-            }} else {{
-              rootSec.appendChild(block);
-              anchor = block;
-            }}
-            showToast(`已插入本地配图（约 ${{info.kb}} KB）`);
+            const block = buildInsertedImageBlock(info);
+            insertBodyPhoto(rootSec, block, anchor);
+            anchor = block;
+            showToast('已插入配图，请补充图源');
           }}
           persistCurrentEdit();
+          refreshLiveWordCount();
         }} catch (err) {{
           showToast('图片处理失败：' + (err.message || err));
         }}
@@ -2634,6 +2776,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const detailOverlay = document.getElementById('detail-overlay');
     const detailContentEl = document.getElementById('detail-content');
     const dropBanner = document.getElementById('drop-banner');
+    detailContentEl.addEventListener('beforeinput', e => {{
+      const sel = window.getSelection();
+      if (sel?.rangeCount && crossesFixedBlock(sel.getRangeAt(0))) {{
+        e.preventDefault();
+        showToast('选区包含固定片头、角标或片尾，请只选正文');
+      }}
+    }});
     detailOverlay.addEventListener('dragover', e => {{
       if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {{
         e.preventDefault();
@@ -2663,9 +2812,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.getElementById('cover-only-input').addEventListener('change', async e => {{
       if (e.target.files && e.target.files[0] && pendingGridArtId) {{
         try {{
+          const targetId = pendingGridArtId;
+          const ticket = ++photoRequest;
           const info = await compressImageFile(e.target.files[0]);
-          applyGridCoverSwap(info.dataUrl, '图片来源：海荔配图');
-          closeGalleryModal();
+          if (ticket === photoRequest && targetId === pendingGridArtId && applyGridCoverSwap(info.dataUrl)) closeGalleryModal();
         }} catch (err) {{
           showToast('封面图片读取失败');
         }}
@@ -2674,25 +2824,43 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.addEventListener('paste', e => {{
       if (!detailOverlay.classList.contains('open') || !currentArticle) return;
+      if (document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select')) return;
       const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
       const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
       if (!imgItem) return;
       const file = imgItem.getAsFile();
       if (!file) return;
       e.preventDefault();
-      handleImageFiles([file], activeHoverImg, activeHoverImg ? 'replace' : 'append');
+      const target = imgActionBar.style.display === 'flex' ? activeHoverImg : null;
+      handleImageFiles([file], target, target ? 'replace' : 'append');
     }});
     document.getElementById('detail-content').addEventListener('input', () => {{
       if (!currentArticle || document.getElementById('detail-content').getAttribute('contenteditable') !== 'true') return;
       normalizeArticleInk(document.getElementById('detail-content'));
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {{
-        persistCurrentEdit();
-        const sub = document.getElementById('detail-sub');
-        if (!sub.textContent.includes('已自动保存')) {{
-          sub.textContent = sub.textContent.replace(' · 复制时不含本标题栏', ' · 已自动保存本地修改 · 复制时不含本标题栏');
-        }}
+      cancelPendingSave();
+      if (!saveFailed) updateDraftStatus(false, '正在保存');
+      // One timer per edit session; a stale callback cannot write the next article.
+      const pending = setTimeout(() => {{
+        if (saveTimer === pending) persistCurrentEdit();
       }}, 350);
+      saveTimer = pending;
+    }});
+    window.addEventListener('beforeunload', e => {{
+      if (currentArticle && (saveTimer !== null || saveFailed) && !persistCurrentEdit()) {{
+        e.preventDefault();
+        e.returnValue = '';
+      }}
+    }});
+    window.addEventListener('pagehide', () => {{
+      if (currentArticle && saveTimer !== null) persistCurrentEdit();
+    }});
+    document.getElementById('detail-content').addEventListener('keydown', e => {{
+      if (e.isComposing || !currentArticle || !(e.ctrlKey || e.metaKey) || e.altKey ||
+          e.currentTarget.getAttribute('contenteditable') !== 'true') return;
+      const key = e.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+      e.preventDefault();
+      execFmt(key === 'y' || e.shiftKey ? 'redo' : 'undo');
     }});
     document.addEventListener('keydown', e => {{
       if (e.key === 'Escape') {{
@@ -2706,19 +2874,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
     let lastRange = null;
     let fmtHistory = [];
     let fmtHistIdx = -1;
-    let fmtHistTimer = null;
-
-    function resetFmtHistory() {{
-      const root = document.getElementById('detail-content');
-      if (!root) return;
-      fmtHistory = [root.innerHTML];
+    function resetFmtHistory(initialHtml) {{
+      lastRange = null;
+      fmtHistory = [initialHtml];
       fmtHistIdx = 0;
     }}
 
-    function pushFmtHistory() {{
-      const root = document.getElementById('detail-content');
-      if (!root) return;
-      const snap = root.innerHTML;
+    function pushFmtHistory(snap = getCleanDetailHtml()) {{
+      if (!currentArticle) return;
       if (fmtHistIdx >= 0 && fmtHistory[fmtHistIdx] === snap) return;
       fmtHistory = fmtHistory.slice(0, fmtHistIdx + 1);
       fmtHistory.push(snap);
@@ -2736,13 +2899,18 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function syncFmtBarTop() {{
       const bar = document.querySelector('.detail-bar');
       const fmt = document.getElementById('fmt-bar');
-      if (bar && fmt && window.innerWidth > 600) {{
-        fmt.style.top = bar.offsetHeight + 'px';
-      }} else if (fmt) {{
-        fmt.style.top = '';
-      }}
+      const sticky = getComputedStyle(bar).position === 'sticky';
+      const top = sticky ? bar.offsetHeight : 0;
+      fmt.style.top = top + 'px';
+      detailOverlay.style.setProperty('--tools-height', (sticky ? top + fmt.offsetHeight : 0) + 'px');
+      if (activeHoverImg) positionImgBar(activeHoverImg);
     }}
     window.addEventListener('resize', syncFmtBarTop);
+    if (window.ResizeObserver) {{
+      const toolsResize = new ResizeObserver(syncFmtBarTop);
+      toolsResize.observe(document.querySelector('.detail-bar'));
+      toolsResize.observe(document.getElementById('fmt-bar'));
+    }}
 
     function rgbToHex(rgb) {{
       if (!rgb) return '#000000';
@@ -2776,7 +2944,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function restoreSelection() {{
       const root = document.getElementById('detail-content');
-      if (!lastRange || !root || !root.contains(lastRange.commonAncestorContainer)) return null;
+      if (!lastRange || !root || !root.contains(lastRange.commonAncestorContainer) || crossesFixedBlock(lastRange)) return null;
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(lastRange);
@@ -2902,7 +3070,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const chips = [];
       const selObj = window.getSelection();
       if (selObj && selObj.rangeCount && !selObj.getRangeAt(0).collapsed && root.contains(selObj.getRangeAt(0).commonAncestorContainer)) {{
-        const selStats = computeTextWordStats(selObj.toString());
+        const selStats = computeBodyWordStats(selObj.getRangeAt(0).cloneContents());
         if (selStats.total > 0) {{
           chips.push(`<span class="fmt-chip" style="background:#FDF0D8;border-color:#C9A770;font-weight:700;">已选中 ${{selStats.total}} 字</span>`);
         }}
@@ -3054,29 +3222,26 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function execFmt(cmd) {{
       ensureEditActive();
       const root = document.getElementById('detail-content');
-      if (cmd === 'undo') {{
-        if (fmtHistIdx > 0) {{
-          fmtHistIdx -= 1;
-          root.innerHTML = fmtHistory[fmtHistIdx];
-          lastRange = null;
-          persistCurrentEdit();
-          showToast('已撤销上一步');
-        }} else {{
-          try {{ document.execCommand('undo', false, null); persistCurrentEdit(); }} catch (e) {{}}
+      if (cmd === 'undo' || cmd === 'redo') {{
+        // Capture even the last few keystrokes; never mix browser-wide and per-article history.
+        pushFmtHistory();
+        const next = fmtHistIdx + (cmd === 'undo' ? -1 : 1);
+        if (next < 0 || next >= fmtHistory.length) {{
+          showToast(cmd === 'undo' ? '没有可撤销的修改' : '没有可重做的修改');
+          return;
         }}
-        refreshLiveWordCount();
-        return;
-      }}
-      if (cmd === 'redo') {{
-        if (fmtHistIdx < fmtHistory.length - 1) {{
-          fmtHistIdx += 1;
-          root.innerHTML = fmtHistory[fmtHistIdx];
-          lastRange = null;
-          persistCurrentEdit();
-          showToast('已重做');
-        }} else {{
-          try {{ document.execCommand('redo', false, null); persistCurrentEdit(); }} catch (e) {{}}
-        }}
+        hideImgActionBar();
+        const cards = Array.from(root.querySelectorAll('[data-hl-card="1"]'));
+        const selected = cards.indexOf(selectedCardEl);
+        fmtHistIdx = next;
+        root.innerHTML = fmtHistory[next];
+        lockFixedBlocks(root);
+        lastRange = null;
+        selectedCardEl = root.querySelectorAll('[data-hl-card="1"]')[selected] || null;
+        if (selectedCardEl) selectedCardEl.classList.add('hl-card-selected');
+        renderThemeAndCardControls();
+        if (persistCurrentEdit()) showToast(cmd === 'undo' ? '已撤销上一步' : '已重做');
+        refreshSideImageList();
         refreshLiveWordCount();
         return;
       }}
@@ -3236,8 +3401,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.getElementById('detail-content').addEventListener('keyup', syncFmtInspector);
     document.getElementById('detail-content').addEventListener('input', () => {{
       refreshLiveWordCount();
-      if (fmtHistTimer) clearTimeout(fmtHistTimer);
-      fmtHistTimer = setTimeout(pushFmtHistory, 350);
     }});
     document.getElementById('fmt-bar').addEventListener('mouseenter', syncFmtBarTop);
 
