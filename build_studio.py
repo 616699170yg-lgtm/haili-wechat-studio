@@ -2056,7 +2056,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       updateDraftStatus(false);
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
-      banner.style.display = (saved && saved.baseRev && saved.baseRev !== rev) ? 'flex' : 'none';
+      banner.style.display = (saved && saved.baseRev !== rev) ? 'flex' : 'none';
 
       document.getElementById('info-date').textContent = currentArticle.date;
       document.getElementById('info-cat').textContent = currentArticle.category;
@@ -2170,7 +2170,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         theme: currentThemeObj && {{name: currentThemeObj.name, primary: currentThemeObj.primary}},
         coverUrl: imgs.length ? imgs[0].src : currentArticle.cover,
         imgCount: imgs.length,
-        baseRev: currentRev(currentArticle, currentStyle),
+        // Saving changes is not an acceptance of a newer default article.
+        baseRev: map[key] ? (map[key].baseRev ?? '') : currentRev(currentArticle, currentStyle),
         updatedAt: new Date().toISOString(),
       }};
       if (!map || !saveEdits(map)) {{
@@ -2182,7 +2183,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       storedDraftSnapshot = JSON.stringify(map[key] ?? null);
       updateDraftStatus(false, backToBase ? '' : '已自动保存本地修改');
       document.getElementById('detail-reset-btn').style.display = backToBase ? 'none' : 'inline-block';
-      document.getElementById('sync-banner').style.display = 'none';
+      document.getElementById('sync-banner').style.display =
+        map[key] && map[key].baseRev !== currentRev(currentArticle, currentStyle) ? 'flex' : 'none';
       refreshSideImageList();
       return true;
     }}
@@ -2477,7 +2479,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         theme: saved?.theme,
         coverUrl: newSrc,
         imgCount: imgs.length || 1,
-        baseRev: currentRev(art, mode),
+        baseRev: saved ? (saved.baseRev ?? '') : currentRev(art, mode),
         updatedAt: new Date().toISOString(),
       }};
       if (!saveEdits(map)) return false;
