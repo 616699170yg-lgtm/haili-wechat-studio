@@ -14,7 +14,7 @@
     {
       "type": "stat_cards",
       "heading": "《中国海归就业调查报告》披露的三组现实数字",
-      "theme": "navy",
+      "theme": "light",
       "items": [
         {
           "value": "80.9%",
@@ -31,6 +31,11 @@
           "label": "新材料/机器人投递增幅",
           "note": "博士均薪达 30,564 元"
         }
+      ],
+      "item_tones": [
+        "dark_charcoal",
+        "amber",
+        "cream"
       ]
     },
     {
@@ -47,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
     },
     {
       "type": "paragraph",
@@ -75,7 +80,8 @@
         "**英美澳仍是主力来源**，英国海归人数依旧排第一，名校工科与头部商科认可度最稳；",
         "**新加坡与马来西亚海归人数猛增**——报告显示马来西亚回国求职人数增速超 **65%**，新加坡超 **50%**，中国香港也持续火热；",
         "**核心原因就四个字：量力而行**。家里预算三五十万也能读新港或欧陆名校，没必要非为了面子硬凑两百万。"
-      ]
+      ],
+      "tone": "amber"
     },
     {
       "type": "section_header",
@@ -105,12 +111,13 @@
           "title": "家里现金流宽裕，看重孩子十年眼界与独立扛事能力的家庭",
           "desc": "不指望孩子毕业头两年工资就把学费赚回来，而是想让他二十出头独自在异国处理租房、社交、学业和职场摩擦，长出一副去哪都能自己立住的筋骨。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/a5e703a1a96a5c2786bb2037995b7d37-sz_154480.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
     },
     {
       "type": "section_header",
@@ -120,7 +127,8 @@
     {
       "type": "dark_callout",
       "kicker": "HONEST ADVICE · 劝退清单",
-      "text": "① **需要卖唯一住房或借钱凑学费**，心里天天盘算孩子毕业月薪必须过两万才够还账的；② **孩子本人极度抗拒出国**，纯粹是爸妈为了在亲戚面前争口气的；③ **以为交了学费就能躺拿高薪**，连英文课堂讨论和找实习都懒得张嘴的——这三种情况，把钱留在手里比送出去强。"
+      "text": "① **需要卖唯一住房或借钱凑学费**，心里天天盘算孩子毕业月薪必须过两万才够还账的；② **孩子本人极度抗拒出国**，纯粹是爸妈为了在亲戚面前争口气的；③ **以为交了学费就能躺拿高薪**，连英文课堂讨论和找实习都懒得张嘴的——这三种情况，把钱留在手里比送出去强。",
+      "tone": "dark_espresso"
     },
     {
       "type": "section_header",
@@ -143,7 +151,8 @@
           "label": "求职冲刺 · 盯紧校招时间差与新产业城市",
           "desc": "一年制硕士入学前那个暑假就要开始投国内秋招；除了北上深，也可以多看看杭州、苏州、合肥、武汉等高端制造与出海企业集聚的城市。"
         }
-      ]
+      ],
+      "tone": "sand"
     },
     {
       "type": "paragraph",
@@ -155,5 +164,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "charcoal",
+  "eyebrow": "海归求职真实画像 · 投入产出算账",
+  "opening_style": "dark_banner",
+  "header_style": "big_num_overlap",
+  "emphasis_style": "marker_sweep",
+  "cta_style": "framed_card"
 }

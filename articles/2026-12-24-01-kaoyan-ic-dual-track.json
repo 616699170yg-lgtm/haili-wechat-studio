@@ -15,7 +15,7 @@
     {
       "type": "stat_cards",
       "heading": "把这组 2027 升学季的真实数字摆在一起看",
-      "theme": "navy",
+      "theme": "light",
       "items": [
         {
           "value": "347万",
@@ -32,6 +32,11 @@
           "label": "IC 商学院分批截止",
           "note": "首轮11月25日已发榜"
         }
+      ],
+      "item_tones": [
+        "sky",
+        "amber",
+        "mint"
       ]
     },
     {
@@ -42,7 +47,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -71,12 +76,18 @@
           "title": "5 月初至 6 月中旬陆续放榜",
           "desc": "考研出分后才转向的同学还能递，但热门金融、管理、人工智能相关方向名额已经少了一大半。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "section_header",
       "number": "02",
       "title": "两边一起准备，真会把人拖垮吗？"
+    },
+    {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
     },
     {
       "type": "paragraph",
@@ -90,7 +101,8 @@
     {
       "type": "quote_box",
       "lead": "早递交占的便宜，往往超出很多人的想象。",
-      "text": "同样是 985/211 均分 85 分上下的学生，**九月底第一轮递进去和次年三月才补申，审理严苛度完全两样**。越往后名额越紧，学校挑得自然越苛刻。"
+      "text": "同样是 985/211 均分 85 分上下的学生，**九月底第一轮递进去和次年三月才补申，审理严苛度完全两样**。越往后名额越紧，学校挑得自然越苛刻。",
+      "tone": "amber"
     },
     {
       "type": "section_header",
@@ -118,7 +130,8 @@
         "大学三年攒的均分、比赛和英语底子一份力气两头用",
         "九月交完早轮就关掉邮箱专心备考，互不抢时间",
         "手握名校保底录取进考场，发挥反而更放得开"
-      ]
+      ],
+      "tone": "mint"
     },
     {
       "type": "checklist_box",
@@ -127,7 +140,8 @@
         "**27 届刚考完的同学**：趁元旦前学校教务处没放寒假，先把盖章版中英文成绩单和在读证明开出来备着，盯紧 1 月初截止的第二轮（如 IC 商学院 1 月 6 日轮）。",
         "**28 届正在读大三的同学**：这个寒假先别急着只买考研政治资料，算算前五学期 GPA，缺实习或科研短板的趁大三下和暑假补齐。",
         "**预算和地区提前跟家里通气**：英国一年总开销大概四五十万人民币，港新略低一些，先把家里能接受的预算区间聊透，选校才不白忙活。"
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "paragraph",
@@ -139,5 +153,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "teal",
+  "eyebrow": "2027 升学双线观察 · 考研 × 英联邦早轮",
+  "opening_style": "top_ribbon_box",
+  "header_style": "pill_badge",
+  "emphasis_style": "marker_sweep",
+  "cta_style": "warm_pill"
 }

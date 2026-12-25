@@ -18,8 +18,8 @@
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/35c7f13e7aba6bf7d71fbde34e29297e-sz_145447.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Ajay Suresh from New York, NY, USA (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -33,7 +33,8 @@
     {
       "type": "label_card",
       "label": "家长可以自查一句",
-      "text": "眼下孩子能不能大致说清楚，自己想在哪个方向上花四年？如果**连个轮廓都没有**，单靠一张排名表往里填，后面多半要走弯路。"
+      "text": "眼下孩子能不能大致说清楚，自己想在哪个方向上花四年？如果**连个轮廓都没有**，单靠一张排名表往里填，后面多半要走弯路。",
+      "tone": "peach"
     },
     {
       "type": "paragraph",
@@ -48,8 +49,8 @@
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/5e5e3843a04c967eb62f0d3730ab5c19-sz_186517.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Patrick Gillespie (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -63,7 +64,8 @@
     {
       "type": "quote_box",
       "lead": "这话听着直白，但挺实在。",
-      "text": "专业选偏了，转专业当然来得及，可每转一次都要搭进去时间和学费。**早一点摸清情况**，哪怕只有七八分把握，也比大二突然犯迷糊强得多。"
+      "text": "专业选偏了，转专业当然来得及，可每转一次都要搭进去时间和学费。**早一点摸清情况**，哪怕只有七八分把握，也比大二突然犯迷糊强得多。",
+      "tone": "cream"
     },
     {
       "type": "section_header",
@@ -86,8 +88,8 @@
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/a5e703a1a96a5c2786bb2037995b7d37-sz_154480.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Bechology (CC BY 4.0)"
     },
     {
       "type": "paragraph",
@@ -149,7 +151,8 @@
           "毕业季才开始海投，被动等结果",
           "大二先有轮廓，后面每一步都往一处使劲"
         ]
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "roadmap",
@@ -167,7 +170,8 @@
           "label": "毕业前一年半 · 提前把路探一遍",
           "desc": "这时候手里最好已经攒下实习体感。打算回国的**提前看国内招聘节奏**，想留当地的，**签证和落地的手续**要提前动起来。"
         }
-      ]
+      ],
+      "tone": "amber"
     },
     {
       "type": "paragraph",
@@ -181,5 +185,12 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "navy",
+  "eyebrow": "海荔留学深度复盘 · 家庭投入回报",
+  "opening_style": "quote_center",
+  "header_style": "xiumi_sprite",
+  "emphasis_style": "dashed_accent",
+  "cta_style": "wavy_line",
+  "cover": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg"
 }

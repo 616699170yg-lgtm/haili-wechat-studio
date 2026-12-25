@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-海荔留学 · 微信公众号 / 秀米排版生成器（零依赖）
+海荔留学 · 微信公众号 / 秀米多色系多版式排版生成器（零依赖）
 
-默认样式：editorial（海荔期刊体 · Editorial Fixed Style）
-- 主深蓝 #1E2E4F / 辅深蓝 #32436F / 香槟金 #C9A770 / 深金文字 #8B6B2F
-- 正文墨灰 #2C2C2C / 注释灰 #8A8A8A / 纸感底 #F8F4EE / 细框 #E2D9CC / 淡金荧光 #FDF0D8
-- 内置 3 道硬性视觉禁区自检（高饱和暖色 / 噪声属性与 Emoji / 正文波浪号与混用引号）
-
-用法：
-  python3 build.py articles/2026-12-22-study-abroad-roi.json --out outputs/2026-12-22-study-abroad-roi
-  python3 build.py examples/demo_4points.json --mode original --out outputs/demo_original
+支持：
+- 11 套期刊与学院风配色主题（THEMES）
+- 14 种非单一蓝色的卡片底色（CARD_TONES：暖米、淡金、薄荷绿、珊瑚杏、樱砂粉、茶绿、丁香紫、燕麦咖、冰青、深墨绿、深酒红、深暖咖、黑金等）
+- 6 种开篇导语版式（OPENING_STYLES）+ 7 种章节头版式（HEADER_STYLES）+ 4 种重点强调样式（EMPHASIS_STYLES）
+- 保持海荔固定开头动图与结尾单行 10 张 Offer 横滑展示不变
 """
 
 from __future__ import annotations
@@ -39,6 +37,168 @@ ED = {
     "white": "#FFFFFF",
 }
 
+# 11 套多色系主题色板（供不同文章默认差异化 & 工作台一键整篇换色）
+THEMES: dict[str, dict[str, str]] = {
+    "navy": {
+        "name": "海荔经典蓝",
+        "primary": "#32436F",
+        "dark": "#1E2E4F",
+        "accent": "#E6B022",
+        "soft": "#F3F5FA",
+        "warm": "#FAF5EC",
+        "border": "#C5D0E6",
+        "tag": "#D95F3B",
+        "hl": "#FFF1BF",
+    },
+    "teal": {
+        "name": "剑桥湖海青",
+        "primary": "#1D5D75",
+        "dark": "#144355",
+        "accent": "#DF8E34",
+        "soft": "#EDF6F9",
+        "warm": "#FCF5EA",
+        "border": "#B7D5E0",
+        "tag": "#C7682B",
+        "hl": "#FCE8C5",
+    },
+    "burgundy": {
+        "name": "常春藤酒红",
+        "primary": "#7D2633",
+        "dark": "#5A1A24",
+        "accent": "#C9963B",
+        "soft": "#FBF1F3",
+        "warm": "#FAF4EB",
+        "border": "#E2BFC5",
+        "tag": "#A63847",
+        "hl": "#F9E9CE",
+    },
+    "walnut": {
+        "name": "胡桃暖咖金",
+        "primary": "#63452C",
+        "dark": "#46301E",
+        "accent": "#CC8B28",
+        "soft": "#FAF5EE",
+        "warm": "#FDF5E4",
+        "border": "#DFD0BD",
+        "tag": "#A6612E",
+        "hl": "#F9E6C2",
+    },
+    "slate_coral": {
+        "name": "雾蓝撞珊瑚",
+        "primary": "#354F69",
+        "dark": "#25384B",
+        "accent": "#DF6B50",
+        "soft": "#F3F6F9",
+        "warm": "#FDF1EC",
+        "border": "#C4D0DC",
+        "tag": "#D4593D",
+        "hl": "#FCE3DA",
+    },
+    "crimson": {
+        "name": "斯坦福绯红",
+        "primary": "#8A202E",
+        "dark": "#611520",
+        "accent": "#C69232",
+        "soft": "#FBF2F3",
+        "warm": "#FAF5EB",
+        "border": "#E4C2C7",
+        "tag": "#784930",
+        "hl": "#FAEBCD",
+    },
+    "emerald": {
+        "name": "牛津松石绿",
+        "primary": "#1E5B4C",
+        "dark": "#154237",
+        "accent": "#D19832",
+        "soft": "#EDF7F4",
+        "warm": "#FAF5EA",
+        "border": "#B8DAD0",
+        "tag": "#2A7A66",
+        "hl": "#DDF2E9",
+    },
+    "charcoal": {
+        "name": "普林斯顿黑金",
+        "primary": "#2B303A",
+        "dark": "#1E222A",
+        "accent": "#DA8B25",
+        "soft": "#F5F4F1",
+        "warm": "#FDF3E3",
+        "border": "#CFD0D4",
+        "tag": "#C46B1C",
+        "hl": "#FDE6BC",
+    },
+    "terracotta": {
+        "name": "陶土琥珀棕",
+        "primary": "#8A4229",
+        "dark": "#632E1C",
+        "accent": "#D89A2B",
+        "soft": "#FCF2EC",
+        "warm": "#FAF5EB",
+        "border": "#E6C5B7",
+        "tag": "#B85635",
+        "hl": "#FDE6D4",
+    },
+    "plum": {
+        "name": "紫金学院风",
+        "primary": "#4E356B",
+        "dark": "#38254E",
+        "accent": "#D49B37",
+        "soft": "#F5F1FA",
+        "warm": "#FAF5EB",
+        "border": "#CFC2E3",
+        "tag": "#734D9E",
+        "hl": "#EDE4FA",
+    },
+    "olive": {
+        "name": "橄榄书院绿",
+        "primary": "#425B33",
+        "dark": "#2F4224",
+        "accent": "#CE8C30",
+        "soft": "#F2F6EE",
+        "warm": "#FAF5EB",
+        "border": "#C5D5B8",
+        "tag": "#627E4B",
+        "hl": "#E7F2DE",
+    },
+}
+
+# 14 种卡片底色（打破单一蓝色卡片，支持同篇混搭与工作台单击换卡片底色）
+CARD_TONES: dict[str, dict[str, Any]] = {
+    "cream": {"name": "暖米羊皮纸", "bg": "#FAF5EC", "border": "#E5D6BF", "accent": "#9C6523", "head_bg": "#F2E7D5", "dark": False},
+    "amber": {"name": "淡金琥珀底", "bg": "#FDF5E2", "border": "#E7CD96", "accent": "#AF6E11", "head_bg": "#F6E5BE", "dark": False},
+    "mint": {"name": "薄荷松石底", "bg": "#EDF7F3", "border": "#B8DDD0", "accent": "#1D6350", "head_bg": "#DCEFE8", "dark": False},
+    "peach": {"name": "珊瑚暖杏底", "bg": "#FDF2EC", "border": "#EAC5B4", "accent": "#B54A2B", "head_bg": "#F8E2D6", "dark": False},
+    "rose": {"name": "樱砂浅绯底", "bg": "#FBF1F3", "border": "#E4C0C6", "accent": "#822433", "head_bg": "#F5DFE3", "dark": False},
+    "sage": {"name": "茶绿豆沙底", "bg": "#F2F6EE", "border": "#C6D6B9", "accent": "#436032", "head_bg": "#E3ECDC", "dark": False},
+    "lavender": {"name": "丁香浅紫底", "bg": "#F5F1FA", "border": "#D0C2E2", "accent": "#523772", "head_bg": "#EAE2F5", "dark": False},
+    "sand": {"name": "燕麦浅咖底", "bg": "#F5F3EE", "border": "#D7D0C3", "accent": "#594A39", "head_bg": "#E9E4DA", "dark": False},
+    "sky": {"name": "清爽冰青底", "bg": "#EDF6F9", "border": "#BBD8E3", "accent": "#1C5B75", "head_bg": "#DCECF2", "dark": False},
+    "ice": {"name": "经典浅蓝底", "bg": "#F3F5FA", "border": "#C6D0E5", "accent": "#32436F", "head_bg": "#E4EAF5", "dark": False},
+    "dark_forest": {"name": "深墨绿金边", "bg": "#184338", "border": "#D9AC54", "accent": "#F0C671", "head_bg": "#12342B", "dark": True},
+    "dark_burgundy": {"name": "深酒红金边", "bg": "#5D1B25", "border": "#DFB05B", "accent": "#F2C874", "head_bg": "#48141C", "dark": True},
+    "dark_espresso": {"name": "深暖咖金边", "bg": "#3D2C20", "border": "#DDA94E", "accent": "#F1C26E", "head_bg": "#2D2017", "dark": True},
+    "dark_charcoal": {"name": "黑金杂志底", "bg": "#242831", "border": "#E09B36", "accent": "#F3B855", "head_bg": "#1B1E25", "dark": True},
+}
+
+HEADER_STYLE_NAMES: dict[str, str] = {
+    "pill_badge": "胶囊色带章节头",
+    "circle_num": "圆章编号横排头",
+    "big_num_overlap": "大数字叠排章节头",
+    "folder_tab": "文件夹色签章节头",
+    "side_bracket": "方框色带章节头",
+    "top_rule_center": "居中对称章节头",
+    "xiumi_sprite": "海荔原版图章 (01-05)",
+}
+
+OPENING_STYLE_NAMES: dict[str, str] = {
+    "quote_center": "原版居中金句",
+    "top_ribbon_box": "顶部色签导读框",
+    "left_bar_note": "左竖线杂志导语",
+    "double_frame": "双线画框导言",
+    "dark_banner": "深色反白导读牌",
+    "minimal_drop": "大引号书院导语",
+}
+
 FONT_SANS = (
     "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', "
     "'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif"
@@ -57,14 +217,12 @@ BANNED_COLORS_IN_BODY = [
     "#f9a902",
 ]
 BANNED_PROPS_IN_BODY = ["text-shadow", "box-shadow", "border-style: wavy", "text-decoration-style: wavy"]
-EMOJI_RE = re.compile(
-    "[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF]"
-)
+EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF]")
 ALLOWED_SYMBOLS = {"←", "→", "▸", "·", "—", "■"}
 
 
 def esc(text: str) -> str:
-    return html.escape(text, quote=False)
+    return html.escape(str(text), quote=False)
 
 
 def normalize_quotes(text: str) -> str:
@@ -73,8 +231,48 @@ def normalize_quotes(text: str) -> str:
     return text
 
 
+def get_ctx(article: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+    theme_id = str(article.get("theme", "navy")).strip()
+    if theme_id not in THEMES:
+        theme_id = "navy"
+    return {
+        "cfg": cfg,
+        "theme_id": theme_id,
+        "theme": THEMES[theme_id],
+        "opening_style": article.get("opening_style", "quote_center"),
+        "header_style": article.get("header_style", "xiumi_sprite"),
+        "emphasis_style": article.get("emphasis_style", "dashed_accent"),
+        "cta_style": article.get("cta_style", "wavy_line"),
+    }
+
+
+def resolve_tone(tone_name: str | None, ctx: dict[str, Any], fallback: str = "cream") -> dict[str, Any]:
+    if tone_name and tone_name in CARD_TONES:
+        return CARD_TONES[tone_name]
+    if fallback == "theme_soft":
+        t = ctx["theme"]
+        return {
+            "name": t["name"],
+            "bg": t["soft"],
+            "border": t["border"],
+            "accent": t["primary"],
+            "head_bg": t["warm"],
+            "dark": False,
+        }
+    if fallback == "theme_dark":
+        t = ctx["theme"]
+        return {
+            "name": t["name"],
+            "bg": t["dark"],
+            "border": t["accent"],
+            "accent": t["accent"],
+            "head_bg": t["primary"],
+            "dark": True,
+        }
+    return CARD_TONES.get(fallback, CARD_TONES["cream"])
+
+
 def wrap_latin_numbers(escaped_html: str) -> str:
-    """将文本节点中的独立英文词组/年份/数字包裹为 Georgia serif（跳过 HTML 标签与 HTML 实体）."""
     parts = re.split(r"(<[^>]+>|&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)", escaped_html)
     out = []
     for part in parts:
@@ -84,83 +282,91 @@ def wrap_latin_numbers(escaped_html: str) -> str:
             out.append(
                 re.sub(
                     r"([A-Za-z][A-Za-z0-9\-/+.]*(?:\s+[A-Za-z0-9\-/+.]+)*|\d+(?:\.\d+)?%?)",
-                    lambda m: (
-                        f'<span style="font-family: {FONT_SERIF};">{m.group(0)}</span>'
-                    ),
+                    lambda m: f'<span style="font-family: {FONT_SERIF};">{m.group(0)}</span>',
                     part,
                 )
             )
     return "".join(out)
 
 
-def render_inline_markup(text: str, cfg: dict[str, Any], mode: str, use_serif_nums: bool = True) -> str:
-    if mode in ("refined", "editorial"):
-        text = normalize_quotes(text)
-
+def render_inline_markup(text: str, ctx: dict[str, Any], mode: str, use_serif_nums: bool = True) -> str:
+    text = normalize_quotes(str(text))
     safe = esc(text)
 
     if mode == "editorial":
         hl_style = (
             f"background-color: {ED['highlight']}; color: {ED['ink']}; "
-            "padding: 1px 4px; border-radius: 2px; font-weight: 600; "
-            "box-sizing: border-box;"
+            "padding: 1px 4px; border-radius: 2px; font-weight: 600; box-sizing: border-box;"
         )
         strong_color = ED["navy"]
-    elif mode == "refined":
-        blue = cfg["tokens"]["primary_blue_rgb"]
-        gold = cfg["tokens"]["accent_gold_rgb"]
+        safe = re.sub(r"==(.+?)==", lambda m: f'<span style="{hl_style}">{m.group(1)}</span>', safe)
+        safe = re.sub(r"__(.+?)__", lambda m: f'<strong style="color: {strong_color}; box-sizing: border-box;">{m.group(1)}</strong>', safe)
+        safe = re.sub(r"\*\*(.+?)\*\*", lambda m: f'<strong style="color: {strong_color}; font-weight: 700; box-sizing: border-box;">{m.group(1)}</strong>', safe)
+        if use_serif_nums:
+            safe = wrap_latin_numbers(safe)
+        return safe
+
+    t = ctx["theme"]
+    primary = t["primary"]
+    accent = t["accent"]
+    hl_bg = t["hl"]
+    emp = ctx.get("emphasis_style", "dashed_accent")
+
+    if emp == "marker_sweep":
         hl_style = (
-            f"color: {blue}; font-weight: 700; "
-            f"border-bottom: 2px dashed {gold}; padding-bottom: 1px; "
-            "box-sizing: border-box;"
+            f"color: {t['dark']}; font-weight: 700; "
+            f"background: linear-gradient(180deg, rgba(255,255,255,0) 56%, {hl_bg} 56%); "
+            "padding: 0px 3px; box-sizing: border-box;"
         )
-        strong_color = blue
+    elif emp == "tinted_bg":
+        hl_style = (
+            f"color: {primary}; font-weight: 700; background-color: {hl_bg}; "
+            "padding: 1px 6px; border-radius: 3px; box-sizing: border-box;"
+        )
+    elif emp == "solid_underline":
+        hl_style = (
+            f"color: {primary}; font-weight: 700; "
+            f"border-bottom: 2px solid {accent}; padding-bottom: 1px; box-sizing: border-box;"
+        )
     else:
-        blue = cfg["tokens"]["primary_blue_rgb"]
-        gold = cfg["tokens"]["accent_gold_rgb"]
         hl_style = (
-            f"color: {blue}; text-decoration-line: underline; "
-            f"text-decoration-style: dashed; text-decoration-color: {gold}; "
-            "text-decoration-thickness: 2px; box-sizing: border-box;"
+            f"color: {primary}; font-weight: 700; "
+            f"border-bottom: 2px dashed {accent}; padding-bottom: 1px; box-sizing: border-box;"
         )
-        strong_color = blue
 
     safe = re.sub(
         r"==(.+?)==",
-        lambda m: (
-            f'<strong style="box-sizing: border-box;"><span style="{hl_style}">{m.group(1)}</span></strong>'
-            if mode == "original"
-            else f'<span style="{hl_style}">{m.group(1)}</span>'
-        ),
+        lambda m: f'<strong data-hl-t="hl" style="{hl_style}">{m.group(1)}</strong>',
         safe,
     )
     safe = re.sub(
         r"__(.+?)__",
-        lambda m: f'<strong style="color: {strong_color}; box-sizing: border-box;">{m.group(1)}</strong>',
+        lambda m: f'<strong data-hl-t="fg" style="color: {primary}; box-sizing: border-box;">{m.group(1)}</strong>',
         safe,
     )
     safe = re.sub(
         r"\*\*(.+?)\*\*",
-        lambda m: f'<strong style="color: {strong_color}; font-weight: 700; box-sizing: border-box;">{m.group(1)}</strong>',
+        lambda m: f'<strong data-hl-t="fg" style="color: {primary}; font-weight: 700; box-sizing: border-box;">{m.group(1)}</strong>',
         safe,
     )
-    if mode == "editorial" and use_serif_nums:
-        safe = wrap_latin_numbers(safe)
     return safe
 
 
-def render_opening(article: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    cfg = ctx["cfg"]
     gif = cfg["assets"]["opening_gif"]
     hook = article.get("hook", "")
-    eyebrow = article.get("eyebrow", "HILIGHTEN JOURNAL · 留学策略")
+    eyebrow = article.get("eyebrow", f"海荔留学观察 · {article.get('category', '深度拆解')}")
+
+    gif_block = f"""  <section style="line-height: 0; text-align: center; position: static; box-sizing: border-box;">
+    <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
+      <img src="{gif['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{gif['data_ratio']}" data-w="{gif['data_w']}" _width="100%">
+    </section>
+  </section>"""
 
     if mode == "editorial":
-        hook_html = render_inline_markup(hook, cfg, mode, use_serif_nums=False)
-        return f"""  <section style="line-height: 0; text-align: center; box-sizing: border-box;">
-    <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
-      <img src="{gif['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{gif['data_ratio']}" data-w="{gif['data_w']}" _width="100%">
-    </section>
-  </section>
+        hook_html = render_inline_markup(hook, ctx, mode, use_serif_nums=False)
+        return f"""{gif_block}
   <p style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.5; font-size: 16px; box-sizing: border-box;">&nbsp;</p>
   <section style="padding: 8px 22px 6px; box-sizing: border-box;">
     <section style="border-left: 3px solid {ED['navy']}; background-color: {ED['parchment']}; padding: 16px 18px; box-sizing: border-box;">
@@ -169,17 +375,53 @@ def render_opening(article: dict[str, Any], cfg: dict[str, Any], mode: str) -> s
     </section>
   </section>"""
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    hook_html = render_inline_markup(hook, cfg, mode)
-    return f"""  <section style="line-height: 0; position: static; box-sizing: border-box;">
-    <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
-      <img src="{gif['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{gif['data_ratio']}" data-w="{gif['data_w']}" _width="100%">
+    t = ctx["theme"]
+    primary = t["primary"]
+    accent = t["accent"]
+    ostyle = ctx.get("opening_style", "quote_center")
+    hook_clean = hook.strip()
+    hook_unquoted = hook_clean[1:-1] if (hook_clean.startswith("“") and hook_clean.endswith("”")) else hook_clean
+    hook_html = render_inline_markup(hook_clean, ctx, mode)
+    hook_inner = render_inline_markup(hook_unquoted, ctx, mode)
+
+    if ostyle == "top_ribbon_box":
+        lead_box = f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; box-sizing: border-box;">
+    <section style="padding-left: 14px; margin-bottom: -11px; position: relative; z-index: 1; box-sizing: border-box;">
+      <span data-hl-t="bg" style="display: inline-block; background-color: {primary}; color: #ffffff; font-size: 11.5px; font-weight: 700; letter-spacing: 1px; padding: 3px 12px; border-radius: 3px; box-sizing: border-box;">{esc(eyebrow)}</span>
     </section>
-  </section>
-  <section style="text-align: center; color: {blue}; letter-spacing: 0.5px; line-height: 2; padding: 0px; box-sizing: border-box;">
-    <p style="margin: 0px; padding: 0px; box-sizing: border-box;"><strong style="box-sizing: border-box;">{hook_html}</strong></p>
+    <section style="background-color: {t['warm']}; border: 1px solid {t['border']}; border-radius: 6px; padding: 20px 16px 14px; box-sizing: border-box;">
+      <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {primary}; line-height: 1.85; letter-spacing: 0.5px; text-align: justify; box-sizing: border-box;">{hook_html}</p>
+    </section>
+  </section>"""
+    elif ostyle == "left_bar_note":
+        lead_box = f"""  <section data-hl-card="1" style="margin: 12px 2px 18px; background-color: {t['soft']}; border-left: 4px solid {primary}; border-radius: 0px 6px 6px 0px; padding: 14px 16px; box-sizing: border-box;">
+    <p data-hl-t="tag" style="margin: 0px 0px 6px; padding: 0px; font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; color: {t['tag']}; box-sizing: border-box;">{esc(eyebrow)}</p>
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {primary}; line-height: 1.85; letter-spacing: 0.5px; text-align: justify; box-sizing: border-box;">{hook_inner}</p>
+  </section>"""
+    elif ostyle == "double_frame":
+        lead_box = f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; padding: 4px; border: 1px solid {t['border']}; background-color: {t['warm']}; border-radius: 6px; box-sizing: border-box;">
+    <section style="border: 1px dashed {accent}; border-radius: 4px; padding: 14px 16px; text-align: center; box-sizing: border-box;">
+      <p style="margin: 0px 0px 6px; padding: 0px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: {t['tag']}; box-sizing: border-box;">— {esc(eyebrow)} —</p>
+      <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {primary}; line-height: 1.85; letter-spacing: 0.5px; box-sizing: border-box;">{hook_html}</p>
+    </section>
+  </section>"""
+    elif ostyle == "dark_banner":
+        lead_box = f"""  <section data-hl-card="1" style="margin: 12px 2px 18px; background-color: {t['dark']}; border-radius: 6px; padding: 16px 18px; box-sizing: border-box;">
+    <p style="margin: 0px 0px 6px; padding: 0px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: {accent}; box-sizing: border-box;">▸ {esc(eyebrow)}</p>
+    <p style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.85; letter-spacing: 0.5px; text-align: justify; box-sizing: border-box;">{esc(hook_unquoted)}</p>
+  </section>"""
+    elif ostyle == "minimal_drop":
+        lead_box = f"""  <section data-hl-card="1" style="margin: 10px 2px 18px; padding: 12px 16px 14px; background-color: {t['warm']}; border-top: 2px solid {primary}; border-bottom: 1px solid {t['border']}; box-sizing: border-box;">
+    <p style="margin: 0px 0px 2px; padding: 0px; font-family: Georgia, serif; font-size: 28px; line-height: 1; font-weight: 700; color: {accent}; box-sizing: border-box;">“</p>
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {primary}; line-height: 1.85; letter-spacing: 0.5px; text-align: justify; box-sizing: border-box;">{hook_inner}</p>
+  </section>"""
+    else:
+        lead_box = f"""  <section style="text-align: center; color: {primary}; letter-spacing: 0.5px; line-height: 2; padding: 4px 2px 0px; box-sizing: border-box;">
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: {primary}; box-sizing: border-box;"><strong style="box-sizing: border-box;">{hook_html}</strong></p>
   </section>
   <p style="white-space: normal; margin: 0px; padding: 0px; line-height: 2; font-size: 16px; box-sizing: border-box;">&nbsp;</p>"""
+
+    return f"{gif_block}\n{lead_box}"
 
 
 def _wrap_ed_pad(inner: str, pad_top: str = "0px", pad_bottom: str = "0px") -> str:
@@ -190,7 +432,7 @@ def _wrap_ed_pad(inner: str, pad_top: str = "0px", pad_bottom: str = "0px") -> s
     )
 
 
-def render_paragraph(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_paragraph(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     lines = block.get("lines") or [block.get("text", "")]
     raw_align = str(block.get("align", "justify")).strip().lower()
     align = raw_align if raw_align in ALLOWED_ALIGNS else "justify"
@@ -200,15 +442,14 @@ def render_paragraph(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> s
             f'    <p style="white-space: normal; margin: 0px 0px 18px; padding: 0px; '
             f'font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; '
             f'color: {ED["ink"]}; text-align: {align}; box-sizing: border-box;">'
-            f"{render_inline_markup(line, cfg, mode)}</p>"
+            f"{render_inline_markup(line, ctx, mode)}</p>"
             for line in lines
         )
         return _wrap_ed_pad(ps, pad_top="10px")
 
-    # 29/29 原版机制：每段 margin:0; padding:0; 段与段之间用空 <p>（line-height:2 × 16px = 32px）间隔
     spacer = '    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>'
     rendered_lines = [
-        f'    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{render_inline_markup(line, cfg, mode)}</p>'
+        f'    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{render_inline_markup(line, ctx, mode)}</p>'
         for line in lines
     ]
     ps = f"\n{spacer}\n".join(rendered_lines) + f"\n{spacer}"
@@ -217,46 +458,47 @@ def render_paragraph(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> s
   </section>"""
 
 
-def render_bullets(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_bullets(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     items = block.get("items", [])
     if mode == "editorial":
         rows = "\n".join(
             f"""    <section style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
       <span style="flex: 0 0 18px; color: {ED['gold']}; font-size: 14px; line-height: 1.85; box-sizing: border-box;">▸</span>
-      <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['ink']}; text-align: left; box-sizing: border-box;">{render_inline_markup(item, cfg, mode)}</p>
+      <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['ink']}; text-align: left; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
     </section>"""
             for item in items
         )
         return _wrap_ed_pad(rows, pad_top="2px", pad_bottom="12px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    li_html = "\n".join(
-        f"""      <li style="box-sizing: border-box;">
-        <p style="margin: 0px 0px 6px; padding: 0px; box-sizing: border-box;"><em style="box-sizing: border-box;"><span style="color: {blue}; box-sizing: border-box;">{render_inline_markup(item, cfg, mode)}</span></em></p>
-      </li>"""
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
+    rows = "\n".join(
+        f"""      <section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 8px; box-sizing: border-box;">
+        <span data-hl-t="fg" style="flex: 0 0 16px; color: {t['primary']}; font-weight: 700; line-height: 1.9;">▸</span>
+        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
+      </section>"""
         for item in items
     )
-    return f"""  <section style="letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-    <ul style="list-style-type: disc; box-sizing: border-box; padding-left: 20px; list-style-position: outside; margin: 4px 0px 12px;" class="list-paddingleft-2">
-{li_html}
-    </ul>
+    return f"""  <section data-hl-card="1" style="margin: 10px 2px 16px; padding: 14px 16px 8px; background-color: {tone['bg']}; border-left: 3px solid {tone['accent']}; border-radius: 0px 6px 6px 0px; box-sizing: border-box;">
+{rows}
   </section>"""
 
 
-def render_section_header(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    cfg = ctx["cfg"]
     num_raw = str(block.get("number", "01")).zfill(2)
     title_raw = block.get("title", "")
     kicker = block.get("kicker", "")
 
     if mode == "editorial":
-        title = render_inline_markup(title_raw, cfg, mode, use_serif_nums=False)
+        title = render_inline_markup(title_raw, ctx, mode, use_serif_nums=False)
         num_meta = cfg["assets"]["section_numbers"].get(num_raw)
         if num_meta:
             badge_inner = (
                 f'<section style="text-align: left; line-height: 0; margin: 0px 0px 8px; box-sizing: border-box;">'
                 f'<section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; '
                 f'width: {num_meta["width_pct"]}; height: auto; box-sizing: border-box;">'
-                f'<img src="{num_meta["url"]}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" '
+                f'<img src="{num_meta["url"]}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" '
                 f'data-ratio="{num_meta["data_ratio"]}" data-w="{num_meta["data_w"]}" _width="100%">'
                 f"</section></section>"
             )
@@ -279,35 +521,76 @@ def render_section_header(block: dict[str, Any], cfg: dict[str, Any], mode: str)
     </section>"""
         return _wrap_ed_pad(inner, pad_top="22px", pad_bottom="14px")
 
-    title = render_inline_markup(title_raw, cfg, mode)
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    gold = cfg["tokens"]["accent_gold_rgb"]
-    if mode == "refined":
-        return f"""  <section style="text-align: left; margin-top: 24px; margin-bottom: 10px; box-sizing: border-box;">
-    <section style="display: inline-block; padding: 2px 10px 4px; background-color: {blue}; border-bottom: 3px solid {gold}; border-radius: 3px; box-sizing: border-box;">
-      <span style="font-size: 16px; font-weight: 700; color: #ffffff; letter-spacing: 1px; box-sizing: border-box;">{esc(num_raw)}</span>
+    t = ctx["theme"]
+    primary = t["primary"]
+    accent = t["accent"]
+    hstyle = block.get("style") or ctx.get("header_style", "xiumi_sprite")
+    title = render_inline_markup(title_raw, ctx, mode)
+    data_attrs = f'data-hl-sec="{esc(num_raw)}" data-hl-sec-style="{esc(hstyle)}"'
+
+    if hstyle == "pill_badge":
+        return f"""  <section {data_attrs} style="margin: 26px 2px 12px; box-sizing: border-box;">
+    <section style="margin-bottom: 8px; box-sizing: border-box;">
+      <span data-hl-t="bg" style="display: inline-block; padding: 2px 11px; background-color: {primary}; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 12px 12px 12px 2px; box-sizing: border-box;">PART {esc(num_raw)}</span>
+      <span style="display: inline-block; width: 34px; height: 3px; background-color: {accent}; vertical-align: middle; margin-left: 8px; border-radius: 2px; box-sizing: border-box;"></span>
     </section>
-  </section>
-  <section style="line-height: 1.6; padding: 0px 2px 8px; font-size: 20px; letter-spacing: 0.5px; color: {blue}; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;"><strong style="box-sizing: border-box;">{title}</strong></p>
+    <p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: {primary}; box-sizing: border-box;">{title}</p>
   </section>"""
 
+    if hstyle == "circle_num":
+        return f"""  <section {data_attrs} style="margin: 26px 2px 12px; display: flex; flex-flow: row; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid {t['border']}; box-sizing: border-box;">
+    <section data-hl-t="bg" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background-color: {primary}; color: #ffffff; text-align: center; line-height: 36px; font-size: 15px; font-weight: 700; font-family: Georgia, serif; box-sizing: border-box;">{esc(num_raw)}</section>
+    <section style="flex: 1 1 0%; box-sizing: border-box;">
+      <p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: {primary}; box-sizing: border-box;">{title}</p>
+    </section>
+  </section>"""
+
+    if hstyle == "big_num_overlap":
+        return f"""  <section {data_attrs} style="margin: 26px 2px 12px; box-sizing: border-box;">
+    <p style="margin: 0px 0px -8px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1; color: {accent}; opacity: 0.88; letter-spacing: 1px; box-sizing: border-box;">{esc(num_raw)}<span style="font-size: 20px; color: {primary};">.</span></p>
+    <section style="border-left: 3px solid {primary}; padding-left: 10px; box-sizing: border-box;">
+      <p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: {primary}; box-sizing: border-box;">{title}</p>
+    </section>
+  </section>"""
+
+    if hstyle == "folder_tab":
+        return f"""  <section {data_attrs} style="margin: 26px 2px 12px; box-sizing: border-box;">
+    <section style="border-bottom: 2px solid {primary}; margin-bottom: 10px; line-height: 1.4; box-sizing: border-box;">
+      <span data-hl-t="bg" style="display: inline-block; background-color: {primary}; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 5px 5px 0px 0px; letter-spacing: 1px; box-sizing: border-box;">{esc(num_raw)} · 重点拆解</span>
+    </section>
+    <p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: {primary}; box-sizing: border-box;">{title}</p>
+  </section>"""
+
+    if hstyle == "side_bracket":
+        return f"""  <section {data_attrs} style="margin: 26px 2px 12px; background-color: {t['warm']}; border: 1px solid {t['border']}; border-left: 4px solid {primary}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;">
+    <span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: {t['tag']}; padding: 2px 7px; border: 1px solid {t['border']}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">{esc(num_raw)}</span>
+    <p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: {primary}; box-sizing: border-box;">{title}</p>
+  </section>"""
+
+    if hstyle == "top_rule_center":
+        return f"""  <section {data_attrs} style="margin: 28px 2px 14px; text-align: center; box-sizing: border-box;">
+    <p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: {t['tag']}; box-sizing: border-box;">— SECTION {esc(num_raw)} —</p>
+    <p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px 8px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: {primary}; text-align: center; box-sizing: border-box;">{title}</p>
+    <section style="width: 36px; height: 3px; background-color: {accent}; margin: 8px auto 0px; border-radius: 2px; box-sizing: border-box;"></section>
+  </section>"""
+
+    # xiumi_sprite (original 01-05 sprite)
     num_meta = cfg["assets"]["section_numbers"].get(num_raw)
     if num_meta:
-        badge_html = f"""  <section style="text-align: left; margin-top: 18px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
-    <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: {num_meta['width_pct']}; height: auto; box-sizing: border-box;">
-      <img src="{num_meta['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{num_meta['data_ratio']}" data-w="{num_meta['data_w']}" _width="100%">
-    </section>
-  </section>"""
+        badge_html = f"""    <section style="text-align: left; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
+      <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: {num_meta['width_pct']}; height: auto; box-sizing: border-box;">
+        <img src="{num_meta['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{num_meta['data_ratio']}" data-w="{num_meta['data_w']}" _width="100%">
+      </section>
+    </section>"""
     else:
-        badge_html = f"""  <section style="margin-top: 18px; margin-bottom: 8px; font-size: 24px; color: {blue}; box-sizing: border-box;"><strong>{esc(num_raw)}.</strong></section>"""
-    return f"""{badge_html}
-  <section style="line-height: 2; padding: 0px 2px; font-size: 20px; letter-spacing: 0.5px; color: {blue}; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;"><strong style="box-sizing: border-box;">{title}</strong></p>
+        badge_html = f"""    <section style="margin-bottom: 8px; font-size: 24px; color: {primary}; box-sizing: border-box;"><strong>{esc(num_raw)}.</strong></section>"""
+    return f"""  <section {data_attrs} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
+{badge_html}
+    <p data-hl-sec-title="1" data-hl-t="fg" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: {primary}; font-weight: 700; box-sizing: border-box;">{title}</p>
   </section>"""
 
 
-def render_quote_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_quote_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     lead = block.get("lead", "")
     text = block.get("text", "")
     kicker = block.get("kicker", "")
@@ -319,46 +602,30 @@ def render_quote_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> s
             else ""
         )
         lead_html = (
-            f'<strong style="color: {ED["navy"]}; box-sizing: border-box;">{render_inline_markup(lead, cfg, mode)}</strong>'
+            f'<strong style="color: {ED["navy"]}; box-sizing: border-box;">{render_inline_markup(lead, ctx, mode)}</strong>'
             if lead
             else ""
         )
         inner = f"""    <section style="border-left: 3px solid {ED['gold']}; background-color: {ED['parchment']}; padding: 14px 16px; box-sizing: border-box;">
       {kicker_html}
-      <p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['slate']}; text-align: justify; box-sizing: border-box;">{lead_html}{render_inline_markup(text, cfg, mode)}</p>
+      <p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['slate']}; text-align: justify; box-sizing: border-box;">{lead_html}{render_inline_markup(text, ctx, mode)}</p>
     </section>"""
         return _wrap_ed_pad(inner, pad_top="4px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    orange = cfg["tokens"]["accent_orange"]
-    bg = cfg["tokens"]["card_gray_light"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
     lead_html = (
-        f'<span style="color: {blue}; box-sizing: border-box;"><strong style="box-sizing: border-box;">{render_inline_markup(lead, cfg, mode)}</strong></span>'
+        f'<strong style="color: {tone["accent"]}; box-sizing: border-box;">{render_inline_markup(lead, ctx, mode)}</strong> '
         if lead
         else ""
     )
-    return f"""  <section style="margin: 12px 0px; text-align: left; justify-content: flex-start; display: flex; flex-flow: row; position: static; box-sizing: border-box;">
-    <section style="display: inline-block; width: 100%; vertical-align: top; align-self: flex-start; flex: 0 0 auto; background-color: {bg}; padding: 18px 0px; box-sizing: border-box;">
-      <section style="justify-content: flex-start; display: flex; flex-flow: row; position: static; box-sizing: border-box;">
-        <section style="display: inline-block; vertical-align: top; width: 22px; flex: 0 0 auto; box-sizing: border-box;">
-          <section style="display: flex; justify-content: flex-end; box-sizing: border-box;">
-            <section style="display: inline-block; width: 6px; height: 42px; border-right: 1px solid {orange}; margin-top: -10px; box-sizing: border-box;"></section>
-            <section style="display: inline-block; width: 7px; height: 68px; border-right: 1px solid {orange}; box-sizing: border-box;"></section>
-          </section>
-        </section>
-        <section style="display: inline-block; vertical-align: top; width: auto; flex: 1 1 0%; padding: 0px 18px 0px 12px; box-sizing: border-box;">
-          <section style="text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-            <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{lead_html}{render_inline_markup(text, cfg, mode)}</p>
-          </section>
-        </section>
-      </section>
-    </section>
+    return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; background-color: {tone['bg']}; border: 1px solid {tone['border']}; border-left: 4px solid {tone['accent']}; border-radius: 4px; padding: 14px 16px; box-sizing: border-box;">
+    <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{lead_html}{render_inline_markup(text, ctx, mode)}</p>
   </section>"""
 
 
-def render_label_card(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_label_card(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     label_raw = block.get("label", "")
-    text = render_inline_markup(block.get("text", ""), cfg, mode)
+    text = render_inline_markup(block.get("text", ""), ctx, mode)
 
     if mode == "editorial":
         inner = f"""    <section style="border: 1px solid {ED['border']}; border-top: 3px solid {ED['navy']}; background-color: {ED['white']}; border-radius: 4px; padding: 16px 18px; box-sizing: border-box;">
@@ -367,36 +634,18 @@ def render_label_card(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> 
     </section>"""
         return _wrap_ed_pad(inner, pad_top="6px", pad_bottom="18px")
 
-    label = render_inline_markup(label_raw, cfg, mode)
-    coral = cfg["tokens"]["accent_coral"]
-    border = cfg["tokens"]["card_border"]
-    bg = cfg["tokens"]["card_gray_mid"]
-    if mode == "refined":
-        return f"""  <section style="margin-top: 16px; margin-bottom: 14px; position: static; box-sizing: border-box;">
+    tone = resolve_tone(block.get("tone"), ctx, fallback="peach")
+    return f"""  <section data-hl-card="1" style="margin: 16px 2px 18px; box-sizing: border-box;">
     <section style="padding: 0px 14px; margin-bottom: -11px; position: relative; z-index: 1; box-sizing: border-box;">
-      <span style="display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 14px; background-color: #ffffff; border: 1px solid {border}; color: {coral}; font-weight: 700; box-sizing: border-box;">{label}</span>
+      <span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid {tone['border']}; color: {tone['accent']}; font-weight: 700; box-sizing: border-box;">{esc(label_raw)}</span>
     </section>
-    <section style="border: 1px solid {border}; padding: 18px 14px 12px; background-color: {bg}; border-radius: 4px; box-sizing: border-box;">
-      <section style="letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-        <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{text}</p>
-      </section>
-    </section>
-  </section>"""
-    return f"""  <section style="margin-top: 14px; margin-bottom: 14px; position: static; box-sizing: border-box;">
-    <section style="padding-left: 1em; padding-right: 1em; display: inline-block; text-align: center; box-sizing: border-box;">
-      <section style="display: inline-block; padding: 0.3em 0.5em; border-radius: 0.5em; font-size: 14px; text-shadow: rgb(204, 204, 204) 4px 3px; color: {coral}; box-sizing: border-box;">
-        <p style="margin: 0px; padding: 0px; box-sizing: border-box;"><strong style="box-sizing: border-box;"><em style="box-sizing: border-box;">{label}</em></strong></p>
-      </section>
-    </section>
-    <section style="border: 1px solid {border}; margin-top: -1em; padding: 20px 10px 10px; background-color: {bg}; box-sizing: border-box;">
-      <section style="letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-        <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{text}</p>
-      </section>
+    <section style="border: 1px solid {tone['border']}; padding: 18px 15px 13px; background-color: {tone['bg']}; border-radius: 6px; box-sizing: border-box;">
+      <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{text}</p>
     </section>
   </section>"""
 
 
-def render_comparison_table(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_comparison_table(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
     col_a = block.get("col_a", "路径 A")
     col_b = block.get("col_b", "路径 B")
@@ -411,8 +660,8 @@ def render_comparison_table(block: dict[str, Any], cfg: dict[str, Any], mode: st
             tr_html.append(
                 f'      <tr style="background-color: {bg}; box-sizing: border-box;">'
                 f'<td style="padding: 10px 8px; border-bottom: 1px solid {ED["border"]}; font-size: 13px; font-weight: 700; color: {ED["navy"]}; vertical-align: top; width: 22%; box-sizing: border-box;">{esc(dim)}</td>'
-                f'<td style="padding: 10px 8px; border-bottom: 1px solid {ED["border"]}; font-size: 13px; line-height: 1.6; color: {ED["stone"]}; vertical-align: top; width: 39%; box-sizing: border-box;">{render_inline_markup(a_val, cfg, mode, use_serif_nums=False)}</td>'
-                f'<td style="padding: 10px 8px; border-bottom: 1px solid {ED["border"]}; font-size: 13px; line-height: 1.6; color: {ED["ink"]}; vertical-align: top; width: 39%; box-sizing: border-box;">{render_inline_markup(b_val, cfg, mode, use_serif_nums=False)}</td>'
+                f'<td style="padding: 10px 8px; border-bottom: 1px solid {ED["border"]}; font-size: 13px; line-height: 1.6; color: {ED["stone"]}; vertical-align: top; width: 39%; box-sizing: border-box;">{render_inline_markup(a_val, ctx, mode, use_serif_nums=False)}</td>'
+                f'<td style="padding: 10px 8px; border-bottom: 1px solid {ED["border"]}; font-size: 13px; line-height: 1.6; color: {ED["ink"]}; vertical-align: top; width: 39%; box-sizing: border-box;">{render_inline_markup(b_val, ctx, mode, use_serif_nums=False)}</td>'
                 f"</tr>"
             )
         rows_joined = "\n".join(tr_html)
@@ -432,47 +681,48 @@ def render_comparison_table(block: dict[str, Any], cfg: dict[str, Any], mode: st
     </table>"""
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="20px")
 
-    # original / refined 模式原生表格（对齐原版海荔深蓝 #32436f + #f6f6f6 + #3e3e3e + 0.5px 字距）
-    blue = cfg["tokens"]["primary_blue_rgb"]
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
+    head_color = t["primary"]
     tr_html = []
     for idx, row in enumerate(rows):
         padded = list(row) + ["", "", ""]
         dim, a_val, b_val = str(padded[0]), str(padded[1]), str(padded[2])
-        bg = "#ffffff" if idx % 2 == 0 else "rgb(246, 246, 246)"
+        bg = "#ffffff" if idx % 2 == 0 else tone["bg"]
         tr_html.append(
             f'      <tr style="background-color: {bg}; box-sizing: border-box;">'
-            f'<td style="padding: 8px 6px; border: 1px solid rgb(192, 200, 209); font-size: 14px; font-weight: 700; color: {blue}; vertical-align: top; width: 20%; line-height: 1.7; box-sizing: border-box;">{esc(dim)}</td>'
-            f'<td style="padding: 8px 6px; border: 1px solid rgb(192, 200, 209); font-size: 14px; line-height: 1.7; color: rgb(62, 62, 62); vertical-align: top; width: 40%; box-sizing: border-box;">{render_inline_markup(a_val, cfg, mode)}</td>'
-            f'<td style="padding: 8px 6px; border: 1px solid rgb(192, 200, 209); font-size: 14px; line-height: 1.7; color: rgb(62, 62, 62); vertical-align: top; width: 40%; box-sizing: border-box;">{render_inline_markup(b_val, cfg, mode)}</td>'
+            f'<td data-hl-t="fg" style="padding: 9px 7px; border: 1px solid {tone["border"]}; font-size: 13.5px; font-weight: 700; color: {head_color}; vertical-align: top; width: 21%; line-height: 1.65; box-sizing: border-box;">{esc(dim)}</td>'
+            f'<td style="padding: 9px 7px; border: 1px solid {tone["border"]}; font-size: 13.5px; line-height: 1.65; color: #555555; vertical-align: top; width: 39.5%; box-sizing: border-box;">{render_inline_markup(a_val, ctx, mode)}</td>'
+            f'<td style="padding: 9px 7px; border: 1px solid {tone["border"]}; font-size: 13.5px; line-height: 1.65; color: #2e2e2e; vertical-align: top; width: 39.5%; box-sizing: border-box;">{render_inline_markup(b_val, ctx, mode)}</td>'
             f"</tr>"
         )
     rows_joined = "\n".join(tr_html)
     heading_html = (
-        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; line-height: 2; box-sizing: border-box;">{esc(heading)}</p>'
+        f'<p data-hl-t="fg" style="margin: 0px 0px 8px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {head_color}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
         if heading
         else ""
     )
-    return f"""  <section style="letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; margin-bottom: 16px; box-sizing: border-box;">
+    return f"""  <section data-hl-card="1" style="letter-spacing: 0.4px; line-height: 1.8; padding: 0px 2px; margin: 12px 0px 18px; box-sizing: border-box;">
     {heading_html}
-    <table style="width: 100%; border-collapse: collapse; border: 1px solid rgb(192, 200, 209); box-sizing: border-box;">
-      <tr style="background-color: {blue}; box-sizing: border-box;">
-        <th style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {blue}; box-sizing: border-box;">维度</th>
-        <th style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {blue}; box-sizing: border-box;">{esc(col_a)}</th>
-        <th style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {blue}; box-sizing: border-box;">{esc(col_b)}</th>
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid {tone['border']}; box-sizing: border-box;">
+      <tr data-hl-t="bg" style="background-color: {head_color}; box-sizing: border-box;">
+        <th style="padding: 8px 7px; font-size: 13px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {head_color}; box-sizing: border-box;">维度</th>
+        <th style="padding: 8px 7px; font-size: 13px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {head_color}; box-sizing: border-box;">{esc(col_a)}</th>
+        <th style="padding: 8px 7px; font-size: 13px; font-weight: 700; color: #ffffff; text-align: left; border: 1px solid {head_color}; box-sizing: border-box;">{esc(col_b)}</th>
       </tr>
 {rows_joined}
     </table>
-    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   </section>"""
 
 
-def render_image(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_image(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    cfg = ctx["cfg"]
     src = block.get("src", "").strip()
-    source_label = block.get("caption", "图片来源：Unsplash")
+    source_label = block.get("caption", "图片来源：Wikimedia Commons 免版权实拍")
 
     if mode == "editorial":
         if not src:
-            placeholder = esc(block.get("placeholder", "建议在秀米上传替换配图"))
+            placeholder = esc(block.get("placeholder", "点击此处上传或选择免版权实拍配图"))
             img_html = (
                 f'<section style="width: 100%; padding: 44px 18px; background-color: {ED["parchment"]}; '
                 f'border: 1px solid {ED["border"]}; border-radius: 4px; color: {ED["stone"]}; '
@@ -482,46 +732,48 @@ def render_image(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
             )
         else:
             img_html = (
-                f'<img src="{html.escape(src, quote=True)}" '
+                f'<img src="{html.escape(src, quote=True)}" data-hl-img="1" '
                 f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
             )
         inner = f"""    <section style="text-align: center; line-height: 0; box-sizing: border-box;">{img_html}</section>
-    <p style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: {ED['stone']}; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— {esc(source_label)}</p>"""
-        return _wrap_ed_pad(inner, pad_top="6px", pad_bottom="20px")
+    <p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: {ED['stone']}; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— {esc(source_label)}</p>"""
+        return f'  <section data-hl-img-wrap="1" style="padding: 6px 22px 20px; box-sizing: border-box;">\n{inner}\n  </section>'
 
     muted = cfg["tokens"]["muted_text"]
     if not src:
-        placeholder = esc(block.get("placeholder", "此处在秀米中插入/替换配图"))
+        placeholder = esc(block.get("placeholder", "点击上传或从免版权图库选择配图"))
         inner = (
-            f'<section style="width: 100%; padding: 48px 16px; background-color: #f4f6fa; '
-            f'border: 1px dashed #b9c4d6; color: {cfg["tokens"]["primary_blue_rgb"]}; '
+            f'<section style="width: 100%; padding: 48px 16px; background-color: #f8f6f2; '
+            f'border: 1px dashed #c8c0b4; color: {ctx["theme"]["primary"]}; '
             f'font-size: 14px; text-align: center; box-sizing: border-box;">'
             f"[配图占位] {placeholder}</section>"
         )
     else:
         inner = (
-            f'<img src="{html.escape(src, quote=True)}" '
-            f'style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" _width="100%">'
+            f'<img src="{html.escape(src, quote=True)}" data-hl-img="1" '
+            f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
         )
-    return f"""  <section style="text-align: center; margin-top: 12px; margin-bottom: 4px; line-height: 0; position: static; box-sizing: border-box;">
-    <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      {inner}
+    return f"""  <section data-hl-img-wrap="1" style="margin: 12px 0px 14px; box-sizing: border-box;">
+    <section style="text-align: center; margin-bottom: 5px; line-height: 0; position: static; box-sizing: border-box;">
+      <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
+        {inner}
+      </section>
     </section>
-  </section>
-  <section style="text-align: left; font-size: 12px; color: {muted}; margin-bottom: 12px; box-sizing: border-box;">
-    <p style="margin: 0px; padding: 0px; box-sizing: border-box;">■（{esc(source_label)}）</p>
+    <section style="text-align: left; font-size: 12px; color: {muted}; box-sizing: border-box;">
+      <p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">■（{esc(source_label)}）</p>
+    </section>
   </section>"""
 
 
-def render_roadmap(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
-    heading = render_inline_markup(block.get("heading", "三步倒推核查清单"), cfg, mode, use_serif_nums=False)
+def render_roadmap(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    heading = render_inline_markup(block.get("heading", "三步倒推核查清单"), ctx, mode, use_serif_nums=False)
     steps = block.get("steps", [])
 
     if mode == "editorial":
         rows = []
         for idx, step in enumerate(steps, start=1):
             label = esc(step.get("label", ""))
-            desc = render_inline_markup(step.get("desc", ""), cfg, mode)
+            desc = render_inline_markup(step.get("desc", ""), ctx, mode)
             rows.append(f"""    <section style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 14px; box-sizing: border-box;">
       <section style="flex: 0 0 22px; margin-top: 4px; width: 22px; height: 22px; background-color: {ED['navy']}; color: {ED['gold']}; font-size: 12px; font-family: {FONT_SERIF}; text-align: center; line-height: 22px; font-weight: 700; box-sizing: border-box;">{idx}</section>
       <section style="flex: 1 1 0%; padding: 0px 0px 0px 12px; box-sizing: border-box;">
@@ -536,45 +788,45 @@ def render_roadmap(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str
     </section>"""
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    pin_url = cfg["assets"]["roadmap_pin_icon"]["url"]
-    red = cfg["tokens"]["roadmap_red"]
-    pill_bg = cfg["tokens"]["roadmap_pill_bg"]
-    pill_text = cfg["tokens"]["roadmap_pill_text"]
-    dot_y = cfg["tokens"]["roadmap_dot_yellow"]
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="amber")
     rows = []
     for idx, step in enumerate(steps, start=1):
-        num = idx
         label = esc(step.get("label", ""))
-        desc = render_inline_markup(step.get("desc", ""), cfg, mode)
+        desc = render_inline_markup(step.get("desc", ""), ctx, mode)
+        is_last = idx == len(steps)
+        line_seg = (
+            ""
+            if is_last
+            else f'<section style="flex: 1 1 auto; width: 2px; background-color: {tone["border"]}; min-height: 18px; box-sizing: border-box;"></section>'
+        )
         rows.append(f"""    <section style="display: flex; flex-flow: row; align-items: stretch; margin: 0px; box-sizing: border-box;">
       <section style="flex: 0 0 28px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;">
-        <section style="width: 26px; height: 26px; line-height: 26px; text-align: center; background-color: {red}; color: #ffffff; border-radius: 50%; font-size: 13px; font-weight: 700; box-sizing: border-box;">{esc(str(num))}</section>
-        <section style="flex: 1 1 auto; width: 1px; background-color: rgba(248, 69, 49, 0.45); min-height: 18px; box-sizing: border-box;"></section>
+        <section data-hl-t="bg" style="width: 24px; height: 24px; line-height: 24px; text-align: center; background-color: {t['primary']}; color: #ffffff; border-radius: 50%; font-size: 12px; font-weight: 700; box-sizing: border-box;">{idx}</section>
+        {line_seg}
       </section>
-      <section style="flex: 1 1 0%; padding: 0px 0px 14px 12px; box-sizing: border-box;">
+      <section style="flex: 1 1 0%; padding: 0px 0px {0 if is_last else 14}px 10px; box-sizing: border-box;">
         <section style="margin-bottom: 4px; box-sizing: border-box;">
-          <img src="{pin_url}" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px; box-sizing: border-box;">
-          <span style="display: inline-block; background-color: {pill_bg}; color: {pill_text}; padding: 1px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">{label}</span>
-          <span style="display: inline-block; width: 6px; height: 6px; background-color: {dot_y}; border-radius: 50%; vertical-align: middle; margin-left: 6px; box-sizing: border-box;"></span>
+          <span style="display: inline-block; background-color: {tone['head_bg']}; color: {tone['accent']}; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">{label}</span>
         </section>
-        <p style="margin: 0px; padding: 0px; letter-spacing: 0.5px; line-height: 2; font-size: 16px; box-sizing: border-box;">{desc}</p>
+        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{desc}</p>
       </section>
     </section>""")
     body = "\n".join(rows)
-    return f"""  <section style="margin: 14px 0px 8px; box-sizing: border-box;">
-    <p style="margin: 0px 0px 10px; padding: 0px 2px; letter-spacing: 0.5px; line-height: 2; box-sizing: border-box;"><strong style="box-sizing: border-box;">{heading}</strong></p>
+    return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; padding: 16px 14px; background-color: {tone['bg']}; border: 1px solid {tone['border']}; border-radius: 6px; box-sizing: border-box;">
+    <p data-hl-t="fg" style="margin: 0px 0px 12px; padding: 0px 0px 8px; border-bottom: 1px dashed {tone['border']}; font-size: 15.5px; font-weight: 700; color: {t['primary']}; letter-spacing: 0.5px; box-sizing: border-box;">{heading}</p>
 {body}
   </section>"""
 
 
-def render_summary_card(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_summary_card(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     label = block.get("label", "写在最后")
     items = block.get("items", [])
     if mode == "editorial":
         rows = "\n".join(
             f"""      <section style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
         <span style="flex: 0 0 18px; color: {ED['gold']}; font-size: 14px; line-height: 1.8; box-sizing: border-box;">▸</span>
-        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['ink']}; text-align: justify; box-sizing: border-box;">{render_inline_markup(it, cfg, mode)}</p>
+        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {ED['ink']}; text-align: justify; box-sizing: border-box;">{render_inline_markup(it, ctx, mode)}</p>
       </section>"""
             for it in items
         )
@@ -583,42 +835,47 @@ def render_summary_card(block: dict[str, Any], cfg: dict[str, Any], mode: str) -
 {rows}
     </section>"""
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
-    return render_bullets({"items": items}, cfg, mode)
+    return render_bullets({"items": items, "tone": block.get("tone", "cream")}, ctx, mode)
 
 
-def render_closing_quote(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_closing_quote(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     text = block.get("text", "")
     if mode == "editorial":
         inner = f"""    <section style="border-top: 1px solid {ED['border']}; padding-top: 18px; text-align: center; box-sizing: border-box;">
-      <p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.85; color: {ED['slate']}; letter-spacing: 0.04em; text-align: center; box-sizing: border-box;">{render_inline_markup(text, cfg, mode, use_serif_nums=False)}</p>
+      <p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.85; color: {ED['slate']}; letter-spacing: 0.04em; text-align: center; box-sizing: border-box;">{render_inline_markup(text, ctx, mode, use_serif_nums=False)}</p>
     </section>"""
         return _wrap_ed_pad(inner, pad_top="10px", pad_bottom="10px")
-    return render_cta_line({"text": text}, cfg, mode)
+    return render_cta_line({"text": text}, ctx, mode)
 
 
-def render_cta_line(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
-    text = block.get("text", cfg["fixed_texts"]["cta_line"]).rstrip("~") if mode == "editorial" else block.get("text", cfg["fixed_texts"]["cta_line"])
+def render_cta_line(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    cfg = ctx["cfg"]
+    raw_txt = block.get("text", cfg["fixed_texts"]["cta_line"])
+    text = raw_txt.rstrip("~") if mode == "editorial" else raw_txt
     if mode == "editorial":
         inner = f"""    <section style="text-align: center; border-top: 1px solid {ED['border']}; padding-top: 16px; box-sizing: border-box;">
       <p style="margin: 0px; padding: 0px; font-size: 14px; color: {ED['stone']}; letter-spacing: 0.08em; line-height: 1.7; text-align: center; box-sizing: border-box;">{esc(text)}</p>
     </section>"""
         return _wrap_ed_pad(inner, pad_top="12px", pad_bottom="8px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    gold = cfg["tokens"]["accent_gold_rgb"]
-    deco = (
-        f"border-bottom: 2px solid {gold}; padding-bottom: 2px;"
-        if mode == "refined"
-        else f"text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: {gold}; text-decoration-thickness: 2px;"
-    )
-    return f"""  <section style="text-align: center; font-size: 18px; color: {blue}; margin: 20px 0px 16px; box-sizing: border-box;">
-    <p style="margin: 0px; padding: 0px; box-sizing: border-box;"><span style="{deco} box-sizing: border-box;"><strong style="box-sizing: border-box;">{render_inline_markup(text, cfg, mode)}</strong></span></p>
+    t = ctx["theme"]
+    cstyle = block.get("style") or ctx.get("cta_style", "wavy_line")
+    if cstyle == "warm_pill":
+        return f"""  <section style="text-align: center; margin: 18px 2px 16px; box-sizing: border-box;">
+    <span data-hl-card="1" style="display: inline-block; padding: 7px 20px; border-radius: 999px; background-color: {t['warm']}; border: 1px solid {t['border']}; color: {t['primary']}; font-size: 15.5px; font-weight: 700; letter-spacing: 0.5px; box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</span>
+  </section>"""
+    if cstyle == "framed_card":
+        return f"""  <section data-hl-card="1" style="text-align: center; margin: 18px 2px 16px; padding: 10px 14px; background-color: {t['soft']}; border-top: 2px solid {t['primary']}; border-bottom: 1px solid {t['border']}; box-sizing: border-box;">
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {t['primary']}; letter-spacing: 0.5px; box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</p>
+  </section>"""
+    return f"""  <section style="text-align: center; font-size: 17px; color: {t['primary']}; margin: 20px 0px 16px; box-sizing: border-box;">
+    <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: {t['primary']}; box-sizing: border-box;"><span style="border-bottom: 2px solid {t['accent']}; padding-bottom: 2px; box-sizing: border-box;"><strong style="box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</strong></span></p>
   </section>"""
 
 
-def render_stat_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_stat_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
-    theme = block.get("theme", "light")
+    theme_variant = block.get("theme", "light")
     items = block.get("items", [])
     if not items:
         return ""
@@ -629,12 +886,14 @@ def render_stat_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> 
             val = esc(str(it.get("value", "")))
             lbl = esc(str(it.get("label", "")))
             note = esc(str(it.get("note", "")))
+            is_dark = theme_variant in ("navy", "dark")
             note_html = (
                 f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; '
-                f'color: {"#CBD5E1" if theme == "navy" else ED["stone"]}; text-align: center; box-sizing: border-box;">{note}</p>'
-                if note else ""
+                f'color: {"#CBD5E1" if is_dark else ED["stone"]}; text-align: center; box-sizing: border-box;">{note}</p>'
+                if note
+                else ""
             )
-            if theme == "navy":
+            if is_dark:
                 cards.append(
                     f'<section style="flex: 1 1 0%; background-color: {ED["navy"]}; border-top: 2px solid {ED["gold"]}; '
                     f'border-radius: 4px; padding: 12px 8px; text-align: center; box-sizing: border-box;">'
@@ -655,50 +914,57 @@ def render_stat_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> 
         hdr = (
             f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; font-weight: 700; color: {ED["navy"]}; '
             f'letter-spacing: 0.05em; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
-            if heading else ""
+            if heading
+            else ""
         )
         inner = f'{hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">{"".join(cards)}</section>'
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    gold = cfg["tokens"]["accent_gold_rgb"]
+    t = ctx["theme"]
+    fallback_tone = "theme_dark" if theme_variant in ("navy", "dark") else "amber"
+    base_tone = resolve_tone(block.get("tone"), ctx, fallback=fallback_tone)
+    item_tones = block.get("item_tones") or []
     cards = []
-    for it in items:
+    for idx, it in enumerate(items):
+        tn = resolve_tone(item_tones[idx], ctx, fallback=fallback_tone) if idx < len(item_tones) else base_tone
         val = esc(str(it.get("value", "")))
         lbl = esc(str(it.get("label", "")))
         note = esc(str(it.get("note", "")))
-        if theme == "navy":
+        if tn.get("dark"):
             note_html = (
-                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: rgb(208, 216, 234); text-align: center; box-sizing: border-box;">{note}</p>'
-                if note else ""
+                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.78); text-align: center; box-sizing: border-box;">{note}</p>'
+                if note
+                else ""
             )
             cards.append(
-                f'<section style="flex: 1 1 0%; background-color: {blue}; border-top: 3px solid {gold}; '
-                f'border-radius: 4px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
-                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {gold}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
+                f'<section data-hl-card="1" style="flex: 1 1 0%; background-color: {tn["bg"]}; border-top: 3px solid {tn["accent"]}; '
+                f'border-radius: 5px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 18.5px; font-weight: 700; color: {tn["accent"]}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
                 f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: #ffffff; line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
             )
         else:
             note_html = (
-                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: rgb(138, 138, 138); text-align: center; box-sizing: border-box;">{note}</p>'
-                if note else ""
+                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: #7a7670; text-align: center; box-sizing: border-box;">{note}</p>'
+                if note
+                else ""
             )
             cards.append(
-                f'<section style="flex: 1 1 0%; background-color: rgb(244, 246, 251); border: 1px solid rgb(214, 221, 234); '
-                f'border-top: 3px solid {blue}; border-radius: 4px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
-                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {blue}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
-                f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: rgb(62, 62, 62); line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
+                f'<section data-hl-card="1" style="flex: 1 1 0%; background-color: {tn["bg"]}; border: 1px solid {tn["border"]}; '
+                f'border-top: 3px solid {tn["accent"]}; border-radius: 5px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 18.5px; font-weight: 700; color: {tn["accent"]}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: #333333; line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
             )
     hdr = (
-        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 15px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
-        if heading else ""
+        f'<p data-hl-t="fg" style="margin: 0px 0px 8px; padding: 0px; font-size: 15px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
     )
     return f"""  <section style="margin: 12px 2px 18px; box-sizing: border-box;">
     {hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">{"".join(cards)}</section>
   </section>"""
 
 
-def render_versus_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_versus_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
     left_title = esc(block.get("left_title", "常见误区"))
     right_title = esc(block.get("right_title", "更稳走法"))
@@ -707,16 +973,17 @@ def render_versus_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> 
 
     if mode == "editorial":
         l_rows = "".join(
-            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["stone"]}; text-align: left; box-sizing: border-box;">· {render_inline_markup(x, cfg, mode, use_serif_nums=False)}</p>'
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["stone"]}; text-align: left; box-sizing: border-box;">· {render_inline_markup(x, ctx, mode, use_serif_nums=False)}</p>'
             for x in left_items
         )
         r_rows = "".join(
-            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["ink"]}; text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, cfg, mode, use_serif_nums=False)}</p>'
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["ink"]}; text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, ctx, mode, use_serif_nums=False)}</p>'
             for x in right_items
         )
         hdr = (
             f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
-            if heading else ""
+            if heading
+            else ""
         )
         inner = (
             f'{hdr}<section style="display: flex; flex-flow: row; gap: 10px; align-items: stretch; box-sizing: border-box;">'
@@ -727,34 +994,37 @@ def render_versus_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> 
         )
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
+    t = ctx["theme"]
+    l_tone = resolve_tone(block.get("left_tone"), ctx, fallback="sand")
+    r_tone = resolve_tone(block.get("tone") or block.get("right_tone"), ctx, fallback="mint")
     l_rows = "".join(
-        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: rgb(92, 96, 104); text-align: left; box-sizing: border-box;">· {render_inline_markup(x, cfg, mode)}</p>'
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: #585550; text-align: left; box-sizing: border-box;">· {render_inline_markup(x, ctx, mode)}</p>'
         for x in left_items
     )
     r_rows = "".join(
-        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: rgb(46, 50, 56); text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, cfg, mode)}</p>'
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: #2c302e; text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, ctx, mode)}</p>'
         for x in right_items
     )
     hdr = (
-        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
-        if heading else ""
+        f'<p data-hl-t="fg" style="margin: 0px 0px 8px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
     )
     return f"""  <section style="margin: 14px 2px 18px; box-sizing: border-box;">
     {hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">
-      <section style="flex: 1 1 0%; background-color: rgb(245, 245, 247); border-top: 3px solid rgb(154, 162, 177); border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
-        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: rgb(100, 106, 118); box-sizing: border-box;">{left_title}</p>
+      <section data-hl-card="1" style="flex: 1 1 0%; background-color: {l_tone['bg']}; border: 1px solid {l_tone['border']}; border-top: 3px solid {l_tone['accent']}; border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
+        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: {l_tone['accent']}; box-sizing: border-box;">{left_title}</p>
         {l_rows}
       </section>
-      <section style="flex: 1 1 0%; background-color: rgb(253, 247, 232); border-top: 3px solid {blue}; border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
-        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: {blue}; box-sizing: border-box;">{right_title}</p>
+      <section data-hl-card="1" style="flex: 1 1 0%; background-color: {r_tone['bg']}; border: 1px solid {r_tone['border']}; border-top: 3px solid {r_tone['accent']}; border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
+        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: {r_tone['accent']}; box-sizing: border-box;">{right_title}</p>
         {r_rows}
       </section>
     </section>
   </section>"""
 
 
-def render_qa_list(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_qa_list(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
     items = block.get("items", [])
     if not items:
@@ -764,7 +1034,7 @@ def render_qa_list(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str
         cards = []
         for idx, it in enumerate(items, 1):
             q = esc(it.get("q", ""))
-            a = render_inline_markup(it.get("a", ""), cfg, mode)
+            a = render_inline_markup(it.get("a", ""), ctx, mode)
             cards.append(
                 f'<section style="margin: 0px 0px 12px; border: 1px solid {ED["border"]}; border-radius: 4px; overflow: hidden; box-sizing: border-box;">'
                 f'<section style="background-color: {ED["navy"]}; padding: 9px 14px; box-sizing: border-box;">'
@@ -775,34 +1045,36 @@ def render_qa_list(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str
             )
         hdr = (
             f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
-            if heading else ""
+            if heading
+            else ""
         )
         return _wrap_ed_pad(hdr + "".join(cards), pad_top="8px", pad_bottom="14px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    gold = cfg["tokens"]["accent_gold_rgb"]
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
     cards = []
     for idx, it in enumerate(items, 1):
         q = esc(it.get("q", ""))
-        a = render_inline_markup(it.get("a", ""), cfg, mode)
+        a = render_inline_markup(it.get("a", ""), ctx, mode)
         cards.append(
-            f'<section style="margin: 0px 0px 14px; border: 1px solid rgb(214, 221, 234); border-radius: 6px; overflow: hidden; box-sizing: border-box;">'
-            f'<section style="background-color: {blue}; padding: 9px 14px; box-sizing: border-box;">'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: #ffffff; line-height: 1.6; box-sizing: border-box;">'
-            f'<span style="color: {gold}; margin-right: 6px;">Q{idx} ·</span>{q}</p></section>'
-            f'<section style="background-color: rgb(247, 248, 251); padding: 12px 14px; box-sizing: border-box;">'
-            f'<p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
+            f'<section data-hl-card="1" style="margin: 0px 0px 13px; border: 1px solid {tone["border"]}; border-radius: 6px; overflow: hidden; box-sizing: border-box;">'
+            f'<section style="background-color: {tone["head_bg"]}; border-bottom: 1px solid {tone["border"]}; padding: 9px 14px; box-sizing: border-box;">'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: {tone["accent"]}; line-height: 1.55; box-sizing: border-box;">'
+            f'<span style="display: inline-block; background-color: {tone["accent"]}; color: #ffffff; font-size: 11px; padding: 1px 6px; border-radius: 3px; margin-right: 7px; vertical-align: middle;">Q{idx}</span>{q}</p></section>'
+            f'<section style="background-color: {tone["bg"]}; padding: 12px 14px; box-sizing: border-box;">'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.88; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
         )
     hdr = (
-        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
-        if heading else ""
+        f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
     )
     return f"""  <section style="margin: 14px 2px 12px; box-sizing: border-box;">
     {hdr}{"".join(cards)}
   </section>"""
 
 
-def render_timeline_steps(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_timeline_steps(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
     items = block.get("items", [])
     if not items:
@@ -813,7 +1085,7 @@ def render_timeline_steps(block: dict[str, Any], cfg: dict[str, Any], mode: str)
         for idx, it in enumerate(items):
             t_str = esc(it.get("time", ""))
             title = esc(it.get("title", ""))
-            desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+            desc = render_inline_markup(it.get("desc", ""), ctx, mode)
             mb = "0px" if idx == len(items) - 1 else "14px"
             rows.append(
                 f'<section style="margin: 0px 0px {mb}; padding-left: 14px; border-left: 2px solid {ED["gold"]}; box-sizing: border-box;">'
@@ -823,35 +1095,38 @@ def render_timeline_steps(block: dict[str, Any], cfg: dict[str, Any], mode: str)
             )
         hdr = (
             f'<p style="margin: 0px 0px 12px; padding: 0px; font-size: 15px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
-            if heading else ""
+            if heading
+            else ""
         )
         inner = f'<section style="background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; border-radius: 4px; padding: 16px 16px; box-sizing: border-box;">{hdr}{"".join(rows)}</section>'
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
     rows = []
     for idx, it in enumerate(items):
         t_str = esc(it.get("time", ""))
         title = esc(it.get("title", ""))
-        desc = render_inline_markup(it.get("desc", ""), cfg, mode)
-        mb = "0px" if idx == len(items) - 1 else "14px"
+        desc = render_inline_markup(it.get("desc", ""), ctx, mode)
+        mb = "0px" if idx == len(items) - 1 else "12px"
         rows.append(
-            f'<section style="margin: 0px 0px {mb}; padding: 10px 12px 10px 14px; background-color: rgb(246, 248, 252); border-left: 3px solid {blue}; border-radius: 0px 6px 6px 0px; box-sizing: border-box;">'
+            f'<section data-hl-card="1" style="margin: 0px 0px {mb}; padding: 11px 13px 11px 14px; background-color: {tone["bg"]}; border: 1px solid {tone["border"]}; border-left: 4px solid {tone["accent"]}; border-radius: 0px 6px 6px 0px; box-sizing: border-box;">'
             f'<p style="margin: 0px 0px 4px; padding: 0px; line-height: 1.5; box-sizing: border-box;">'
-            f'<span style="display: inline-block; background-color: {blue}; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 8px; vertical-align: middle;">{t_str}</span>'
-            f'<strong style="font-size: 15px; color: {blue}; vertical-align: middle;">{title}</strong></p>'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{desc}</p></section>'
+            f'<span style="display: inline-block; background-color: {tone["accent"]}; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 8px; vertical-align: middle;">{t_str}</span>'
+            f'<strong style="font-size: 14.5px; color: {tone["accent"]}; vertical-align: middle;">{title}</strong></p>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{desc}</p></section>'
         )
     hdr = (
-        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
-        if heading else ""
+        f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
     )
     return f"""  <section style="margin: 14px 2px 18px; box-sizing: border-box;">
     {hdr}{"".join(rows)}
   </section>"""
 
 
-def render_numbered_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_numbered_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = block.get("heading", "")
     items = block.get("items", [])
     if not items:
@@ -862,7 +1137,7 @@ def render_numbered_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str)
         for idx, it in enumerate(items, 1):
             num = esc(str(it.get("num") or f"{idx:02d}"))
             title = esc(it.get("title", ""))
-            desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+            desc = render_inline_markup(it.get("desc", ""), ctx, mode)
             cards.append(
                 f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 12px; margin: 0px 0px 10px; padding: 12px 14px; background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; border-left: 3px solid {ED["navy"]}; border-radius: 3px; box-sizing: border-box;">'
                 f'<span style="flex: 0 0 26px; font-family: {FONT_SERIF}; font-size: 18px; font-weight: 700; color: {ED["gold_text"]}; line-height: 1.35;">{num}</span>'
@@ -872,68 +1147,126 @@ def render_numbered_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str)
             )
         hdr = (
             f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
-            if heading else ""
+            if heading
+            else ""
         )
         return _wrap_ed_pad(hdr + "".join(cards), pad_top="6px", pad_bottom="14px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
+    t = ctx["theme"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
+    item_tones = block.get("item_tones") or []
     cards = []
     for idx, it in enumerate(items, 1):
+        tn = resolve_tone(item_tones[idx - 1], ctx, fallback="cream") if idx - 1 < len(item_tones) else tone
         num = esc(str(it.get("num") or f"{idx:02d}"))
         title = esc(it.get("title", ""))
-        desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+        desc = render_inline_markup(it.get("desc", ""), ctx, mode)
         cards.append(
-            f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 10px; margin: 0px 0px 10px; padding: 12px 14px; background-color: rgb(244, 246, 251); border-left: 3px solid {blue}; border-radius: 4px; box-sizing: border-box;">'
-            f'<span style="flex: 0 0 28px; font-size: 18px; font-weight: 700; color: {blue}; line-height: 1.4;">{num}</span>'
+            f'<section data-hl-card="1" style="display: flex; flex-flow: row; align-items: flex-start; gap: 11px; margin: 0px 0px 10px; padding: 12px 14px; background-color: {tn["bg"]}; border: 1px solid {tn["border"]}; border-left: 4px solid {tn["accent"]}; border-radius: 5px; box-sizing: border-box;">'
+            f'<span style="flex: 0 0 28px; font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: {tn["accent"]}; line-height: 1.35;">{num}</span>'
             f'<section style="flex: 1 1 0%; box-sizing: border-box;">'
-            f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; color: {blue}; line-height: 1.5; box-sizing: border-box;">{title}</p>'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
+            f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; color: {tn["accent"]}; line-height: 1.5; box-sizing: border-box;">{title}</p>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
         )
     hdr = (
-        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
-        if heading else ""
+        f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
     )
     return f"""  <section style="margin: 12px 2px 16px; box-sizing: border-box;">
     {hdr}{"".join(cards)}
   </section>"""
 
 
-def render_dark_callout(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_grid_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    """2×2 双列四宫格多色卡片（打破长列表单调感）."""
+    heading = block.get("heading", "")
+    items = block.get("items", [])
+    if not items:
+        return ""
+    if mode == "editorial":
+        return render_numbered_cards(block, ctx, mode)
+
+    t = ctx["theme"]
+    default_cycle = ["cream", "mint", "peach", "lavender"]
+    item_tones = block.get("item_tones") or default_cycle
+    rows_html = []
+    for r_start in range(0, len(items), 2):
+        pair = items[r_start : r_start + 2]
+        cols = []
+        for offset, it in enumerate(pair):
+            idx = r_start + offset
+            tn = resolve_tone(item_tones[idx % len(item_tones)], ctx, fallback="cream")
+            tag = esc(str(it.get("tag") or f"0{idx + 1}"))
+            title = esc(it.get("title", ""))
+            desc = render_inline_markup(it.get("desc", ""), ctx, mode)
+            cols.append(
+                f'<section data-hl-card="1" style="flex: 1 1 0%; background-color: {tn["bg"]}; border: 1px solid {tn["border"]}; border-top: 3px solid {tn["accent"]}; border-radius: 6px; padding: 12px 11px; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: {tn["accent"]}; box-sizing: border-box;">{tag}</p>'
+                f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: #262626; box-sizing: border-box;">{title}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 13px; line-height: 1.75; color: #4a4a4a; text-align: left; box-sizing: border-box;">{desc}</p></section>'
+            )
+        rows_html.append(
+            f'<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; margin-bottom: 8px; box-sizing: border-box;">{"".join(cols)}</section>'
+        )
+    hdr = (
+        f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {t["primary"]}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading
+        else ""
+    )
+    return f"""  <section style="margin: 14px 2px 16px; box-sizing: border-box;">
+    {hdr}{"".join(rows_html)}
+  </section>"""
+
+
+def render_dark_callout(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     kicker = esc(block.get("kicker", ""))
     text_raw = block.get("text", "")
 
     if mode == "editorial":
-        # Avoid navy **strong** inside dark navy card
         plain_clean = re.sub(r"\*\*(.+?)\*\*", r'<strong style="color: #FFFFFF; font-weight: 700;">\1</strong>', esc(normalize_quotes(text_raw)))
         plain_clean = re.sub(r"==(.+?)==", rf'<strong style="color: {ED["gold"]}; font-weight: 700;">\1</strong>', plain_clean)
         k_html = (
             f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 11px; letter-spacing: 0.16em; color: {ED["gold"]}; font-weight: 700; text-align: left; box-sizing: border-box;">{kicker}</p>'
-            if kicker else ""
+            if kicker
+            else ""
         )
         inner = (
             f'<section style="background-color: {ED["navy"]}; padding: 18px 20px; border-radius: 4px; box-sizing: border-box;">'
             f'<section style="border-top: 1px solid {ED["gold"]}; border-bottom: 1px solid {ED["gold"]}; padding: 14px 2px; box-sizing: border-box;">'
             f'{k_html}<p style="margin: 0px; padding: 0px; font-size: 15.5px; line-height: 1.9; letter-spacing: 0.03em; color: #F8F4EE; text-align: justify; box-sizing: border-box;">{plain_clean}</p>'
-            f'</section></section>'
+            f"</section></section>"
         )
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
-    gold = cfg["tokens"]["accent_gold_rgb"]
-    plain_clean = re.sub(r"\*\*(.+?)\*\*", r'<strong style="color: #ffffff; font-weight: 700;">\1</strong>', esc(text_raw))
-    plain_clean = re.sub(r"==(.+?)==", rf'<strong style="color: {gold}; font-weight: 700;">\1</strong>', plain_clean)
+    tn = resolve_tone(block.get("tone"), ctx, fallback="theme_dark")
+    if tn.get("dark"):
+        plain_clean = re.sub(r"\*\*(.+?)\*\*", r'<strong style="color: #ffffff; font-weight: 700;">\1</strong>', esc(normalize_quotes(text_raw)))
+        plain_clean = re.sub(r"==(.+?)==", rf'<strong style="color: {tn["accent"]}; font-weight: 700;">\1</strong>', plain_clean)
+        k_html = (
+            f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; letter-spacing: 1.5px; color: {tn["accent"]}; font-weight: 700; box-sizing: border-box;">{kicker}</p>'
+            if kicker
+            else ""
+        )
+        return f"""  <section data-hl-card="1" style="margin: 16px 2px 18px; background-color: {tn['bg']}; padding: 16px 18px; border-radius: 6px; box-sizing: border-box;">
+    <section style="border-left: 3px solid {tn['accent']}; padding-left: 12px; box-sizing: border-box;">
+      {k_html}<p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.5px; color: #ffffff; text-align: justify; box-sizing: border-box;">{plain_clean}</p>
+    </section>
+  </section>"""
+
     k_html = (
-        f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; letter-spacing: 1.5px; color: {gold}; font-weight: 700; box-sizing: border-box;">{kicker}</p>'
-        if kicker else ""
+        f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; letter-spacing: 1.2px; color: {tn["accent"]}; font-weight: 700; box-sizing: border-box;">{kicker}</p>'
+        if kicker
+        else ""
     )
-    return f"""  <section style="margin: 16px 2px 18px; background-color: {blue}; padding: 16px 18px; border-radius: 6px; box-sizing: border-box;">
-    <section style="border-left: 3px solid {gold}; padding-left: 12px; box-sizing: border-box;">
-      {k_html}<p style="margin: 0px; padding: 0px; font-size: 15.5px; line-height: 1.9; letter-spacing: 0.5px; color: #ffffff; text-align: justify; box-sizing: border-box;">{plain_clean}</p>
+    return f"""  <section data-hl-card="1" style="margin: 16px 2px 18px; background-color: {tn['bg']}; border: 1px solid {tn['border']}; padding: 16px 18px; border-radius: 6px; box-sizing: border-box;">
+    <section style="border-left: 3px solid {tn['accent']}; padding-left: 12px; box-sizing: border-box;">
+      {k_html}<p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.5px; color: #333333; text-align: justify; box-sizing: border-box;">{render_inline_markup(text_raw, ctx, mode)}</p>
     </section>
   </section>"""
 
 
-def render_checklist_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+def render_checklist_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     heading = esc(block.get("heading", "行动核查清单"))
     items = block.get("items", [])
     if not items:
@@ -943,7 +1276,7 @@ def render_checklist_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) 
         rows = "".join(
             f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
             f'<span style="flex: 0 0 14px; color: {ED["gold_text"]}; font-size: 12px; line-height: 1.85;">■</span>'
-            f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, cfg, mode)}</p></section>'
+            f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
             for x in items
         )
         inner = (
@@ -954,24 +1287,25 @@ def render_checklist_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) 
         )
         return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
 
-    blue = cfg["tokens"]["primary_blue_rgb"]
+    tone = resolve_tone(block.get("tone"), ctx, fallback="amber")
     rows = "".join(
         f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
-        f'<span style="flex: 0 0 14px; color: {blue}; font-size: 12px; line-height: 1.9;">■</span>'
-        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{render_inline_markup(x, cfg, mode)}</p></section>'
+        f'<span style="flex: 0 0 15px; color: {tone["accent"]}; font-size: 12px; line-height: 1.9;">■</span>'
+        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: #3e3e3e; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
         for x in items
     )
-    return f"""  <section style="margin: 14px 2px 18px; border: 1px solid rgb(192, 200, 209); border-radius: 6px; overflow: hidden; box-sizing: border-box;">
-    <section style="background-color: rgb(242, 245, 250); border-bottom: 1px solid rgb(214, 221, 234); padding: 9px 14px; box-sizing: border-box;">
-      <p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{heading}</p>
+    return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; border: 1px solid {tone['border']}; border-radius: 6px; overflow: hidden; box-sizing: border-box;">
+    <section style="background-color: {tone['head_bg']}; border-bottom: 1px solid {tone['border']}; padding: 9px 14px; box-sizing: border-box;">
+      <p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: {tone['accent']}; letter-spacing: 0.5px; box-sizing: border-box;">{heading}</p>
     </section>
-    <section style="padding: 12px 14px 6px; background-color: #ffffff; box-sizing: border-box;">
+    <section style="padding: 12px 14px 6px; background-color: {tone['bg']}; box-sizing: border-box;">
       {rows}
     </section>
   </section>"""
 
 
-def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
+def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
+    cfg = ctx["cfg"]
     assets = cfg["assets"]
     offer_hdr = assets["offer_header"]
     posters = assets["offer_posters"]
@@ -998,7 +1332,7 @@ def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
   </section>\n"""
         )
     elif mode == "refined":
-        slide_border = cfg["tokens"]["primary_blue_rgb"]
+        slide_border = ctx["theme"]["primary"]
         muted = cfg["tokens"]["muted_text"]
         top_hint = (
             f"""  <section style="text-align: center; font-size: 12px; color: {muted}; letter-spacing: 0.5px; margin: 0px 0px 6px; box-sizing: border-box;">
@@ -1008,10 +1342,10 @@ def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
         disclaimer = texts["disclaimer_refined"]
         lead_bridge = ""
     else:
-        slide_border = cfg["tokens"]["primary_blue_rgb"]
+        slide_border = ctx["theme"]["primary"]
         muted = cfg["tokens"]["muted_text"]
         top_hint = ""
-        disclaimer = texts["disclaimer_original"]
+        disclaimer = texts["disclaimer_refined"]
         lead_bridge = ""
 
     slides_html = []
@@ -1025,15 +1359,14 @@ def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
             f'<section style="display: inline-block; width: 100%; vertical-align: top; border-width: 1px; border-radius: 6px; border-style: solid; border-color: {slide_border}; overflow: hidden; padding: 2px; align-self: flex-start; flex: 0 0 auto; box-sizing: border-box;">'
             f'<section style="text-align: center; margin: 0px; line-height: 0; position: static; box-sizing: border-box;">'
             f'<section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; height: auto; border-width: 0px; border-radius: 4px; overflow: hidden; box-sizing: border-box;">'
-            f'<img src="{url}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{p_meta["data_ratio"]}" data-w="{p_meta["data_w"]}" _width="100%">'
-            f'</section></section></section></section></section></section></section>'
+            f'<img src="{url}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{p_meta["data_ratio"]}" data-w="{p_meta["data_w"]}" _width="100%">'
+            f"</section></section></section></section></section></section></section>"
         )
-    # 严禁在 inline-block / flex 卡片间插入换行或空格，防止第 10 张折到第二行
     slides_joined = "".join(slides_html)
 
     return f"""{lead_bridge}  <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{offer_hdr['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{offer_hdr['data_ratio']}" data-w="{offer_hdr['data_w']}" _width="100%">
+      <img src="{offer_hdr['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{offer_hdr['data_ratio']}" data-w="{offer_hdr['data_w']}" _width="100%">
     </section>
   </section>
 {top_hint}  <section style="margin: 10px 0%; position: static; box-sizing: border-box;">
@@ -1067,12 +1400,12 @@ def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
   <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{case_hdr['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_hdr['data_ratio']}" data-w="{case_hdr['data_w']}" _width="100%">
+      <img src="{case_hdr['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_hdr['data_ratio']}" data-w="{case_hdr['data_w']}" _width="100%">
     </section>
   </section>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{case_long['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_long['data_ratio']}" data-w="{case_long['data_w']}" _width="100%">
+      <img src="{case_long['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_long['data_ratio']}" data-w="{case_long['data_w']}" _width="100%">
     </section>
   </section>
   <section style="text-align: center; font-size: 10px; color: {muted}; letter-spacing: 0.5px; box-sizing: border-box;">
@@ -1080,7 +1413,7 @@ def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
   </section>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{qr_long['url']}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{qr_long['data_ratio']}" data-w="{qr_long['data_w']}" _width="100%">
+      <img src="{qr_long['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{qr_long['data_ratio']}" data-w="{qr_long['data_w']}" _width="100%">
     </section>
   </section>
   <section style="font-size: 12px; color: {muted}; line-height: 1.8; letter-spacing: 0.5px; padding: 0px 2px; box-sizing: border-box;">
@@ -1105,13 +1438,13 @@ RENDERERS = {
     "qa_list": render_qa_list,
     "timeline_steps": render_timeline_steps,
     "numbered_cards": render_numbered_cards,
+    "grid_cards": render_grid_cards,
     "dark_callout": render_dark_callout,
     "checklist_box": render_checklist_box,
 }
 
 
 def lint_editorial(body_html: str) -> list[str]:
-    """硬性视觉禁区自检（仅检查正文区，不检查固定片头片尾）."""
     issues = []
     lower = body_html.lower()
     for bad in BANNED_COLORS_IN_BODY:
@@ -1134,23 +1467,24 @@ def lint_editorial(body_html: str) -> list[str]:
 
 
 def build_article_html(article: dict[str, Any], cfg: dict[str, Any], mode: str) -> tuple[str, list[str]]:
-    opening = render_opening(article, cfg, mode)
+    ctx = get_ctx(article, cfg)
+    opening = render_opening(article, ctx, mode)
     body_parts = []
     for block in article.get("blocks", []):
         btype = block.get("type")
         renderer = RENDERERS.get(btype)
         if not renderer:
             raise ValueError(f"Unsupported block type: {btype}")
-        body_parts.append(renderer(block, cfg, mode))
+        body_parts.append(renderer(block, ctx, mode))
     body_html = "\n".join(body_parts)
     issues = lint_editorial(body_html) if mode == "editorial" else []
-    ending = render_fixed_ending(cfg, mode)
+    ending = render_fixed_ending(ctx, mode)
 
     base_color = ED["ink"] if mode == "editorial" else "rgb(62, 62, 62)"
     font_decl = f" font-family: {FONT_SANS};" if mode == "editorial" else " text-autospace: normal;"
     inner = "\n".join([opening, body_html, ending])
     full_html = (
-        f'<section style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; '
+        f'<section data-hl-theme="{esc(ctx["theme_id"])}" style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; '
         f'font-weight: 400; text-align: justify; font-size: 16px; color: {base_color};'
         f'{font_decl}">\n'
         f"{inner}\n"
@@ -1164,7 +1498,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     labels = {
         "editorial": "海荔期刊体 (editorial · 固定样式)",
         "refined": "优化兼容版 (refined)",
-        "original": "1:1 原版复刻 (29篇实测)",
+        "original": "多色差异化版式 (WeChat 兼容)",
     }
     frame_pad = "24px 0px 36px" if mode == "editorial" else "24px 16px 36px"
     hdr_pad = "0 22px 14px" if mode == "editorial" else "0 2px 14px"
@@ -1215,6 +1549,14 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       outline: 2px dashed #C9A770;
       outline-offset: -4px;
     }}
+    #article-root img[data-hl-img="1"] {{
+      cursor: pointer;
+      transition: outline 0.15s ease;
+    }}
+    #article-root img[data-hl-img="1"]:hover {{
+      outline: 3px solid #C9A770;
+      outline-offset: 2px;
+    }}
     button {{
       border: 1px solid rgba(255,255,255,0.28);
       background: rgba(255,255,255,0.10);
@@ -1260,6 +1602,17 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       color: #8A8A8A;
       margin: 0;
     }}
+    #img-pop {{
+      position: fixed;
+      z-index: 1200;
+      display: none;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(24, 34, 56, 0.95);
+      border: 1px solid #C9A770;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }}
     #toast {{
       position: fixed;
       bottom: 24px;
@@ -1296,16 +1649,23 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
   <div class="phone-frame mobile" id="frame">
     <div class="wx-header">
       <h1 class="wx-title">{escaped_title}</h1>
-      <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 海荔留学预览（默认 390px 手机宽度，复制时不含本标题栏）</p>
+      <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 点击正文任意配图可直接换图（复制时不含本标题栏）</p>
     </div>
     <div id="article-root">
 {article_html}
     </div>
   </div>
 
+  <input type="file" id="pv-img-input" accept="image/*" style="display:none;" />
+  <div id="img-pop">
+    <button class="primary" onclick="pickLocalImg()">换本地图</button>
+    <button onclick="pasteUrlImg()">贴链接换图</button>
+    <button onclick="closeImgPop()">关闭</button>
+  </div>
   <div id="toast">已复制</div>
 
   <script>
+    let activeImg = null;
     function countBodyWords() {{
       const root = document.getElementById('article-root');
       if (!root) return;
@@ -1323,6 +1683,54 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     }}
     document.addEventListener('DOMContentLoaded', countBodyWords);
     document.addEventListener('input', countBodyWords);
+    document.getElementById('article-root').addEventListener('click', e => {{
+      const img = e.target.closest('img[data-hl-img="1"]');
+      const pop = document.getElementById('img-pop');
+      if (!img) {{ pop.style.display = 'none'; return; }}
+      activeImg = img;
+      const r = img.getBoundingClientRect();
+      pop.style.display = 'flex';
+      pop.style.top = Math.max(58, r.top + 10) + 'px';
+      pop.style.left = Math.max(12, Math.min(window.innerWidth - 240, r.right - 225)) + 'px';
+    }});
+    function closeImgPop() {{ document.getElementById('img-pop').style.display = 'none'; }}
+    function pickLocalImg() {{ if (activeImg) document.getElementById('pv-img-input').click(); }}
+    document.getElementById('pv-img-input').addEventListener('change', e => {{
+      const f = e.target.files && e.target.files[0];
+      if (!f || !activeImg) return;
+      const rd = new FileReader();
+      rd.onload = () => {{
+        const im = new Image();
+        im.onload = () => {{
+          const maxW = 1080, sc = im.naturalWidth > maxW ? maxW / im.naturalWidth : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * sc);
+          c.height = Math.round(im.naturalHeight * sc);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(im, 0, 0, c.width, c.height);
+          activeImg.src = c.toDataURL('image/jpeg', 0.84);
+          const wrap = activeImg.closest('[data-hl-img-wrap]');
+          const cap = wrap && wrap.querySelector('[data-hl-cap]');
+          if (cap) cap.textContent = '■（图片来源：海荔配图）';
+          closeImgPop();
+          showToast('已替换为本地图片');
+        }};
+        im.src = rd.result;
+      }};
+      rd.readAsDataURL(f);
+      e.target.value = '';
+    }});
+    function pasteUrlImg() {{
+      if (!activeImg) return;
+      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeImg.src);
+      if (u && u.trim()) {{
+        activeImg.src = u.trim();
+        closeImgPop();
+        showToast('已替换图片链接');
+      }}
+    }}
     function showToast(msg) {{
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -1343,6 +1751,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       showToast(editing ? '已退出编辑模式' : '已开启编辑：直接点击任意文字或空行即可输入');
     }}
     async function copyRich() {{
+      closeImgPop();
       const node = document.getElementById('article-root');
       try {{
         const htmlBlob = new Blob([node.innerHTML], {{ type: 'text/html' }});
@@ -1390,7 +1799,7 @@ def main() -> None:
         "--mode",
         choices=["original", "refined", "editorial"],
         default="original",
-        help="默认 original（1:1 复刻 29 篇实测原版规范）",
+        help="默认 original（多色系差异化版式，100%% 微信公众号内联兼容）",
     )
     parser.add_argument("--out", type=Path, default=ROOT / "outputs" / "latest")
     args = parser.parse_args()

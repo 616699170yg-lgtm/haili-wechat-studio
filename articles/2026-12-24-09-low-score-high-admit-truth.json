@@ -18,7 +18,7 @@
       "title": "先泼点冷水：网上那些“低分逆袭帖”藏着三个盲区"
     },
     {
-      "type": "numbered_cards",
+      "type": "grid_cards",
       "items": [
         {
           "num": "01",
@@ -35,6 +35,12 @@
           "title": "不同学校的 3.5 分，在招生官眼里根本不是一个重量",
           "desc": "打分极严的美高、海淀顶级国际部或国内顶尖 985 理工科的 3.5（84 分），跟平时随便给满分的普通学校 3.9，招生官数据库里早有历年录取折算表，一眼就能分清含金量。"
         }
+      ],
+      "item_tones": [
+        "lavender",
+        "cream",
+        "amber",
+        "mint"
       ]
     },
     {
@@ -45,7 +51,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons · Photo by ajay_suresh (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -61,6 +67,11 @@
       "title": "过了分数及格线之后，招生官到底靠什么筛掉“高分木头人”？"
     },
     {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by ajay_suresh (CC BY 4.0)"
+    },
+    {
       "type": "paragraph",
       "lines": [
         "当然，恢复标化也不代表“谁分最高就一定录谁”。每年 SAT 1560+、托福 115+ 被前二十拒掉的中国学生同样大有人在。因为名校审材料其实是**两道筛子**：",
@@ -71,7 +82,8 @@
     {
       "type": "dark_callout",
       "kicker": "REALISTIC RULE · 申请大实话",
-      "text": "好活动和好文书的作用，是帮你在**同分数档的十个竞争对手里脱颖而出**，而不是替一张明显不及格的成绩单强行翻盘。先守住分数底盘，再去打磨独一份的个人经历，顺序千万别搞反。"
+      "text": "好活动和好文书的作用，是帮你在**同分数档的十个竞争对手里脱颖而出**，而不是替一张明显不及格的成绩单强行翻盘。先守住分数底盘，再去打磨独一份的个人经历，顺序千万别搞反。",
+      "tone": "dark_charcoal"
     },
     {
       "type": "section_header",
@@ -94,7 +106,8 @@
           "q": "文书怎么写才能没有“中介流水线味”？",
           "a": "删掉所有假大空的口号（比如“我从小立志改变世界金融秩序”）。**挑一件你真干过、甚至干砸过又重来的小事**，老老实实写出你当时怎么想的、后来改了什么动作——有活人气息的文字，在今天满天飞的模板文书里反而最显眼。"
         }
-      ]
+      ],
+      "tone": "lavender"
     },
     {
       "type": "paragraph",
@@ -106,5 +119,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "plum",
+  "eyebrow": "名校招生审阅真相 · 标化与主线拆解",
+  "opening_style": "double_frame",
+  "header_style": "circle_num",
+  "emphasis_style": "tinted_bg",
+  "cta_style": "framed_card"
 }

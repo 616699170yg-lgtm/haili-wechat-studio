@@ -131,6 +131,11 @@ def build_studio() -> None:
         (out_dir / "preview.html").write_text(standalone_preview, encoding="utf-8")
 
         total_words, cjk_only = count_cjk_words(art)
+        t_id = str(art.get("theme", "navy"))
+        if t_id not in article_builder.THEMES:
+            t_id = "navy"
+        t_obj = article_builder.THEMES[t_id]
+        h_style = str(art.get("header_style", "xiumi_sprite"))
         records.append(
             {
                 "id": slug,
@@ -142,6 +147,11 @@ def build_studio() -> None:
                 "statusDefault": art.get("status", "todo"),
                 "hook": art.get("hook", ""),
                 "cover": extract_cover_url(art, cfg),
+                "theme": t_id,
+                "themeName": t_obj["name"],
+                "themePrimary": t_obj["primary"],
+                "headerStyle": h_style,
+                "headerStyleName": article_builder.HEADER_STYLE_NAMES.get(h_style, h_style),
                 "wordCount": total_words,
                 "cjkCount": cjk_only,
                 "bodyImages": count_body_images(art),
@@ -156,12 +166,19 @@ def build_studio() -> None:
         )
 
     records.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+    credits_path = OUTPUTS_DIR / "IMAGE_CREDITS.json"
+    free_gallery = json.loads(credits_path.read_text(encoding="utf-8")) if credits_path.exists() else []
     data_payload = {
         "updatedAt": date.today().isoformat(),
         "brand": "海荔留学",
         "articleCount": len(records),
         "originalAuditedCount": 29,
         "articles": records,
+        "themes": article_builder.THEMES,
+        "cardTones": article_builder.CARD_TONES,
+        "headerStyles": article_builder.HEADER_STYLE_NAMES,
+        "freeGallery": free_gallery,
+        "sectionNumbers": cfg["assets"]["section_numbers"],
         "specRows": [
             ["字体 (font-family)", "29/29 无显式字体（系统默认无衬线，无 Georgia）"],
             ["根容器", "16px / #3e3e3e / justify / letter-spacing: 0px"],
@@ -887,6 +904,188 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     #toast.show {{ opacity: 1; }}
 
+    .cover-swap-btn {{
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: rgba(24, 34, 56, 0.86);
+      color: #FDF0D8;
+      border: 1px solid rgba(201, 167, 112, 0.75);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }}
+    .cover-swap-btn:hover {{ background: #1E2E4F; transform: scale(1.03); }}
+    .theme-pill-tag {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #F7F5F0;
+      border: 1px solid #E2DDD3;
+      color: #3E3E3E;
+    }}
+    .theme-strip {{
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      box-shadow: 0 2px 8px rgba(30, 46, 79, 0.05);
+    }}
+    .theme-strip-inner {{
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    .theme-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #4A4A4A;
+    }}
+    .theme-row-label {{
+      font-weight: 700;
+      color: var(--navy);
+      margin-right: 2px;
+    }}
+    .th-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #DDD8CE;
+      background: #FAF9F6;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }}
+    .th-chip:hover {{ border-color: #999; background: #FFF; }}
+    .th-chip.active {{ border-color: #1E2E4F; background: #EEF2FA; font-weight: 700; box-shadow: 0 0 0 1px #1E2E4F; }}
+    .th-dot {{ width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.18); }}
+    .card-swatch {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.16);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .card-swatch:hover {{ transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }}
+    #detail-content img[data-hl-img="1"] {{
+      cursor: pointer;
+      transition: outline 0.14s ease;
+    }}
+    #detail-content img[data-hl-img="1"]:hover,
+    #detail-content img[data-hl-img="1"].hl-img-hover {{
+      outline: 3px solid #C9A770;
+      outline-offset: 2px;
+    }}
+    #detail-content [data-hl-card="1"].hl-card-selected {{
+      outline: 2px dashed #C9A770;
+      outline-offset: 3px;
+    }}
+    #img-action-bar {{
+      position: fixed;
+      z-index: 105;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      background: rgba(24, 34, 56, 0.96);
+      border: 1px solid #C9A770;
+      border-radius: 7px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }}
+    #img-action-bar button {{
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }}
+    #img-action-bar button.gold {{
+      background: #C9A770;
+      border-color: #C9A770;
+      color: #1A253D;
+      font-weight: 700;
+    }}
+    #img-action-bar button:hover {{ opacity: 0.92; }}
+    .side-img-box {{
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #EFECE5;
+    }}
+    .side-img-item {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      margin-bottom: 6px;
+      border: 1px solid #E6E1D8;
+      border-radius: 6px;
+      background: #FAF9F6;
+    }}
+    .side-img-item img {{
+      width: 52px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid #DDD;
+    }}
+    .gal-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }}
+    .gal-item {{
+      border: 1px solid #E2DDD3;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #FAF9F6;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }}
+    .gal-item:hover {{
+      transform: translateY(-2px);
+      border-color: var(--navy);
+      box-shadow: 0 6px 16px rgba(30,46,79,0.12);
+    }}
+    .gal-item img {{
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+    }}
+    .gal-item-meta {{
+      padding: 6px 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }}
+    .gal-item-meta strong {{ display: block; color: #222; margin-bottom: 2px; }}
+    .gal-item-meta span {{ color: #777; font-size: 10.5px; }}
+
     @media (max-width: 1050px) {{
       .side-panel {{ width: 100%; max-width: 718px; position: static; }}
     }}
@@ -902,11 +1101,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
         <span class="brand-mark">HL.</span>
         <div>
           <div class="brand-title">海荔留学 · 公众号图文工作台</div>
-          <div class="brand-sub">海荔专属图文库 · 29 篇原版实测规范 · 在线访问 & 代码自动更新</div>
+          <div class="brand-sub">多色系差异化版式 · 100% 免版权实拍配图（支持随时自换） · 在线访问 & 自动更新</div>
         </div>
       </div>
       <div class="top-actions">
         <input id="search-input" class="search-box" type="search" placeholder="搜标题 / 正文关键词..." />
+        <button class="btn" onclick="openGalleryModal(null)">免版权实拍图库</button>
         <button class="btn" onclick="openSpec()">原版规范速查</button>
       </div>
     </div>
@@ -917,7 +1117,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     <div class="filter-bar">
       <div class="pills" id="filter-pills"></div>
-      <div class="hint-text">点任意卡片看全文排版详情 · 默认 1:1 原版参数（单行 Offer 轮播）</div>
+      <div class="hint-text">每篇独立配色与版式 · 点任意配图或封面按钮可随时换成你自己的图</div>
     </div>
 
     <section class="grid" id="card-grid"></section>
@@ -929,7 +1129,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <div class="detail-left">
         <button class="btn" onclick="closeDetail()">← 返回我的图文</button>
         <div class="seg" aria-label="排版样式切换">
-          <button id="style-orig-btn" class="active" onclick="setStyleMode('original')">1:1 原版（29篇实测）</button>
+          <button id="style-orig-btn" class="active" onclick="setStyleMode('original')">多色差异版式</button>
           <button id="style-ed-btn" onclick="setStyleMode('editorial')">海荔期刊体</button>
         </div>
         <div class="seg" aria-label="视口宽度切换">
@@ -940,9 +1140,34 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
       <div class="detail-right">
         <button class="btn" id="detail-edit-btn" onclick="toggleEdit()">开启直接编辑</button>
-        <button class="btn" id="detail-reset-btn" style="display:none;" onclick="resetCurrentEdit()">还原 AI 原稿</button>
+        <button class="btn" id="detail-reset-btn" style="display:none;" onclick="resetCurrentEdit()">还原默认稿</button>
         <button class="btn" onclick="downloadStandalone()">下载单篇 .html</button>
         <button class="btn btn-gold" onclick="copyDetailRich()">一键复制富文本（粘进公众号）</button>
+      </div>
+    </div>
+
+    <div class="theme-strip" id="theme-strip">
+      <div class="theme-strip-inner">
+        <div class="theme-row">
+          <span class="theme-row-label">整篇主题色：</span>
+          <div id="theme-chips-wrap" style="display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
+          <label class="th-chip" title="自选任意主题色" style="cursor:pointer;">
+            <input type="color" id="custom-theme-pick" value="#32436F" style="width:16px;height:16px;border:0;padding:0;background:none;cursor:pointer;" oninput="applyCustomArticleTheme(this.value)" />
+            <span>自选色</span>
+          </label>
+          <span class="fmt-sep"></span>
+          <span class="theme-row-label">章节头模板：</span>
+          <select id="hdr-tpl-select" class="fmt-sel" onchange="applyHeaderTemplate(this.value)"></select>
+        </div>
+        <div class="theme-row">
+          <span class="theme-row-label" id="card-tone-label">卡片换底色（先点正文某张卡片，或直接混搭）：</span>
+          <div id="card-tones-wrap" style="display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
+          <label class="card-swatch" style="background:#fff;" title="自定义选中卡片的背景色">
+            <input type="color" id="custom-card-bg" value="#FAF5EC" style="width:14px;height:14px;border:0;padding:0;background:none;cursor:pointer;" oninput="applyCustomCardBg(this.value)" />
+            <span>自选卡片色</span>
+          </label>
+          <button class="mini-btn" onclick="remixAllCardTones()" title="把本篇所有卡片自动混搭成暖米/淡金/薄荷绿/珊瑚杏等不同底色">一键混搭全篇卡片色</button>
+        </div>
       </div>
     </div>
 
@@ -983,26 +1208,42 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <button class="fmt-btn" id="btn-strike" title="删除线" onmousedown="event.preventDefault(); execFmt('strikeThrough')"><s>S</s></button>
 
           <span class="fmt-sep"></span>
-          <button class="fmt-btn" id="btn-hl-dash" title="海荔深蓝加粗 + 黄虚线" onmousedown="event.preventDefault(); applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
-          <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 黄波浪" onmousedown="event.preventDefault(); applyPreset('wavy')" style="color:#32436f;text-decoration:underline wavy #ffca00;text-underline-offset:3px;">黄波浪</button>
-          <button class="fmt-btn" id="btn-hl-gold" title="期刊淡金底高亮" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#2C2C2C;">淡金底</button>
+          <button class="fmt-btn" id="btn-hl-dash" title="深蓝加粗 + 黄虚线" onmousedown="event.preventDefault(); applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
+          <button class="fmt-btn" id="btn-hl-wave" title="墨绿加粗 + 薄荷底" onmousedown="event.preventDefault(); applyPreset('mintbg')" style="background:#E2F4EE;color:#1E5B4C;font-weight:700;">薄荷签</button>
+          <button class="fmt-btn" id="btn-hl-gold" title="期刊淡金底高亮" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#6E4720;font-weight:700;">淡金底</button>
+          <button class="fmt-btn" title="酒红反白重点签" onmousedown="event.preventDefault(); applyPreset('burgundypill')" style="background:#7D2633;color:#fff;font-weight:700;">红反白</button>
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">字色</span>
+          <button class="fmt-swatch" style="background:#262626" title="深墨黑 #262626" onmousedown="event.preventDefault(); applyColor('#262626')"></button>
           <button class="fmt-swatch" style="background:#3e3e3e" title="正文灰 #3e3e3e" onmousedown="event.preventDefault(); applyColor('#3e3e3e')"></button>
-          <button class="fmt-swatch" style="background:#32436f" title="海荔蓝 #32436f" onmousedown="event.preventDefault(); applyColor('#32436f')"></button>
-          <button class="fmt-swatch" style="background:#1E2E4F" title="深海蓝 #1E2E4F" onmousedown="event.preventDefault(); applyColor('#1E2E4F')"></button>
-          <button class="fmt-swatch" style="background:#8B6B2F" title="深金 #8B6B2F" onmousedown="event.preventDefault(); applyColor('#8B6B2F')"></button>
-          <button class="fmt-swatch" style="background:#C9A770" title="香槟金 #C9A770" onmousedown="event.preventDefault(); applyColor('#C9A770')"></button>
-          <button class="fmt-swatch" style="background:#ffca00" title="琥珀黄 #ffca00" onmousedown="event.preventDefault(); applyColor('#ffca00')"></button>
-          <button class="fmt-swatch" style="background:#f84531" title="警示红 #f84531" onmousedown="event.preventDefault(); applyColor('#f84531')"></button>
+          <button class="fmt-swatch" style="background:#32436F" title="海荔蓝 #32436F" onmousedown="event.preventDefault(); applyColor('#32436F')"></button>
+          <button class="fmt-swatch" style="background:#1D5D75" title="剑桥青 #1D5D75" onmousedown="event.preventDefault(); applyColor('#1D5D75')"></button>
+          <button class="fmt-swatch" style="background:#1E5B4C" title="牛津墨绿 #1E5B4C" onmousedown="event.preventDefault(); applyColor('#1E5B4C')"></button>
+          <button class="fmt-swatch" style="background:#425B33" title="橄榄书院绿 #425B33" onmousedown="event.preventDefault(); applyColor('#425B33')"></button>
+          <button class="fmt-swatch" style="background:#7D2633" title="常春藤酒红 #7D2633" onmousedown="event.preventDefault(); applyColor('#7D2633')"></button>
+          <button class="fmt-swatch" style="background:#C93B2B" title="朱砂红 #C93B2B" onmousedown="event.preventDefault(); applyColor('#C93B2B')"></button>
+          <button class="fmt-swatch" style="background:#D96236" title="珊瑚橙 #D96236" onmousedown="event.preventDefault(); applyColor('#D96236')"></button>
+          <button class="fmt-swatch" style="background:#8A4229" title="陶土棕 #8A4229" onmousedown="event.preventDefault(); applyColor('#8A4229')"></button>
+          <button class="fmt-swatch" style="background:#63452C" title="胡桃咖 #63452C" onmousedown="event.preventDefault(); applyColor('#63452C')"></button>
+          <button class="fmt-swatch" style="background:#9C6B19" title="琥珀深金 #9C6B19" onmousedown="event.preventDefault(); applyColor('#9C6B19')"></button>
+          <button class="fmt-swatch" style="background:#4E356B" title="学院紫 #4E356B" onmousedown="event.preventDefault(); applyColor('#4E356B')"></button>
           <button class="fmt-swatch" style="background:#8a8a8a" title="注释灰 #8a8a8a" onmousedown="event.preventDefault(); applyColor('#8a8a8a')"></button>
-          <input type="color" id="fmt-color" class="fmt-color-pick" value="#32436f" title="自定义文字颜色" onfocus="pushFmtHistory()" oninput="applyColor(this.value, true)" onchange="applyColor(this.value, false)" />
+          <input type="color" id="fmt-color" class="fmt-color-pick" value="#32436f" title="自定义任意文字颜色" onfocus="pushFmtHistory()" oninput="applyColor(this.value, true)" onchange="applyColor(this.value, false)" />
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">底色</span>
           <button class="fmt-swatch" style="background:#FDF0D8" title="淡金底 #FDF0D8" onmousedown="event.preventDefault(); applyBg('#FDF0D8')"></button>
-          <button class="fmt-swatch" style="background:#f5f5f5" title="浅灰底 #f5f5f5" onmousedown="event.preventDefault(); applyBg('#f5f5f5')"></button>
+          <button class="fmt-swatch" style="background:#FFF1B8" title="荧光暖黄 #FFF1B8" onmousedown="event.preventDefault(); applyBg('#FFF1B8')"></button>
+          <button class="fmt-swatch" style="background:#E2F4EE" title="薄荷绿底 #E2F4EE" onmousedown="event.preventDefault(); applyBg('#E2F4EE')"></button>
+          <button class="fmt-swatch" style="background:#E8F2DF" title="茶豆绿底 #E8F2DF" onmousedown="event.preventDefault(); applyBg('#E8F2DF')"></button>
+          <button class="fmt-swatch" style="background:#FDE8DC" title="珊瑚暖杏 #FDE8DC" onmousedown="event.preventDefault(); applyBg('#FDE8DC')"></button>
+          <button class="fmt-swatch" style="background:#FCE8EB" title="樱砂浅粉 #FCE8EB" onmousedown="event.preventDefault(); applyBg('#FCE8EB')"></button>
+          <button class="fmt-swatch" style="background:#E0F2F7" title="清爽冰青 #E0F2F7" onmousedown="event.preventDefault(); applyBg('#E0F2F7')"></button>
+          <button class="fmt-swatch" style="background:#EFE8FA" title="丁香浅紫 #EFE8FA" onmousedown="event.preventDefault(); applyBg('#EFE8FA')"></button>
+          <button class="fmt-swatch" style="background:#F5EFE4" title="暖米羊皮纸 #F5EFE4" onmousedown="event.preventDefault(); applyBg('#F5EFE4')"></button>
+          <button class="fmt-swatch" style="background:#EAEFF8" title="雾蓝浅底 #EAEFF8" onmousedown="event.preventDefault(); applyBg('#EAEFF8')"></button>
+          <input type="color" id="fmt-bg-pick" class="fmt-color-pick" value="#FDF0D8" title="自定义文字背景底色" onfocus="pushFmtHistory()" oninput="applyBg(this.value)" />
           <button class="fmt-btn" title="清除背景底色" onmousedown="event.preventDefault(); applyBg('transparent')">无底</button>
 
           <span class="fmt-sep"></span>
@@ -1040,8 +1281,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
 
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
-      <span>提示：检测到你在浏览器里手动改过文字，但 AI 已更新了本篇底稿。</span>
-      <button class="mini-btn primary" onclick="resetCurrentEdit()">切换为最新 AI 版</button>
+      <span>提示：检测到你在浏览器里手动改过内容，但底稿已升级为最新实拍图与多色版式。</span>
+      <button class="mini-btn primary" onclick="resetCurrentEdit()">切换为最新多色实拍版</button>
     </div>
 
     <div class="detail-stage">
@@ -1055,33 +1296,79 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
 
       <aside class="side-panel">
-        <h3>本篇信息与操作</h3>
+        <h3>本篇信息与配图管理</h3>
         <div class="info-row"><span>发布日期</span><strong id="info-date"></strong></div>
         <div class="info-row"><span>结构分类</span><strong id="info-cat"></strong></div>
+        <div class="info-row"><span>默认配色</span><strong id="info-theme"></strong></div>
         <div class="info-row"><span>正文字数</span><strong id="info-words"></strong></div>
         <div class="info-row"><span>含标点字符</span><strong id="info-chars"></strong></div>
         <div class="info-row"><span>正文配图</span><strong id="info-imgs"></strong></div>
         <div class="info-row"><span>当前状态</span><strong id="info-status"></strong></div>
 
+        <div class="side-img-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:12.5px;color:var(--navy);">本篇配图（一键换你自己的图）</strong>
+          </div>
+          <div id="side-img-list"></div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="mini-btn primary" style="flex:1;" onclick="triggerAddNewImage('local')">+ 传本地图</button>
+            <button class="mini-btn" style="flex:1;" onclick="triggerAddNewImage('gallery')">+ 选免版权库</button>
+          </div>
+        </div>
+
         <div class="side-actions">
           <input type="file" id="img-file-input" accept="image/*" style="display:none;" />
-          <button class="btn btn-light" onclick="document.getElementById('img-file-input').click()">插入本地图片（可直拖进正文）</button>
+          <input type="file" id="cover-only-input" accept="image/*" style="display:none;" />
           <button class="btn btn-light" id="side-toggle-status" onclick="toggleCurrentStatus()">标记为已发布</button>
           <button class="btn btn-light" onclick="copyDetailTitle()">复制文章标题</button>
-          <button class="btn btn-light" onclick="copyCoverUrl()">复制封面图链接</button>
+          <button class="btn btn-light" onclick="copyCoverUrl()">复制首图链接</button>
           <button class="btn btn-light" onclick="copyDetailSource()">复制纯 HTML 源码</button>
         </div>
 
         <div class="side-tip">
-          <strong>拖图小贴士：</strong><br />
-          把图片直接拖到<strong>现有图片上</strong>可替换，拖到<strong>段落之间</strong>可插入（自动压到 ≤1080px）。预览与下载单文件都能带走；若要公众号 100% 稳识别，定稿图发我上传秀米图库换永久链接。<br /><br />
-          <strong>发公众号 3 步：</strong><br />
-          1. 点击上方 <strong>下载单篇 .html</strong> 发给发稿电脑；<br />
-          2. 点「一键复制富文本」；<br />
-          3. 粘进公众号后台正文区，标题单独填。<br /><br />
-          <em>按 Esc 可快速返回列表。</em>
+          <strong>换图 4 种方式任选：</strong><br />
+          1. 鼠标移到正文任意图片上 → 点 <strong>本地换图 / 免版权图库 / 贴链接</strong>；<br />
+          2. 直接把电脑里的图片<strong>拖到现有图片上</strong>；<br />
+          3. 点一下正文图片后直接 <strong>Ctrl+V / Cmd+V</strong> 粘贴截图；<br />
+          4. 去免版权站找图：<a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> · <a href="https://www.pexels.com/zh-cn/" target="_blank" rel="noopener">Pexels</a> · <a href="https://pixabay.com/zh/" target="_blank" rel="noopener">Pixabay</a>。
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Floating Image Action Bar (External to #detail-content so never copied into WeChat) -->
+  <div id="img-action-bar">
+    <button class="gold" onclick="imgBarPickLocal()">📁 本地换图</button>
+    <button class="gold" onclick="imgBarOpenGallery()">🖼️ 免版权图库</button>
+    <button onclick="imgBarPasteUrl()">🔗 贴链接</button>
+    <button onclick="imgBarInsertBelow()">➕ 下方加图</button>
+    <button onclick="imgBarDelete()">🗑️ 删图</button>
+  </div>
+
+  <!-- Free Copyright-Safe Real Photo Gallery Modal -->
+  <div class="modal-backdrop" id="gallery-modal" onclick="if(event.target===this) closeGalleryModal()">
+    <div class="modal" style="max-width:880px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="gal-modal-title">免版权实拍图库（100% 开放商业授权 · 零 AI 图）</h2>
+          <div style="font-size:12px;color:#666;margin-top:3px;">点击任意照片即可直接替换；也可上传你电脑里的图，或去外部免版权站复制图片链接粘贴</div>
+        </div>
+        <button class="mini-btn" onclick="closeGalleryModal()">关闭</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #EEE;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="gal-cat-pills"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+          <button class="mini-btn primary" onclick="galUploadLocal()">📁 从电脑选本地图片</button>
+          <a class="mini-btn" style="text-decoration:none;" href="https://unsplash.com/s/photos/university-campus" target="_blank" rel="noopener">去 Unsplash 搜图 ↗</a>
+          <a class="mini-btn" style="text-decoration:none;" href="https://www.pexels.com/zh-cn/search/%E5%A4%A7%E5%AD%A6/" target="_blank" rel="noopener">去 Pexels 搜图 ↗</a>
+          <a class="mini-btn" style="text-decoration:none;" href="https://pixabay.com/zh/images/search/%E5%A4%A7%E5%AD%A6/" target="_blank" rel="noopener">去 Pixabay 搜图 ↗</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <input id="gal-custom-url" type="url" placeholder="也可在此粘贴任意免版权图片或秀米图库链接（https://...）" style="flex:1;padding:7px 10px;border:1px solid #D5CFC4;border-radius:6px;font-size:12.5px;" />
+        <button class="mini-btn primary" onclick="galApplyUrlInput()">用此链接换图</button>
+      </div>
+      <div class="gal-grid" id="gal-grid"></div>
     </div>
   </div>
 
@@ -1216,6 +1503,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
+    function getEffectiveCover(a) {{
+      const s1 = getSavedEdit(a, 'original');
+      if (s1 && s1.coverUrl) return s1.coverUrl;
+      const s2 = getSavedEdit(a, 'editorial');
+      if (s2 && s2.coverUrl) return s2.coverUrl;
+      return a.cover;
+    }}
+
+    function getEffectiveImgCount(a) {{
+      const s1 = getSavedEdit(a, 'original');
+      if (s1 && typeof s1.imgCount === 'number') return s1.imgCount;
+      return a.bodyImages;
+    }}
+
     function renderGrid() {{
       const list = getFiltered();
       const grid = document.getElementById('card-grid');
@@ -1227,24 +1528,29 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const st = getStatus(a);
         const stLabel = st === 'done' ? '已发布' : '待发布';
         const stCls = st === 'done' ? 'tag-done' : 'tag-todo';
+        const coverSrc = getEffectiveCover(a);
+        const imgCnt = getEffectiveImgCount(a);
+        const tColor = a.themePrimary || '#32436F';
+        const tName = a.themeName || '海荔经典蓝';
         return `
           <article class="card" data-action="open" data-id="${{escapeHtml(a.id)}}">
             <div class="thumb-wrap">
-              <img src="${{escapeHtml(a.cover)}}" alt="" loading="lazy" />
+              <img src="${{escapeHtml(coverSrc)}}" alt="" loading="lazy" />
               <div class="thumb-badges">
-                <span class="tag tag-cat">${{escapeHtml(a.category)}}</span>
+                <span class="tag tag-cat" style="background:${{escapeHtml(tColor)}};">${{escapeHtml(a.category)}}</span>
                 <span class="tag ${{stCls}}">${{stLabel}}</span>
               </div>
+              <button class="cover-swap-btn" data-action="swap-cover" data-id="${{escapeHtml(a.id)}}" title="直接替换本篇封面/首张配图">📷 换配图</button>
             </div>
             <div class="card-body">
               <div class="card-meta">
-                <span>${{escapeHtml(a.date)}}${{hasAnyEdit(a) ? ` · <strong style="color:var(--gold-dark)">${{getSavedEdit(a,'original') && getSavedEdit(a,'editorial') ? '已手改' : (getSavedEdit(a,'editorial') ? '已手改(期刊)' : '已手改(原版)')}}</strong>` : ''}}</span>
-                <span class="word-pill">共 ${{a.wordCount}} 字 · ${{a.bodyImages}} 图</span>
+                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{hasAnyEdit(a) ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : ''}}</span>
+                <span class="word-pill">共 ${{a.wordCount}} 字 · ${{imgCnt}} 图</span>
               </div>
               <h2 class="card-title">${{escapeHtml(a.title)}}</h2>
               <p class="card-hook">${{escapeHtml(a.hook)}}</p>
               <div class="card-foot">
-                <span class="card-link">查看全文排版 →</span>
+                <span class="card-link">查看全文 / 换色换图 →</span>
                 <div class="card-actions">
                   <button class="mini-btn" data-action="toggle-status" data-id="${{escapeHtml(a.id)}}">${{st === 'done' ? '改待发' : '标已发'}}</button>
                   <button class="mini-btn primary" data-action="copy-rich" data-id="${{escapeHtml(a.id)}}">复制正文</button>
@@ -1257,7 +1563,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const slot = `
         <div class="add-slot">
           <strong>每天新稿自动上线这里</strong>
-          <p>把新选题发给我，写稿、无版权配图、上传图库、1:1 对齐排版后自动出现在网格最前面。</p>
+          <p>每篇默认独立主题配色 + 多底色卡片 + 100% 免版权实拍图，点进任意一篇都能自己换图、换色、换章节模板。</p>
         </div>
       `;
       grid.innerHTML = cards + (activeFilter === '全部' && !searchQuery.trim() ? slot : '');
@@ -1396,11 +1702,135 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (infoC) infoC.textContent = `${{st.chars}} 字符`;
     }}
 
+    let activeHoverImg = null;
+    let pendingImgTarget = null;
+    let pendingImgMode = 'replace'; // 'replace' | 'insertAfter' | 'append' | 'gridCover'
+    let pendingGridArtId = null;
+    let selectedCardEl = null;
+    let activeGalCat = '全部';
+    let currentThemeObj = null;
+
+    function getReplaceableImages(root) {{
+      if (!root) return [];
+      const marked = Array.from(root.querySelectorAll('img[data-hl-img="1"]'));
+      if (marked.length) return marked;
+      return Array.from(root.querySelectorAll('img')).filter(im => {{
+        if (im.getAttribute('data-hl-fixed') === '1') return false;
+        if (im.closest('svg')) return false;
+        const s = im.getAttribute('src') || '';
+        if (s.includes('img.xiumi.us/xmi/ua/3alkz/i/')) return false;
+        return true;
+      }});
+    }}
+
+    function getCleanDetailHtml() {{
+      const el = document.getElementById('detail-content');
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('.hl-img-hover, .hl-card-selected').forEach(n => {{
+        n.classList.remove('hl-img-hover', 'hl-card-selected');
+        if (!n.className.trim()) n.removeAttribute('class');
+      }});
+      return clone.innerHTML;
+    }}
+
+    function renderThemeAndCardControls() {{
+      const tw = document.getElementById('theme-chips-wrap');
+      const rootSec = document.querySelector('#detail-content > section');
+      const curTid = (rootSec && rootSec.getAttribute('data-hl-theme')) || (currentArticle && currentArticle.theme) || 'navy';
+      currentThemeObj = STUDIO.themes[curTid] || STUDIO.themes.navy;
+      if (tw) {{
+        tw.innerHTML = Object.entries(STUDIO.themes).map(([tid, t]) =>
+          `<button class="th-chip ${{tid === curTid ? 'active' : ''}}" onclick="applyArticleTheme('${{tid}}')" title="${{escapeHtml(t.name)}}"><span class="th-dot" style="background:${{t.primary}};"></span>${{escapeHtml(t.name)}}</button>`
+        ).join('');
+      }}
+      const sel = document.getElementById('hdr-tpl-select');
+      if (sel) {{
+        const firstSec = document.querySelector('#detail-content [data-hl-sec]');
+        const curH = (firstSec && firstSec.getAttribute('data-hl-sec-style')) || (currentArticle && currentArticle.headerStyle) || 'pill_badge';
+        sel.innerHTML = Object.entries(STUDIO.headerStyles).map(([k, name]) =>
+          `<option value="${{k}}" ${{k === curH ? 'selected' : ''}}>${{escapeHtml(name)}}</option>`
+        ).join('');
+      }}
+      const cw = document.getElementById('card-tones-wrap');
+      if (cw) {{
+        cw.innerHTML = Object.entries(STUDIO.cardTones).map(([k, tn]) =>
+          `<button class="card-swatch" style="background:${{tn.bg}};color:${{tn.dark ? '#FFF' : tn.accent}};border-color:${{tn.border}};" onclick="applyCardTone('${{k}}')" title="${{escapeHtml(tn.name)}}">${{escapeHtml(tn.name.replace(/底|羊皮纸|金边|杂志/g, ''))}}</button>`
+        ).join('');
+      }}
+      const infoTh = document.getElementById('info-theme');
+      if (infoTh && currentThemeObj) infoTh.textContent = currentThemeObj.name;
+    }}
+
+    function refreshSideImageList() {{
+      const root = document.getElementById('detail-content');
+      const listEl = document.getElementById('side-img-list');
+      if (!root || !listEl || !currentArticle) return;
+      const imgs = getReplaceableImages(root);
+      document.getElementById('info-imgs').textContent = imgs.length + ' 张（免版权实拍/可换）';
+      if (!imgs.length) {{
+        listEl.innerHTML = `<div style="font-size:12px;color:#888;padding:4px 0;">当前无正文配图，可点下方新增</div>`;
+        return;
+      }}
+      listEl.innerHTML = imgs.map((im, idx) => `
+        <div class="side-img-item">
+          <img src="${{escapeHtml(im.src)}}" alt="" onclick="scrollToBodyImg(${{idx}})" style="cursor:pointer;" title="点击定位到此图" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:3px;">配图 ${{idx + 1}} ${{idx === 0 ? '（兼封面）' : ''}}</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="mini-btn primary" style="padding:2px 6px;font-size:11px;" onclick="sidePickLocal(${{idx}})">换本地</button>
+              <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="sideOpenGal(${{idx}})">选图库</button>
+              <button class="mini-btn" style="padding:2px 6px;font-size:11px;" onclick="sidePasteUrl(${{idx}})">链接</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }}
+
+    function scrollToBodyImg(idx) {{
+      const imgs = getReplaceableImages(document.getElementById('detail-content'));
+      if (imgs[idx]) {{
+        imgs[idx].scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+        showImgActionBar(imgs[idx]);
+      }}
+    }}
+    function sidePickLocal(idx) {{
+      const imgs = getReplaceableImages(document.getElementById('detail-content'));
+      if (!imgs[idx]) return;
+      pendingImgTarget = imgs[idx];
+      pendingImgMode = 'replace';
+      document.getElementById('img-file-input').click();
+    }}
+    function sideOpenGal(idx) {{
+      const imgs = getReplaceableImages(document.getElementById('detail-content'));
+      if (!imgs[idx]) return;
+      openGalleryModal(imgs[idx], 'replace');
+    }}
+    function sidePasteUrl(idx) {{
+      const imgs = getReplaceableImages(document.getElementById('detail-content'));
+      if (!imgs[idx]) return;
+      activeHoverImg = imgs[idx];
+      imgBarPasteUrl();
+    }}
+    function triggerAddNewImage(kind) {{
+      const imgs = getReplaceableImages(document.getElementById('detail-content'));
+      const lastWrap = imgs.length ? (imgs[imgs.length - 1].closest('[data-hl-img-wrap]') || imgs[imgs.length - 1].parentElement) : null;
+      if (kind === 'local') {{
+        pendingImgTarget = lastWrap;
+        pendingImgMode = lastWrap ? 'insertAfter' : 'append';
+        document.getElementById('img-file-input').click();
+      }} else {{
+        openGalleryModal(lastWrap, lastWrap ? 'insertAfter' : 'append');
+      }}
+    }}
+
     function renderDetail() {{
       if (!currentArticle) return;
+      hideImgActionBar();
+      selectedCardEl = null;
       const frame = document.getElementById('phone-frame');
       frame.classList.toggle('desktop', currentViewport === 'desktop');
       frame.classList.toggle('editorial-pad', currentStyle === 'editorial');
+      document.getElementById('theme-strip').style.display = currentStyle === 'original' ? 'block' : 'none';
 
       document.getElementById('style-orig-btn').classList.toggle('active', currentStyle === 'original');
       document.getElementById('style-ed-btn').classList.toggle('active', currentStyle === 'editorial');
@@ -1413,7 +1843,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
       document.getElementById('detail-title').textContent = currentArticle.title;
       document.getElementById('detail-sub').textContent =
-        `海荔留学 · ${{currentStyle === 'original' ? '1:1 原版复刻（29篇实测参数）' : '海荔期刊体（升级版）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
+        `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点任意图片可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
       document.getElementById('detail-content').innerHTML = saved ? saved.html : baseHtml;
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
@@ -1422,10 +1852,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('info-date').textContent = currentArticle.date;
       document.getElementById('info-cat').textContent = currentArticle.category;
       document.getElementById('info-words').textContent = currentArticle.wordCount + ' 字';
-      document.getElementById('info-imgs').textContent = currentArticle.bodyImages + ' 张（已托管）';
       const st = getStatus(currentArticle);
       document.getElementById('info-status').textContent = st === 'done' ? '已发布' : '待发布';
       document.getElementById('side-toggle-status').textContent = st === 'done' ? '改回待发布' : '标记为已发布';
+      const lbl = document.getElementById('card-tone-label');
+      if (lbl) lbl.textContent = '卡片换底色（先点正文某张卡片，或一键混搭）：';
+      renderThemeAndCardControls();
+      refreshSideImageList();
       refreshLiveWordCount();
     }}
 
@@ -1466,26 +1899,31 @@ def render_studio_html(data: dict[str, Any]) -> str:
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
       }}
-      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字即可改字体/字号/颜色/下划线');
+      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字即可改字体/字号/丰富的字色与底色');
     }}
 
     function persistCurrentEdit() {{
       if (!currentArticle) return;
-      const el = document.getElementById('detail-content');
+      const root = document.getElementById('detail-content');
+      const imgs = getReplaceableImages(root);
       const map = loadEdits();
       map[editKey(currentArticle.id, currentStyle)] = {{
-        html: el.innerHTML,
+        html: getCleanDetailHtml(),
+        coverUrl: imgs.length ? imgs[0].src : currentArticle.cover,
+        imgCount: imgs.length,
         baseRev: currentRev(currentArticle, currentStyle),
         updatedAt: new Date().toISOString(),
       }};
       saveEdits(map);
       document.getElementById('detail-reset-btn').style.display = 'inline-block';
+      refreshSideImageList();
     }}
 
     function resetCurrentEdit() {{
       if (!currentArticle) return;
       clearTimeout(saveTimer);
       saveTimer = null;
+      hideImgActionBar();
       const el = document.getElementById('detail-content');
       el.setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
@@ -1496,7 +1934,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       saveEdits(map);
       renderDetail();
       renderGrid();
-      showToast('已还原为 AI 最新底稿');
+      showToast('已还原为默认多色实拍底稿');
     }}
 
     function toggleCurrentStatus() {{
@@ -1508,19 +1946,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function copyDetailRich() {{
+      hideImgActionBar();
       if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
       const el = document.getElementById('detail-content');
-      copyHtmlPayload(el.innerHTML, el.innerText);
+      copyHtmlPayload(getCleanDetailHtml(), el.innerText);
     }}
 
     function copyDetailSource() {{
+      hideImgActionBar();
       if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
-      const el = document.getElementById('detail-content');
-      copyPlainText(el.innerHTML.trim(), 'HTML 源码已复制');
+      copyPlainText(getCleanDetailHtml().trim(), 'HTML 源码已复制');
     }}
 
     function copyDetailTitle() {{
@@ -1530,16 +1969,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function copyCoverUrl() {{
       if (!currentArticle) return;
-      copyPlainText(currentArticle.cover, '封面图永久链接已复制');
+      copyPlainText(getEffectiveCover(currentArticle), '首图链接已复制');
     }}
 
     function downloadStandalone() {{
       if (!currentArticle) return;
+      hideImgActionBar();
       if (document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
-      const bodyHtml = document.getElementById('detail-content').innerHTML;
-      const modeLabel = currentStyle === 'original' ? '1:1 原版复刻' : '海荔期刊体';
+      const bodyHtml = getCleanDetailHtml();
+      const modeLabel = currentStyle === 'original' ? '多色差异版式' : '海荔期刊体';
       const frameW = currentViewport === 'desktop' ? '718px' : '390px';
       const pad = currentStyle === 'editorial' ? '24px 0px 36px' : '24px 16px 36px';
       const hdrPad = currentStyle === 'editorial' ? '0 22px 14px' : '0 2px 12px';
@@ -1555,6 +1995,209 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.body.removeChild(a);
       URL.revokeObjectURL(a.href);
       showToast('已下载单篇独立 .html');
+    }}
+
+    // ===== Whole-Article Multi-Color Theme, Chapter Template & Card Surface Switchers =====
+    function applyThemeObjectToDom(t, tidLabel) {{
+      const root = document.getElementById('detail-content');
+      if (!root || !currentArticle) return;
+      pushFmtHistory();
+      const rootSec = root.querySelector(':scope > section');
+      if (rootSec && tidLabel) rootSec.setAttribute('data-hl-theme', tidLabel);
+      currentThemeObj = t;
+      root.querySelectorAll('[data-hl-t="fg"]').forEach(el => {{ el.style.color = t.primary; }});
+      root.querySelectorAll('[data-hl-t="bg"]').forEach(el => {{
+        el.style.backgroundColor = t.primary;
+        if (el.tagName === 'TR') {{
+          el.querySelectorAll('th').forEach(th => {{ th.style.borderColor = t.primary; }});
+        }}
+      }});
+      root.querySelectorAll('[data-hl-t="tag"]').forEach(el => {{ el.style.color = t.tag; }});
+      root.querySelectorAll('[data-hl-t="hl"]').forEach(el => {{
+        el.style.color = t.primary;
+        if (el.style.background && el.style.background.includes('linear-gradient')) {{
+          el.style.background = `linear-gradient(180deg, rgba(255,255,255,0) 56%, ${{t.hl}} 56%)`;
+        }} else if (el.style.backgroundColor) {{
+          el.style.backgroundColor = t.hl;
+        }} else {{
+          el.style.borderBottomColor = t.accent;
+        }}
+      }});
+      // Re-sync chapter headers with new theme colors
+      const sel = document.getElementById('hdr-tpl-select');
+      if (sel && sel.value) rebuildSectionHeadersInDom(sel.value, t);
+      persistCurrentEdit();
+      renderThemeAndCardControls();
+    }}
+
+    function applyArticleTheme(tid) {{
+      const t = STUDIO.themes[tid];
+      if (!t) return;
+      applyThemeObjectToDom(t, tid);
+      showToast('已切换整篇主题色：' + t.name);
+    }}
+
+    function applyCustomArticleTheme(hex) {{
+      if (!hex) return;
+      const customT = {{
+        name: '自选色 ' + hex.toUpperCase(),
+        primary: hex,
+        dark: hex,
+        accent: '#D99B26',
+        soft: '#F6F6F6',
+        warm: '#FAF5EC',
+        border: '#D5D5D5',
+        tag: hex,
+        hl: '#FDF0D8',
+      }};
+      applyThemeObjectToDom(customT, 'custom');
+    }}
+
+    function buildSectionHeaderHtml(numRaw, titleHtml, hstyle, t) {{
+      const p = t.primary, ac = t.accent;
+      const attrs = `data-hl-sec="${{numRaw}}" data-hl-sec-style="${{hstyle}}"`;
+      if (hstyle === 'pill_badge') {{
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="margin-bottom: 8px; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; padding: 2px 11px; background-color: ${{p}}; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 12px 12px 12px 2px; box-sizing: border-box;">PART ${{numRaw}}</span><span style="display: inline-block; width: 34px; height: 3px; background-color: ${{ac}}; vertical-align: middle; margin-left: 8px; border-radius: 2px; box-sizing: border-box;"></span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+      }}
+      if (hstyle === 'circle_num') {{
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; display: flex; flex-flow: row; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid ${{t.border}}; box-sizing: border-box;"><section data-hl-t="bg" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background-color: ${{p}}; color: #ffffff; text-align: center; line-height: 36px; font-size: 15px; font-weight: 700; font-family: Georgia, serif; box-sizing: border-box;">${{numRaw}}</section><section style="flex: 1 1 0%; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
+      }}
+      if (hstyle === 'big_num_overlap') {{
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><p style="margin: 0px 0px -8px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1; color: ${{ac}}; opacity: 0.88; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}}<span style="font-size: 20px; color: ${{p}};">.</span></p><section style="border-left: 3px solid ${{p}}; padding-left: 10px; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
+      }}
+      if (hstyle === 'folder_tab') {{
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="border-bottom: 2px solid ${{p}}; margin-bottom: 10px; line-height: 1.4; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; background-color: ${{p}}; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 5px 5px 0px 0px; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}} · 重点拆解</span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+      }}
+      if (hstyle === 'side_bracket') {{
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; background-color: ${{t.warm}}; border: 1px solid ${{t.border}}; border-left: 4px solid ${{p}}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;"><span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: ${{t.tag}}; padding: 2px 7px; border: 1px solid ${{t.border}}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">${{numRaw}}</span><p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+      }}
+      if (hstyle === 'top_rule_center') {{
+        return `<section ${{attrs}} style="margin: 28px 2px 14px; text-align: center; box-sizing: border-box;"><p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: ${{t.tag}}; box-sizing: border-box;">— SECTION ${{numRaw}} —</p><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px 8px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; text-align: center; box-sizing: border-box;">${{titleHtml}}</p><section style="width: 36px; height: 3px; background-color: ${{ac}}; margin: 8px auto 0px; border-radius: 2px; box-sizing: border-box;"></section></section>`;
+      }}
+      const meta = STUDIO.sectionNumbers && STUDIO.sectionNumbers[numRaw];
+      const badge = meta
+        ? `<section style="text-align: left; margin-bottom: 10px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: ${{meta.width_pct}}; box-sizing: border-box;"><img src="${{meta.url}}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" _width="100%"></section></section>`
+        : `<section style="margin-bottom: 8px; font-size: 24px; color: ${{p}};"><strong>${{numRaw}}.</strong></section>`;
+      return `<section ${{attrs}} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">${{badge}}<p data-hl-sec-title="1" data-hl-t="fg" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: ${{p}}; font-weight: 700; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+    }}
+
+    function rebuildSectionHeadersInDom(hstyle, t) {{
+      const root = document.getElementById('detail-content');
+      if (!root) return;
+      root.querySelectorAll('[data-hl-sec]').forEach(sec => {{
+        const num = sec.getAttribute('data-hl-sec') || '01';
+        const titleNode = sec.querySelector('[data-hl-sec-title]');
+        const titleHtml = titleNode ? titleNode.innerHTML : sec.innerText.trim();
+        const tmp = document.createElement('div');
+        tmp.innerHTML = buildSectionHeaderHtml(num, titleHtml, hstyle, t || currentThemeObj || STUDIO.themes.navy);
+        sec.replaceWith(tmp.firstElementChild);
+      }});
+    }}
+
+    function applyHeaderTemplate(hstyle) {{
+      if (!currentArticle) return;
+      pushFmtHistory();
+      rebuildSectionHeadersInDom(hstyle, currentThemeObj || STUDIO.themes.navy);
+      persistCurrentEdit();
+      showToast('已切换章节头模板：' + (STUDIO.headerStyles[hstyle] || hstyle));
+    }}
+
+    function paintSingleCardEl(card, tn) {{
+      if (!card || !tn) return;
+      const tbl = card.tagName === 'TABLE' ? card : card.querySelector('table');
+      if (tbl) {{
+        Array.from(tbl.querySelectorAll('tr')).forEach((tr, idx) => {{
+          if (idx === 0) {{
+            tr.style.backgroundColor = tn.dark ? tn.bg : tn.accent;
+            tr.querySelectorAll('th').forEach(th => {{ th.style.borderColor = tn.dark ? tn.bg : tn.accent; th.style.color = '#ffffff'; }});
+          }} else {{
+            tr.style.backgroundColor = idx % 2 === 0 ? '#ffffff' : (tn.dark ? '#F7F5F0' : tn.bg);
+            tr.querySelectorAll('td').forEach((td, cidx) => {{
+              td.style.borderColor = tn.border;
+              if (cidx === 0) td.style.color = tn.dark ? tn.bg : tn.accent;
+            }});
+          }}
+        }});
+        return;
+      }}
+      // Check if it has a distinct header child + body child (like checklist_box or qa_list item)
+      const kids = Array.from(card.children).filter(c => c.tagName === 'SECTION');
+      if (kids.length === 2 && card.style.overflow === 'hidden') {{
+        card.style.borderColor = tn.border;
+        kids[0].style.backgroundColor = tn.head_bg;
+        kids[0].style.borderBottomColor = tn.border;
+        kids[0].querySelectorAll('p, strong').forEach(p => {{ p.style.color = tn.dark ? tn.accent : tn.accent; }});
+        kids[1].style.backgroundColor = tn.bg;
+        kids[1].querySelectorAll('p').forEach(p => {{ p.style.color = tn.dark ? '#ffffff' : '#3e3e3e'; }});
+        return;
+      }}
+      // Check if floating top label card
+      if (kids.length === 2 && kids[0].style.marginBottom && kids[0].style.marginBottom.startsWith('-')) {{
+        const sp = kids[0].querySelector('span');
+        if (sp) {{ sp.style.borderColor = tn.border; sp.style.color = tn.dark ? tn.bg : tn.accent; sp.style.backgroundColor = '#ffffff'; }}
+        kids[1].style.backgroundColor = tn.bg;
+        kids[1].style.borderColor = tn.border;
+        kids[1].querySelectorAll('p').forEach(p => {{ p.style.color = tn.dark ? '#ffffff' : '#3e3e3e'; }});
+        return;
+      }}
+      card.style.backgroundColor = tn.bg;
+      if (card.style.borderColor) card.style.borderColor = tn.border;
+      if (card.style.borderTopWidth && card.style.borderTopWidth !== '0px') card.style.borderTopColor = tn.accent;
+      if (card.style.borderLeftWidth && card.style.borderLeftWidth !== '0px') card.style.borderLeftColor = tn.accent;
+      card.querySelectorAll('p').forEach((p, idx) => {{
+        if (tn.dark) {{
+          p.style.color = idx === 0 && card.children.length > 1 ? tn.accent : '#ffffff';
+        }} else {{
+          if (p.style.color === 'rgb(255, 255, 255)' || p.style.color === '#ffffff') p.style.color = '#3e3e3e';
+        }}
+      }});
+    }}
+
+    function applyCardTone(toneId) {{
+      const tn = STUDIO.cardTones[toneId];
+      if (!tn || !currentArticle) return;
+      const root = document.getElementById('detail-content');
+      if (selectedCardEl && root.contains(selectedCardEl)) {{
+        pushFmtHistory();
+        paintSingleCardEl(selectedCardEl, tn);
+        persistCurrentEdit();
+        showToast('已将选中卡片换成：' + tn.name);
+      }} else {{
+        const allCards = Array.from(root.querySelectorAll('[data-hl-card="1"]'));
+        if (!allCards.length) {{ showToast('当前正文没有卡片模块'); return; }}
+        pushFmtHistory();
+        allCards.forEach(c => paintSingleCardEl(c, tn));
+        persistCurrentEdit();
+        showToast('已将本篇全部卡片换成：' + tn.name + '（点单张卡片可单独换色）');
+      }}
+    }}
+
+    function applyCustomCardBg(hex) {{
+      if (!hex || !currentArticle) return;
+      const customTn = {{ name: '自选底色', bg: hex, border: '#D8D2C7', accent: (currentThemeObj && currentThemeObj.primary) || '#32436F', head_bg: hex, dark: false }};
+      const root = document.getElementById('detail-content');
+      if (selectedCardEl && root.contains(selectedCardEl)) {{
+        paintSingleCardEl(selectedCardEl, customTn);
+        persistCurrentEdit();
+      }} else {{
+        showToast('请先点击正文里的任意一张卡片，再调自选卡片底色');
+      }}
+    }}
+
+    function remixAllCardTones() {{
+      const root = document.getElementById('detail-content');
+      if (!root || !currentArticle) return;
+      const allCards = Array.from(root.querySelectorAll('[data-hl-card="1"]'));
+      if (!allCards.length) return;
+      const lightKeys = ['cream', 'amber', 'mint', 'peach', 'sage', 'rose', 'lavender', 'sand', 'sky'];
+      const offset = Math.floor(Math.random() * lightKeys.length);
+      pushFmtHistory();
+      allCards.forEach((c, idx) => {{
+        const k = lightKeys[(offset + idx * 2) % lightKeys.length];
+        paintSingleCardEl(c, STUDIO.cardTones[k]);
+      }});
+      persistCurrentEdit();
+      showToast('已为本篇 ' + allCards.length + ' 张卡片自动混搭暖米/淡金/薄荷/珊瑚等多彩底色');
     }}
 
     function openSpec() {{
@@ -1577,6 +2220,42 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('spec-modal').classList.remove('open');
     }}
 
+    function swapCoverFromGrid(artId) {{
+      const art = STUDIO.articles.find(x => x.id === artId);
+      if (!art) return;
+      pendingGridArtId = artId;
+      pendingImgMode = 'gridCover';
+      pendingImgTarget = null;
+      openGalleryModal(null, 'gridCover');
+    }}
+
+    function applyGridCoverSwap(newSrc, newCaption) {{
+      const art = STUDIO.articles.find(x => x.id === pendingGridArtId);
+      if (!art) return;
+      const saved = getSavedEdit(art, 'original');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = saved ? saved.html : art.htmlOriginal;
+      const imgs = getReplaceableImages(tmp);
+      if (imgs.length) {{
+        imgs[0].src = newSrc;
+        const wrap = imgs[0].closest('[data-hl-img-wrap]');
+        const cap = wrap && wrap.querySelector('[data-hl-cap]');
+        if (cap && newCaption) cap.textContent = '■（' + newCaption + '）';
+      }}
+      const map = loadEdits();
+      map[editKey(art.id, 'original')] = {{
+        html: tmp.innerHTML,
+        coverUrl: newSrc,
+        imgCount: imgs.length || art.bodyImages,
+        baseRev: art.revOriginal,
+        updatedAt: new Date().toISOString(),
+      }};
+      saveEdits(map);
+      pendingGridArtId = null;
+      renderGrid();
+      showToast('已更新该篇封面与首张配图');
+    }}
+
     document.getElementById('card-grid').addEventListener('click', e => {{
       const btn = e.target.closest('button[data-action]');
       if (btn) {{
@@ -1584,6 +2263,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const id = btn.dataset.id;
         if (btn.dataset.action === 'toggle-status') quickToggleStatus(id);
         else if (btn.dataset.action === 'copy-rich') quickCopyRich(id);
+        else if (btn.dataset.action === 'swap-cover') swapCoverFromGrid(id);
         return;
       }}
       const card = e.target.closest('article.card[data-id]');
@@ -1593,6 +2273,232 @@ def render_studio_html(data: dict[str, Any]) -> str:
       searchQuery = e.target.value;
       renderGrid();
     }});
+
+    // ===== Floating Image Toolbar & Built-in Copyright-Free Photo Gallery =====
+    const imgActionBar = document.getElementById('img-action-bar');
+    let hideBarTimer = null;
+
+    function positionImgBar(img) {{
+      if (!img || !document.body.contains(img)) {{ hideImgActionBar(); return; }}
+      const r = img.getBoundingClientRect();
+      if (r.bottom < 60 || r.top > window.innerHeight - 30 || r.width < 40) {{
+        imgActionBar.style.display = 'none';
+        return;
+      }}
+      imgActionBar.style.display = 'flex';
+      const top = Math.max(58, r.top + 8);
+      const left = Math.max(12, Math.min(window.innerWidth - 355, r.right - 340));
+      imgActionBar.style.top = top + 'px';
+      imgActionBar.style.left = left + 'px';
+    }}
+
+    function showImgActionBar(img) {{
+      clearTimeout(hideBarTimer);
+      if (activeHoverImg && activeHoverImg !== img) activeHoverImg.classList.remove('hl-img-hover');
+      activeHoverImg = img;
+      img.classList.add('hl-img-hover');
+      positionImgBar(img);
+    }}
+
+    function hideImgActionBar() {{
+      clearTimeout(hideBarTimer);
+      if (activeHoverImg) activeHoverImg.classList.remove('hl-img-hover');
+      imgActionBar.style.display = 'none';
+    }}
+
+    imgActionBar.addEventListener('mouseenter', () => clearTimeout(hideBarTimer));
+    imgActionBar.addEventListener('mouseleave', () => {{
+      hideBarTimer = setTimeout(hideImgActionBar, 260);
+    }});
+
+    document.getElementById('detail-content').addEventListener('mouseover', e => {{
+      const img = e.target.closest('img');
+      if (!img) return;
+      const valid = getReplaceableImages(document.getElementById('detail-content'));
+      if (valid.includes(img)) showImgActionBar(img);
+    }});
+    document.getElementById('detail-content').addEventListener('mouseout', e => {{
+      const img = e.target.closest('img');
+      if (img && img === activeHoverImg) {{
+        hideBarTimer = setTimeout(hideImgActionBar, 320);
+      }}
+    }});
+    document.getElementById('detail-content').addEventListener('click', e => {{
+      const img = e.target.closest('img');
+      if (img && getReplaceableImages(document.getElementById('detail-content')).includes(img)) {{
+        showImgActionBar(img);
+        return;
+      }}
+      const card = e.target.closest('[data-hl-card="1"]');
+      document.querySelectorAll('#detail-content .hl-card-selected').forEach(n => n.classList.remove('hl-card-selected'));
+      const lbl = document.getElementById('card-tone-label');
+      if (card) {{
+        selectedCardEl = card;
+        card.classList.add('hl-card-selected');
+        if (lbl) lbl.textContent = '已选中当前卡片 → 点右侧色块立即换底色：';
+      }} else {{
+        selectedCardEl = null;
+        if (lbl) lbl.textContent = '卡片换底色（先点正文某张卡片，或一键混搭）：';
+      }}
+    }});
+    document.getElementById('detail-overlay').addEventListener('scroll', () => {{
+      if (imgActionBar.style.display === 'flex' && activeHoverImg) positionImgBar(activeHoverImg);
+    }});
+
+    function updateImageCaption(imgEl, captionText) {{
+      if (!imgEl || !captionText) return;
+      const wrap = imgEl.closest('[data-hl-img-wrap]');
+      const cap = wrap && wrap.querySelector('[data-hl-cap]');
+      if (cap) {{
+        cap.textContent = currentStyle === 'editorial' ? ('— ' + captionText) : ('■（' + captionText + '）');
+      }}
+    }}
+
+    function imgBarPickLocal() {{
+      if (!activeHoverImg) return;
+      pendingImgTarget = activeHoverImg;
+      pendingImgMode = 'replace';
+      document.getElementById('img-file-input').click();
+    }}
+    function imgBarOpenGallery() {{
+      if (!activeHoverImg) return;
+      openGalleryModal(activeHoverImg, 'replace');
+    }}
+    function imgBarPasteUrl() {{
+      if (!activeHoverImg) return;
+      const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：', activeHoverImg.src.startsWith('data:') ? '' : activeHoverImg.src);
+      if (u && u.trim()) {{
+        pushFmtHistory();
+        activeHoverImg.src = u.trim();
+        updateImageCaption(activeHoverImg, '图片来源：免版权图库 / 自选配图');
+        persistCurrentEdit();
+        showToast('已更新图片链接');
+      }}
+    }}
+    function imgBarInsertBelow() {{
+      if (!activeHoverImg) return;
+      const wrap = activeHoverImg.closest('[data-hl-img-wrap]') || activeHoverImg.parentElement;
+      openGalleryModal(wrap, 'insertAfter');
+    }}
+    function imgBarDelete() {{
+      if (!activeHoverImg) return;
+      pushFmtHistory();
+      const wrap = activeHoverImg.closest('[data-hl-img-wrap]') || activeHoverImg.closest('section');
+      if (wrap) wrap.remove();
+      else activeHoverImg.remove();
+      activeHoverImg = null;
+      hideImgActionBar();
+      persistCurrentEdit();
+      refreshLiveWordCount();
+      showToast('已删除该配图（可点编辑栏 ↩ 撤销）');
+    }}
+
+    function openGalleryModal(targetEl, mode = 'replace') {{
+      if (mode !== 'gridCover') {{
+        pendingImgTarget = targetEl;
+        pendingImgMode = targetEl ? mode : (currentArticle ? 'append' : 'browse');
+      }}
+      activeGalCat = '全部';
+      document.getElementById('gal-custom-url').value = '';
+      const titleEl = document.getElementById('gal-modal-title');
+      if (titleEl) {{
+        titleEl.textContent = pendingImgMode === 'browse'
+          ? '免版权实拍图库预览（点进任意文章即可一键选用）'
+          : (pendingImgMode === 'replace' || pendingImgMode === 'gridCover' ? '选择一张免版权实拍图替换（或上传你电脑里的图）' : '选择一张免版权实拍图插入正文');
+      }}
+      renderGalleryModal();
+      document.getElementById('gallery-modal').classList.add('open');
+    }}
+
+    function closeGalleryModal() {{
+      document.getElementById('gallery-modal').classList.remove('open');
+    }}
+
+    function renderGalleryModal() {{
+      const list = STUDIO.freeGallery || [];
+      const cats = ['全部', ...Array.from(new Set(list.map(x => x.category)))];
+      document.getElementById('gal-cat-pills').innerHTML = cats.map(c =>
+        `<button class="pill ${{c === activeGalCat ? 'active' : ''}}" style="padding:3px 10px;font-size:11.5px;" onclick="setGalCat('${{escapeHtml(c)}}')">${{escapeHtml(c)}}</button>`
+      ).join('');
+      const filtered = activeGalCat === '全部' ? list : list.filter(x => x.category === activeGalCat);
+      document.getElementById('gal-grid').innerHTML = filtered.map((item, i) => {{
+        const realIdx = list.indexOf(item);
+        return `
+          <div class="gal-item" onclick="pickGalleryPhoto(${{realIdx}})">
+            <img src="${{escapeHtml(item.url)}}" alt="${{escapeHtml(item.label)}}" loading="lazy" />
+            <div class="gal-item-meta">
+              <strong>${{escapeHtml(item.label)}}</strong>
+              <span>${{escapeHtml(item.license)}} · ${{escapeHtml(item.category)}}</span>
+            </div>
+          </div>
+        `;
+      }}).join('');
+    }}
+
+    function setGalCat(c) {{
+      activeGalCat = c;
+      renderGalleryModal();
+    }}
+
+    function pickGalleryPhoto(idx) {{
+      const item = (STUDIO.freeGallery || [])[idx];
+      if (!item) return;
+      if (pendingImgMode === 'browse' && !currentArticle) {{
+        copyPlainText(item.url, '已复制该免版权实拍图链接');
+        return;
+      }}
+      if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
+        applyGridCoverSwap(item.url, item.caption);
+        closeGalleryModal();
+        return;
+      }}
+      applyImageSourceToArticle(item.url, item.caption);
+      closeGalleryModal();
+    }}
+
+    function galUploadLocal() {{
+      if (pendingImgMode === 'gridCover') {{
+        document.getElementById('cover-only-input').click();
+        return;
+      }}
+      document.getElementById('img-file-input').click();
+      closeGalleryModal();
+    }}
+
+    function galApplyUrlInput() {{
+      const val = document.getElementById('gal-custom-url').value.trim();
+      if (!val) {{ showToast('请先粘贴图片 https:// 链接'); return; }}
+      if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
+        applyGridCoverSwap(val, '图片来源：免版权图库 / 自选配图');
+        closeGalleryModal();
+        return;
+      }}
+      applyImageSourceToArticle(val, '图片来源：免版权图库 / 自选配图');
+      closeGalleryModal();
+    }}
+
+    function applyImageSourceToArticle(srcUrl, captionText) {{
+      if (!currentArticle) return;
+      const root = document.getElementById('detail-content');
+      const rootSec = root.firstElementChild || root;
+      pushFmtHistory();
+      if (pendingImgMode === 'replace' && pendingImgTarget && pendingImgTarget.tagName === 'IMG' && root.contains(pendingImgTarget)) {{
+        pendingImgTarget.src = srcUrl;
+        updateImageCaption(pendingImgTarget, captionText);
+        showToast('已替换配图');
+      }} else {{
+        const block = buildInsertedImageBlock({{ dataUrl: srcUrl, ratio: '0.6666667', width: 1080 }}, captionText);
+        if (pendingImgMode === 'insertAfter' && pendingImgTarget && root.contains(pendingImgTarget)) {{
+          pendingImgTarget.insertAdjacentElement('afterend', block);
+        }} else {{
+          const firstEnding = Array.from(rootSec.children).find(el => el.innerHTML && el.innerHTML.includes('offer_header') || (el.querySelector && el.querySelector('svg')));
+          if (firstEnding) firstEnding.insertAdjacentElement('beforebegin', block);
+          else rootSec.appendChild(block);
+        }}
+        showToast('已插入新配图');
+      }}
+      persistCurrentEdit();
+    }}
 
     function compressImageFile(file) {{
       return new Promise((resolve, reject) => {{
@@ -1627,28 +2533,32 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
-    function buildInsertedImageBlock(info) {{
+    function buildInsertedImageBlock(info, customCaption) {{
+      const capTxt = escapeHtml(customCaption || '图片来源：海荔自选配图');
       const wrap = document.createElement('section');
+      wrap.setAttribute('data-hl-img-wrap', '1');
       if (currentStyle === 'editorial') {{
         wrap.setAttribute('style', 'padding: 6px 22px 20px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #8A8A8A; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— 图片来源：海荔配图（可点击修改）</p>`;
+        wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #8A8A8A; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— ${{capTxt}}</p>`;
       }} else {{
-        wrap.setAttribute('style', 'box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; margin-top: 12px; margin-bottom: 4px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: left; font-size: 12px; color: rgb(138, 138, 138); margin-bottom: 12px; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; box-sizing: border-box;">■（图片来源：海荔配图）</p></section><p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>`;
+        wrap.setAttribute('style', 'margin: 12px 0px 14px; box-sizing: border-box;');
+        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 5px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: left; font-size: 12px; color: rgb(138, 138, 138); box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">■（${{capTxt}}）</p></section>`;
       }}
       return wrap;
     }}
 
-    async function handleImageFiles(files, targetEl) {{
+    async function handleImageFiles(files, targetEl, explicitMode) {{
       if (!currentArticle) return;
       const imgFiles = Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/'));
       if (!imgFiles.length) {{
-        showToast('请拖入图片文件（JPG / PNG / WebP）');
+        showToast('请选择图片文件（JPG / PNG / WebP）');
         return;
       }}
       const root = document.getElementById('detail-content');
       const rootSec = root.firstElementChild || root;
-      const replaceTarget = (targetEl && targetEl.tagName === 'IMG' && root.contains(targetEl)) ? targetEl : null;
+      const validImgs = getReplaceableImages(root);
+      const isValidImg = targetEl && targetEl.tagName === 'IMG' && validImgs.includes(targetEl);
+      const replaceTarget = (explicitMode === 'replace' || (!explicitMode && isValidImg)) && isValidImg ? targetEl : null;
 
       let anchor = null;
       if (!replaceTarget && targetEl && root.contains(targetEl)) {{
@@ -1659,6 +2569,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         if (node && (node.parentElement === rootSec || node.parentElement === root)) anchor = node;
       }}
 
+      pushFmtHistory();
       for (let i = 0; i < imgFiles.length; i++) {{
         try {{
           const info = await compressImageFile(imgFiles[i]);
@@ -1666,9 +2577,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
             replaceTarget.src = info.dataUrl;
             replaceTarget.setAttribute('data-w', String(info.width));
             replaceTarget.setAttribute('data-ratio', String(info.ratio));
-            showToast(`已替换配图（约 ${{info.kb}} KB，已尝试保存本地）`);
+            updateImageCaption(replaceTarget, '图片来源：海荔配图');
+            showToast(`已替换配图（约 ${{info.kb}} KB，已自动保存）`);
           }} else {{
-            const block = buildInsertedImageBlock(info);
+            const block = buildInsertedImageBlock(info, '图片来源：海荔配图');
             if (anchor && anchor.parentElement) {{
               anchor.insertAdjacentElement('afterend', block);
               anchor = block;
@@ -1676,16 +2588,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
               rootSec.appendChild(block);
               anchor = block;
             }}
-            showToast(`已插入配图（约 ${{info.kb}} KB，可点编辑改图注）`);
+            showToast(`已插入本地配图（约 ${{info.kb}} KB）`);
           }}
           persistCurrentEdit();
         }} catch (err) {{
           showToast('图片处理失败：' + (err.message || err));
         }}
-      }}
-      const sub = document.getElementById('detail-sub');
-      if (sub && !sub.textContent.includes('已加载你的本地修改')) {{
-        sub.textContent = sub.textContent.replace(' · 复制时不含本标题栏', ' · 已加载你的本地修改 · 复制时不含本标题栏');
       }}
     }}
 
@@ -1714,9 +2622,31 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.getElementById('img-file-input').addEventListener('change', e => {{
       if (e.target.files && e.target.files.length) {{
-        handleImageFiles(e.target.files, null);
+        handleImageFiles(e.target.files, pendingImgTarget, pendingImgMode);
         e.target.value = '';
       }}
+    }});
+    document.getElementById('cover-only-input').addEventListener('change', async e => {{
+      if (e.target.files && e.target.files[0] && pendingGridArtId) {{
+        try {{
+          const info = await compressImageFile(e.target.files[0]);
+          applyGridCoverSwap(info.dataUrl, '图片来源：海荔配图');
+          closeGalleryModal();
+        }} catch (err) {{
+          showToast('封面图片读取失败');
+        }}
+        e.target.value = '';
+      }}
+    }});
+    document.addEventListener('paste', e => {{
+      if (!detailOverlay.classList.contains('open') || !currentArticle) return;
+      const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+      const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const file = imgItem.getAsFile();
+      if (!file) return;
+      e.preventDefault();
+      handleImageFiles([file], activeHoverImg, activeHoverImg ? 'replace' : 'append');
     }});
     document.getElementById('detail-content').addEventListener('input', () => {{
       if (!currentArticle || document.getElementById('detail-content').getAttribute('contenteditable') !== 'true') return;
@@ -1731,7 +2661,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.addEventListener('keydown', e => {{
       if (e.key === 'Escape') {{
-        if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
+        if (document.getElementById('gallery-modal').classList.contains('open')) closeGalleryModal();
+        else if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
         else if (document.getElementById('detail-overlay').classList.contains('open')) closeDetail();
       }}
     }});
@@ -2162,15 +3093,33 @@ def render_studio_html(data: dict[str, Any]) -> str:
           textDecorationThickness: '2px',
         }});
         showToast('已套用：海荔深蓝加粗 + 黄波浪');
+      }} else if (kind === 'mintbg') {{
+        applySpanStyle({{
+          backgroundColor: '#E2F4EE',
+          color: '#1E5B4C',
+          fontWeight: '700',
+          padding: '1px 5px',
+          borderRadius: '3px',
+        }});
+        showToast('已套用：薄荷绿柔底重点签');
+      }} else if (kind === 'burgundypill') {{
+        applySpanStyle({{
+          backgroundColor: '#7D2633',
+          color: '#FFFFFF',
+          fontWeight: '700',
+          padding: '1px 6px',
+          borderRadius: '3px',
+        }});
+        showToast('已套用：常春藤酒红反白签');
       }} else if (kind === 'goldbg') {{
         applySpanStyle({{
           backgroundColor: '#FDF0D8',
-          color: '#2C2C2C',
-          fontWeight: '600',
-          padding: '1px 4px',
-          borderRadius: '2px',
+          color: '#5C3D18',
+          fontWeight: '700',
+          padding: '1px 5px',
+          borderRadius: '3px',
         }});
-        showToast('已套用：期刊淡金底高亮');
+        showToast('已套用：淡金底高亮');
       }}
     }}
 

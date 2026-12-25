@@ -20,7 +20,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（CC0）"
     },
     {
       "type": "paragraph",
@@ -33,12 +33,18 @@
     {
       "type": "dark_callout",
       "kicker": "VISA WARNING · 政策风险提示",
-      "text": "英国内政部（Home Office）已经公开点名盯上了部分高校“借 MRes 绕开陪读限制”的异常扩招。**千万别为了钻签证空子去报排名靠后、刚临时拼凑出来的所谓研究型项目**，一旦合规收紧，最容易受牵连的就是这类擦边课程。"
+      "text": "英国内政部（Home Office）已经公开点名盯上了部分高校“借 MRes 绕开陪读限制”的异常扩招。**千万别为了钻签证空子去报排名靠后、刚临时拼凑出来的所谓研究型项目**，一旦合规收紧，最容易受牵连的就是这类擦边课程。",
+      "tone": "dark_forest"
     },
     {
       "type": "section_header",
       "number": "02",
       "title": "抛开签证不谈，MRes 和普通 MSc 读起来根本是两码事"
+    },
+    {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Peter (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -60,7 +66,8 @@
         "只上两三门研究方法课，近三分之二学分全押在一篇大论文上",
         "没有老师天天催进度，全靠自己啃文献、跑实验、约导师汇报",
         "适合目标明确要申 PhD 博士、进高校科研岗或企业核心研发的人"
-      ]
+      ],
+      "tone": "mint"
     },
     {
       "type": "paragraph",
@@ -88,7 +95,8 @@
           "q": "2027 年以后 PSW 缩成 18 个月了，想留英工作选哪个更划算？",
           "a": "18 个月找正式工签（Skilled Worker）确实比以前紧迫得多。打算进投行、咨询、快消或科技公司管培生的，**MSc 的秋招时间线和职业中心辅导更成熟**；打算走生物医药、人工智能算法或直接留英读博（读完博仍有 3 年 PSW）的，优质 MRes 才是好跳板。"
         }
-      ]
+      ],
+      "tone": "sage"
     },
     {
       "type": "checklist_box",
@@ -97,7 +105,8 @@
         "**查学分构成**：看清独立研究课题占总学分的比例（通常是 120/180 学分），确认自己扛得住大半年独自写长论文的寂寞。",
         "**查带教导师名单**：翻翻系里导师近两年的课题和发表记录，别去那种连固定指导老师都分不过来的扩招大班。",
         "**查往届升博比例**：真奔着 PhD 去的，直接发邮件问院系往届 MRes 毕业生留本校或去其他名校读博的真实比例。"
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "paragraph",
@@ -109,5 +118,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "emerald",
+  "eyebrow": "英国 HESA 数据与签证新规 · 硕博选型",
+  "opening_style": "left_bar_note",
+  "header_style": "top_rule_center",
+  "emphasis_style": "tinted_bg",
+  "cta_style": "warm_pill"
 }

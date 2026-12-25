@@ -15,7 +15,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
     },
     {
       "type": "stat_cards",
@@ -37,6 +37,11 @@
           "label": "2027 QS 亚洲排名",
           "note": "连续两年蝉联第一"
         }
+      ],
+      "item_tones": [
+        "rose",
+        "amber",
+        "cream"
       ]
     },
     {
@@ -55,12 +60,18 @@
     {
       "type": "dark_callout",
       "kicker": "COUNSELOR NOTE · 顾问提醒",
-      "text": "学校富不富、排第 10 还是第 11，决定了你简历能不能过第一轮机筛；**但这一年下来你是长了真本事还是只去港岛租了十个月房子，全看你自己怎么用这块跳板**。"
+      "text": "学校富不富、排第 10 还是第 11，决定了你简历能不能过第一轮机筛；**但这一年下来你是长了真本事还是只去港岛租了十个月房子，全看你自己怎么用这块跳板**。",
+      "tone": "dark_burgundy"
     },
     {
       "type": "section_header",
       "number": "02",
       "title": "比起冲不冲得进前十，内地家庭真正在意的是这三件事"
+    },
+    {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
     },
     {
       "type": "paragraph",
@@ -86,12 +97,14 @@
           "title": "老牌强项学科底子确实厚，不靠榜单充门面",
           "desc": "港大的牙医学常年全球前三，教育学、建筑、法学、土木、金融与数据科学在亚洲也是实打实的招牌，**选对强势院系比盯着综合排名涨跌靠谱得多**。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "label_card",
       "label": "交留位费前一定要核对的事",
-      "text": "港校这两年陆续在深圳、上海等地设了跨境教研基地或合作项目。拿到录取别光看抬头，务必核实**上课地点在香港本部还是内地基地、毕业证样式以及教育部留服中心认证口径**，确认清楚再刷那笔大几万港币的留位费。"
+      "text": "港校这两年陆续在深圳、上海等地设了跨境教研基地或合作项目。拿到录取别光看抬头，务必核实**上课地点在香港本部还是内地基地、毕业证样式以及教育部留服中心认证口径**，确认清楚再刷那笔大几万港币的留位费。",
+      "tone": "amber"
     },
     {
       "type": "section_header",
@@ -124,7 +137,8 @@
           "抱怨一年制太水太赶，错过秋招又错过春招",
           "左手内地大厂录用，右手香港本地 Offer 从容二选一"
         ]
-      ]
+      ],
+      "tone": "rose"
     },
     {
       "type": "paragraph",
@@ -136,5 +150,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "burgundy",
+  "eyebrow": "港校财报与就业账 · 2026/27 选校参照",
+  "opening_style": "left_bar_note",
+  "header_style": "big_num_overlap",
+  "emphasis_style": "solid_underline",
+  "cta_style": "framed_card"
 }

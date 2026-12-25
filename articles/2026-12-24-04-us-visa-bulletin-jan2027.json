@@ -14,7 +14,7 @@
     {
       "type": "stat_cards",
       "heading": "2027 年 1 月中国大陆职业移民表 A 核心变动",
-      "theme": "navy",
+      "theme": "light",
       "items": [
         {
           "value": "+17个月",
@@ -31,6 +31,11 @@
           "label": "EB-5 预留签证类别",
           "note": "表A与表B均 Current"
         }
+      ],
+      "item_tones": [
+        "peach",
+        "amber",
+        "mint"
       ]
     },
     {
@@ -69,7 +74,8 @@
           "Current（乡村/高失业区无排期）",
           "Current（维持可双递交）"
         ]
-      ]
+      ],
+      "tone": "sand"
     },
     {
       "type": "paragraph",
@@ -86,7 +92,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Architect of the Capitol / Wikimedia Commons（Public domain）"
     },
     {
       "type": "paragraph",
@@ -98,12 +104,18 @@
     {
       "type": "quote_box",
       "lead": "再看一眼表上的“快慢倒挂”。",
-      "text": "眼下 **EB-3 技术类表 A（2023 年 6 月）反倒比要求硕士或更高学位的 EB-2（2022 年 4 月）快了一年零两个月**。以前出现这种倒挂时，不少办了 EB-2 的人会扎堆办“降级”去抢 EB-3 跑道，结果没过半年又把 EB-3 挤慢了——要不要动，一定让专业律师结合雇主意愿评估。"
+      "text": "眼下 **EB-3 技术类表 A（2023 年 6 月）反倒比要求硕士或更高学位的 EB-2（2022 年 4 月）快了一年零两个月**。以前出现这种倒挂时，不少办了 EB-2 的人会扎堆办“降级”去抢 EB-3 跑道，结果没过半年又把 EB-3 挤慢了——要不要动，一定让专业律师结合雇主意愿评估。",
+      "tone": "peach"
     },
     {
       "type": "section_header",
       "number": "03",
       "title": "孩子还在规划留学的家庭，现在该做什么准备？"
+    },
+    {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Ajay Suresh from New York, NY, USA (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -130,12 +142,14 @@
           "title": "打算靠家里资金提前解决身份的家庭：别为了免排期忽视项目安全",
           "desc": "EB-5 乡村和高失业区预留签证目前虽然还是无排期（允许在美同步递 I-526E 和 I-485 拿工卡与回美纸），但**商业项目能不能真创造足够就业、本金能不能安全退回，永远比省两年排期重要得多**。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "label_card",
       "label": "信息口径与免责说明",
-      "text": "文中日期核对自美国国务院 2027 年 1 月 Visa Bulletin 官方发布，境内递件标准请以 USCIS 官网每月更新为准；本文仅作留学选校与职业衔接参考，具体移民办理请咨询持牌移民律师。"
+      "text": "文中日期核对自美国国务院 2027 年 1 月 Visa Bulletin 官方发布，境内递件标准请以 USCIS 官网每月更新为准；本文仅作留学选校与职业衔接参考，具体移民办理请咨询持牌移民律师。",
+      "tone": "amber"
     },
     {
       "type": "paragraph",
@@ -147,5 +161,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "slate_coral",
+  "eyebrow": "美国国务院 2027 年 1 月排期 · 留美身份线",
+  "opening_style": "dark_banner",
+  "header_style": "side_bracket",
+  "emphasis_style": "dashed_accent",
+  "cta_style": "framed_card"
 }

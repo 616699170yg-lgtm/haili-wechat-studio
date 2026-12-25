@@ -20,7 +20,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
     },
     {
       "type": "paragraph",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "type": "numbered_cards",
+      "type": "grid_cards",
       "heading": "按初试分数提前排好的三条路",
       "items": [
         {
@@ -60,6 +60,12 @@
           "title": "单科没过或差距明显：果断转战春招或当年 9 月海外入学",
           "desc": "==别在最疲惫的时候硬逼自己二战==。只要本科均分还过得去，1–3 月补申英澳及部分港新项目，今年秋天照样能准时去读硕士。"
         }
+      ],
+      "item_tones": [
+        "cream",
+        "amber",
+        "peach",
+        "mint"
       ]
     },
     {
@@ -70,7 +76,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons · Photo by Radosław Botev (CC BY 3.0 pl)"
     },
     {
       "type": "paragraph",
@@ -84,7 +90,8 @@
     {
       "type": "label_card",
       "label": "千万别白扔了你现在的英语状态",
-      "text": "刚考完研的同学，单词量和长难句拆解能力正处在巅峰。歇上四五天，**花四周时间补一下听力和口语套路去考雅思**，很多人一次就能考到 6.5 甚至 7.0；要是拖到四五月忘光了再捡，得花双倍力气。"
+      "text": "刚考完研的同学，单词量和长难句拆解能力正处在巅峰。歇上四五天，**花四周时间补一下听力和口语套路去考雅思**，很多人一次就能考到 6.5 甚至 7.0；要是拖到四五月忘光了再捡，得花双倍力气。",
+      "tone": "peach"
     },
     {
       "type": "section_header",
@@ -122,7 +129,8 @@
           "title": "对比手头真 Offer 做选择",
           "desc": "用达标语言成绩换好无条件录取、办签证，九月安安心心和同届同学一起读研开学。"
         }
-      ]
+      ],
+      "tone": "amber"
     },
     {
       "type": "paragraph",
@@ -134,5 +142,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "walnut",
+  "eyebrow": "27 考研查分窗口 · 寒假补救时间表",
+  "opening_style": "double_frame",
+  "header_style": "folder_tab",
+  "emphasis_style": "tinted_bg",
+  "cta_style": "warm_pill"
 }

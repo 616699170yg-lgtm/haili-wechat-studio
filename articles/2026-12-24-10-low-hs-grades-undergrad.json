@@ -27,7 +27,8 @@
     {
       "type": "quote_box",
       "lead": "什么孩子最适合换条路走？",
-      "text": "平时态度端正、对某一两门课或动手做的事挺来劲，**只是在高考六科均衡刷题里总吃亏的孩子**。给他们换一套按平时作业、课堂参与和专业兴趣算分的尺子，往往大一第一学期成绩就能蹿上来。"
+      "text": "平时态度端正、对某一两门课或动手做的事挺来劲，**只是在高考六科均衡刷题里总吃亏的孩子**。给他们换一套按平时作业、课堂参与和专业兴趣算分的尺子，往往大一第一学期成绩就能蹿上来。",
+      "tone": "sage"
     },
     {
       "type": "section_header",
@@ -37,7 +38,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
     },
     {
       "type": "paragraph",
@@ -48,7 +49,7 @@
     {
       "type": "stat_cards",
       "heading": "加州社区大学（CCC）转入 UC 加州大学官方实测数据",
-      "theme": "navy",
+      "theme": "light",
       "items": [
         {
           "value": "75%–77%",
@@ -65,6 +66,11 @@
           "label": "伯克利 / UCLA 转学率",
           "note": "大一直申仅个位数"
         }
+      ],
+      "item_tones": [
+        "sage",
+        "amber",
+        "cream"
       ]
     },
     {
@@ -77,12 +83,18 @@
     {
       "type": "label_card",
       "label": "走 2+2 转学唯一不能马虎的事",
-      "text": "进校第一学期就得照着加州官方学分对接网（**ASSIST.org**）一门门排课，别乱选不能转学分的凑数课；同时避开极度拥挤的纯计算机直录限制专业，挑统计、数据、经济、应用数学或工程相关方向胜率更高。"
+      "text": "进校第一学期就得照着加州官方学分对接网（**ASSIST.org**）一门门排课，别乱选不能转学分的凑数课；同时避开极度拥挤的纯计算机直录限制专业，挑统计、数据、经济、应用数学或工程相关方向胜率更高。",
+      "tone": "amber"
     },
     {
       "type": "section_header",
       "number": "03",
       "title": "不去美国的话，英澳加还有这三条踏实的过渡台阶"
+    },
+    {
+      "type": "image",
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by b r e n t (CC BY 2.0)"
     },
     {
       "type": "numbered_cards",
@@ -102,7 +114,8 @@
           "title": "加拿大 / 美国的带薪实习（Co-op）应用强校：不拼纯学术，直接拼就业",
           "desc": "像加拿大滑铁卢、西蒙菲莎，或者美国东北大学这类 Co-op 体系极成熟的学校，大二开始学校就安排学生进当地企业做半年全职带薪实习、半年上课。对不爱死啃理论、动手能力强的孩子，毕业简历比纯理论名校还好找工作。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "section_header",
@@ -133,7 +146,8 @@
           "title": "进新平台补一段实习或跳申更高一档硕士",
           "desc": "就算本科起点在全美五六十名或澳八大、英前百，只要本科后两年均分漂亮，**申硕士时照样能再跳进英港美前二十名校**。"
         }
-      ]
+      ],
+      "tone": "sand"
     },
     {
       "type": "checklist_box",
@@ -142,7 +156,8 @@
         "**别病急乱投医签保录或野鸡学院**：凡是承诺“不用上课不用考试保进前三十”的全是坑，正规阶梯路径靠的是规则公开的预科和转学学分协议。",
         "**顺着孩子的长处选专业**：数学吃力就别硬塞进纯金融工程或计算机，传媒传播、商业分析应用、用户体验设计、体育管理、供应链或酒店管理照样能走出好出路。",
         "**头一年多陪着盯选课与生活适应**：十八岁刚离家那半年最关键，每两周固定视频聊聊天、看看课程进度表，顺过头半年后面就稳了。"
-      ]
+      ],
+      "tone": "sage"
     },
     {
       "type": "paragraph",
@@ -154,5 +169,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "olive",
+  "eyebrow": "本科弯道爬坡指南 · 加州 TAG 与国际大一",
+  "opening_style": "minimal_drop",
+  "header_style": "folder_tab",
+  "emphasis_style": "dashed_accent",
+  "cta_style": "warm_pill"
 }

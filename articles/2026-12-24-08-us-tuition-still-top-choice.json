@@ -31,6 +31,11 @@
           "label": "公立两年制社区大学",
           "note": "州内标价 · 国际生略高"
         }
+      ],
+      "item_tones": [
+        "peach",
+        "amber",
+        "sage"
       ]
     },
     {
@@ -47,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons · Photo by Steve Jurvetson from Menlo Park, USA (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -64,8 +69,8 @@
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/5e5e3843a04c967eb62f0d3730ab5c19-sz_186517.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons · Photo by Matt Brown (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -89,7 +94,8 @@
     {
       "type": "quote_box",
       "lead": "就算将来百分百要回国接班或发展。",
-      "text": "在海外头部团队里完整跟过两轮产品上线、独立做过英文汇报的年轻人，**回国进外企、出海大厂或者自己带团队，眼界和底气都会稳一大截**。"
+      "text": "在海外头部团队里完整跟过两轮产品上线、独立做过英文汇报的年轻人，**回国进外企、出海大厂或者自己带团队，眼界和底气都会稳一大截**。",
+      "tone": "cream"
     },
     {
       "type": "section_header",
@@ -109,7 +115,8 @@
         "**瞄准高性价比公立旗舰大学**：像普渡大学（学费多年冻结在较低水平）、佐治亚理工、威斯康星麦迪逊、北卡教堂山、佛罗里达大学等，外州学费普遍在 **3 万至 4.2 万美元**区间，工科与商科实力却丝毫不输高价私校。",
         "**善用文理学院与私校的优绩奖学金（Merit Scholarship）**：不少前 30–50 的文理学院和综合性大学为了抢高分国际生，不需要你哭穷审家产，直接按成绩单发每年 **1.5 万到 3 万美元**不等的奖学金。",
         "**加州或华盛顿州“社区大学 2+2 转学”**：前两年每年学费仅一万多美元，大三按官方协议转入 UC 加州大学分校，拿一模一样的名校学士学位，四年省下近百万人民币。"
-      ]
+      ],
+      "tone": "sage"
     },
     {
       "type": "section_header",
@@ -130,7 +137,8 @@
         "家庭预留了 200 万+ 教育金，不伤及日常现金流与养老",
         "孩子好奇心广、喜欢跨学科，需要大一大二试错找方向",
         "目标瞄准 AI、芯片、生医、设计或希望毕业留美工作几年"
-      ]
+      ],
+      "tone": "amber"
     },
     {
       "type": "paragraph",
@@ -142,5 +150,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "terracotta",
+  "eyebrow": "College Board 学费账单 · 美本底层价值",
+  "opening_style": "top_ribbon_box",
+  "header_style": "pill_badge",
+  "emphasis_style": "solid_underline",
+  "cta_style": "warm_pill"
 }

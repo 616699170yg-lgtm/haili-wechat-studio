@@ -31,6 +31,11 @@
           "label": "藤校与顶尖私校录取率",
           "note": "大一招生名额并未扩招"
         }
+      ],
+      "item_tones": [
+        "rose",
+        "amber",
+        "sand"
       ]
     },
     {
@@ -47,7 +52,7 @@
     {
       "type": "image",
       "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "caption": "图片来源：Wikimedia Commons · Photo by Nina R from Africa (CC BY 2.0)"
     },
     {
       "type": "paragraph",
@@ -74,7 +79,8 @@
         "**本季（2026–2027）已强制要求提交标化**：哈佛、耶鲁、达特茅斯、MIT、斯坦福、布朗、康奈尔、宾夕法尼亚大学。",
         "**已官宣下一季（2027–2028）恢复强制提交**：普林斯顿大学、哥伦比亚大学（至此八大藤校全部回归标化）。",
         "**对仍保留 Optional 的前 30–50 大学**：美国各高中平时给分普遍偏松（GPA 通胀严重），**国际生手里有一份过硬的 SAT/ACT，依然是让招生官放心你学术底子最直接的凭证**。"
-      ]
+      ],
+      "tone": "amber"
     },
     {
       "type": "section_header",
@@ -91,7 +97,8 @@
     {
       "type": "dark_callout",
       "kicker": "ADMISSIONS REALITY · 选校经验",
-      "text": "ED 这张唯一绑定卡最怕两种用法：一种是明知差太远还硬拿去赌哈耶普斯，白白浪费早申窗口；另一种是过于保守随手绑了保底校，录了又后悔。**放在孩子实力够一够正好能摸到、且早申录取率明显高于常规轮的前 15–35 名校，性价比最高**。"
+      "text": "ED 这张唯一绑定卡最怕两种用法：一种是明知差太远还硬拿去赌哈耶普斯，白白浪费早申窗口；另一种是过于保守随手绑了保底校，录了又后悔。**放在孩子实力够一够正好能摸到、且早申录取率明显高于常规轮的前 15–35 名校，性价比最高**。",
+      "tone": "dark_burgundy"
     },
     {
       "type": "section_header",
@@ -110,12 +117,13 @@
           "q": "既然很多美国大学缺经费，全额自费是不是就能降分录取？",
           "a": "在排名六七十以后的学校，不申奖确实顺畅不少；但前 30 名校里**愿意全额付学费的全球富裕家庭早就超额几倍了**，成绩和个人经历没特点，全额自费一样过不了初审。"
         }
-      ]
+      ],
+      "tone": "cream"
     },
     {
       "type": "image",
-      "src": "https://img.xiumi.us/xmi/ua/3alkz/i/35c7f13e7aba6bf7d71fbde34e29297e-sz_145447.jpg",
-      "caption": "图片来源：海荔原创配图（AI 辅助生成）"
+      "src": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg",
+      "caption": "图片来源：Wikimedia Commons 免版权实拍（Public domain）"
     },
     {
       "type": "section_header",
@@ -143,7 +151,8 @@
         "高二暑假前搞定标化，把 ED1/EA 早申窗口用足",
         "综合名校、公立工科强校与优质文理学院拉开梯度",
         "选校阶段逐一查清目标专业的直录与校内转系细则"
-      ]
+      ],
+      "tone": "peach"
     },
     {
       "type": "paragraph",
@@ -155,5 +164,11 @@
       "type": "cta_line",
       "text": "欢迎大家咨询海荔高端留学~"
     }
-  ]
+  ],
+  "theme": "crimson",
+  "eyebrow": "Common App 早申实据 · 美本规划避坑",
+  "opening_style": "minimal_drop",
+  "header_style": "circle_num",
+  "emphasis_style": "marker_sweep",
+  "cta_style": "wavy_line"
 }
