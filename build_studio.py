@@ -640,6 +640,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       padding: 8px 16px 7px;
     }}
     .fmt-bar.open {{ display: block; }}
+    .fmt-compact {{ display: none; }}
     .fmt-inner {{
       max-width: 1120px;
       margin: 0 auto;
@@ -734,9 +735,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
       border: 1px solid #E2DDD3;
       font-size: 11px;
       color: var(--navy);
-    }}
-    @media (max-width: 600px) {{
-      .fmt-bar {{ position: static; }}
     }}
     #detail-edit-btn {{
       padding: 9px 18px;
@@ -1093,10 +1091,33 @@ def render_studio_html(data: dict[str, Any]) -> str:
       .fmt-bar {{ max-height: 32vh; overflow-y: auto; }}
     }}
     @media (max-width: 600px), (max-height: 480px) {{
-      .detail-bar, .fmt-bar {{ position: static; }}
+      .detail-bar {{ position: static; }}
+      .fmt-bar {{ max-height: none; overflow: visible; padding: 4px 8px; }}
+      .fmt-compact {{ display: flex; align-items: center; gap: 6px; }}
+      .fmt-compact .fmt-btn {{ height: 36px; min-width: 36px; }}
+      #fmt-toggle {{ margin-left: auto; }}
+      #fmt-toggle[aria-expanded="false"] .fmt-open-label,
+      #fmt-toggle[aria-expanded="true"] .fmt-close-label {{ display: inline; }}
+      #fmt-toggle[aria-expanded="true"] .fmt-open-label,
+      #fmt-toggle[aria-expanded="false"] .fmt-close-label {{ display: none; }}
+      .fmt-bar .fmt-inner {{ display: none; }}
+      .fmt-bar[data-expanded="true"] .fmt-inner {{
+        display: flex;
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        background: #FFFFFF;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 6px 12px rgba(30, 46, 79, 0.12);
+        max-height: 34vh;
+        max-height: 34dvh;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        padding: 8px;
+      }}
     }}
     @media (max-width: 600px) {{
-      .detail-bar, .theme-strip, .fmt-bar {{ padding: 8px; }}
+      .detail-bar, .theme-strip {{ padding: 8px; }}
       .detail-bar .btn, .seg button {{ padding: 6px 7px; font-size: 12px; }}
       .detail-left, .detail-right {{ gap: 5px; }}
       .modal-backdrop {{ padding: 10px; }}
@@ -1192,11 +1213,18 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
     </div>
 
-    <div class="fmt-bar" id="fmt-bar" aria-label="文字格式工具栏">
-      <div class="fmt-inner">
+    <div class="fmt-bar" id="fmt-bar" aria-label="文字格式工具栏" data-expanded="false">
+      <div class="fmt-compact">
+        <button type="button" class="fmt-btn" aria-label="撤销" onmousedown="event.preventDefault()" onclick="execFmt('undo')">↩</button>
+        <button type="button" class="fmt-btn" aria-label="重做" onmousedown="event.preventDefault()" onclick="execFmt('redo')">↪</button>
+        <button type="button" class="fmt-btn" id="fmt-toggle" aria-controls="fmt-panel" aria-expanded="false" onmousedown="event.preventDefault()" onclick="toggleCompactFmt()">
+          <span class="fmt-open-label">文字格式 ▾</span><span class="fmt-close-label">收起格式 ▴</span>
+        </button>
+      </div>
+      <div class="fmt-inner" id="fmt-panel">
         <div class="fmt-row">
-          <button class="fmt-btn" title="撤销" onmousedown="event.preventDefault(); execFmt('undo')">↩</button>
-          <button class="fmt-btn" title="重做" onmousedown="event.preventDefault(); execFmt('redo')">↪</button>
+          <button class="fmt-btn" title="撤销" onmousedown="event.preventDefault()" onclick="execFmt('undo')">↩</button>
+          <button class="fmt-btn" title="重做" onmousedown="event.preventDefault()" onclick="execFmt('redo')">↪</button>
           <span class="fmt-sep"></span>
 
           <select id="fmt-font" class="fmt-sel" title="字体" onchange="applyFont(this.value)">
@@ -1223,36 +1251,36 @@ def render_studio_html(data: dict[str, Any]) -> str:
           </select>
 
           <span class="fmt-sep"></span>
-          <button class="fmt-btn" id="btn-bold" title="加粗" onmousedown="event.preventDefault(); execFmt('bold')"><strong>B</strong></button>
-          <button class="fmt-btn" id="btn-italic" title="斜体" onmousedown="event.preventDefault(); execFmt('italic')"><em>I</em></button>
-          <button class="fmt-btn" id="btn-underline" title="下划线" onmousedown="event.preventDefault(); execFmt('underline')"><u>U</u></button>
-          <button class="fmt-btn" id="btn-strike" title="删除线" onmousedown="event.preventDefault(); execFmt('strikeThrough')"><s>S</s></button>
+          <button class="fmt-btn" id="btn-bold" title="加粗" onmousedown="event.preventDefault()" onclick="execFmt('bold')"><strong>B</strong></button>
+          <button class="fmt-btn" id="btn-italic" title="斜体" onmousedown="event.preventDefault()" onclick="execFmt('italic')"><em>I</em></button>
+          <button class="fmt-btn" id="btn-underline" title="下划线" onmousedown="event.preventDefault()" onclick="execFmt('underline')"><u>U</u></button>
+          <button class="fmt-btn" id="btn-strike" title="删除线" onmousedown="event.preventDefault()" onclick="execFmt('strikeThrough')"><s>S</s></button>
 
           <span class="fmt-sep"></span>
-          <button class="fmt-btn" id="btn-hl-dash" title="深蓝加粗 + 黄虚线" onmousedown="event.preventDefault(); applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
-          <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 薄荷底" onmousedown="event.preventDefault(); applyPreset('mintbg')" style="background:#E2F4EE;color:#32436F;font-weight:700;">薄荷签</button>
-          <button class="fmt-btn" id="btn-hl-gold" title="海荔深蓝加粗 + 淡金底" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#32436F;font-weight:700;">淡金底</button>
-          <button class="fmt-btn" title="海荔深蓝加粗 + 樱粉底" onmousedown="event.preventDefault(); applyPreset('pinkbg')" style="background:#FCE8EB;color:#32436F;font-weight:700;">樱粉签</button>
+          <button class="fmt-btn" id="btn-hl-dash" title="深蓝加粗 + 黄虚线" onmousedown="event.preventDefault()" onclick="applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
+          <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 薄荷底" onmousedown="event.preventDefault()" onclick="applyPreset('mintbg')" style="background:#E2F4EE;color:#32436F;font-weight:700;">薄荷签</button>
+          <button class="fmt-btn" id="btn-hl-gold" title="海荔深蓝加粗 + 淡金底" onmousedown="event.preventDefault()" onclick="applyPreset('goldbg')" style="background:#FDF0D8;color:#32436F;font-weight:700;">淡金底</button>
+          <button class="fmt-btn" title="海荔深蓝加粗 + 樱粉底" onmousedown="event.preventDefault()" onclick="applyPreset('pinkbg')" style="background:#FCE8EB;color:#32436F;font-weight:700;">樱粉签</button>
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">字色</span>
-          <button class="fmt-swatch" style="background:#000000" data-ink="#000000" title="黑色 #000000" aria-label="黑色" onmousedown="event.preventDefault(); applyColor(this.dataset.ink)"></button>
-          <button class="fmt-swatch" style="background:#32436F" data-ink="#32436F" title="海荔深蓝 #32436F" aria-label="海荔深蓝" onmousedown="event.preventDefault(); applyColor(this.dataset.ink)"></button>
+          <button class="fmt-swatch" style="background:#000000" data-ink="#000000" title="黑色 #000000" aria-label="黑色" onmousedown="event.preventDefault()" onclick="applyColor(this.dataset.ink)"></button>
+          <button class="fmt-swatch" style="background:#32436F" data-ink="#32436F" title="海荔深蓝 #32436F" aria-label="海荔深蓝" onmousedown="event.preventDefault()" onclick="applyColor(this.dataset.ink)"></button>
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">底色</span>
-          <button class="fmt-swatch" style="background:#FDF0D8" title="淡金底 #FDF0D8" onmousedown="event.preventDefault(); applyBg('#FDF0D8')"></button>
-          <button class="fmt-swatch" style="background:#FFF1B8" title="荧光暖黄 #FFF1B8" onmousedown="event.preventDefault(); applyBg('#FFF1B8')"></button>
-          <button class="fmt-swatch" style="background:#E2F4EE" title="薄荷绿底 #E2F4EE" onmousedown="event.preventDefault(); applyBg('#E2F4EE')"></button>
-          <button class="fmt-swatch" style="background:#E8F2DF" title="茶豆绿底 #E8F2DF" onmousedown="event.preventDefault(); applyBg('#E8F2DF')"></button>
-          <button class="fmt-swatch" style="background:#FDE8DC" title="珊瑚暖杏 #FDE8DC" onmousedown="event.preventDefault(); applyBg('#FDE8DC')"></button>
-          <button class="fmt-swatch" style="background:#FCE8EB" title="樱砂浅粉 #FCE8EB" onmousedown="event.preventDefault(); applyBg('#FCE8EB')"></button>
-          <button class="fmt-swatch" style="background:#E0F2F7" title="清爽冰青 #E0F2F7" onmousedown="event.preventDefault(); applyBg('#E0F2F7')"></button>
-          <button class="fmt-swatch" style="background:#EFE8FA" title="丁香浅紫 #EFE8FA" onmousedown="event.preventDefault(); applyBg('#EFE8FA')"></button>
-          <button class="fmt-swatch" style="background:#F5EFE4" title="暖米羊皮纸 #F5EFE4" onmousedown="event.preventDefault(); applyBg('#F5EFE4')"></button>
-          <button class="fmt-swatch" style="background:#EAEFF8" title="雾蓝浅底 #EAEFF8" onmousedown="event.preventDefault(); applyBg('#EAEFF8')"></button>
+          <button class="fmt-swatch" style="background:#FDF0D8" title="淡金底 #FDF0D8" onmousedown="event.preventDefault()" onclick="applyBg('#FDF0D8')"></button>
+          <button class="fmt-swatch" style="background:#FFF1B8" title="荧光暖黄 #FFF1B8" onmousedown="event.preventDefault()" onclick="applyBg('#FFF1B8')"></button>
+          <button class="fmt-swatch" style="background:#E2F4EE" title="薄荷绿底 #E2F4EE" onmousedown="event.preventDefault()" onclick="applyBg('#E2F4EE')"></button>
+          <button class="fmt-swatch" style="background:#E8F2DF" title="茶豆绿底 #E8F2DF" onmousedown="event.preventDefault()" onclick="applyBg('#E8F2DF')"></button>
+          <button class="fmt-swatch" style="background:#FDE8DC" title="珊瑚暖杏 #FDE8DC" onmousedown="event.preventDefault()" onclick="applyBg('#FDE8DC')"></button>
+          <button class="fmt-swatch" style="background:#FCE8EB" title="樱砂浅粉 #FCE8EB" onmousedown="event.preventDefault()" onclick="applyBg('#FCE8EB')"></button>
+          <button class="fmt-swatch" style="background:#E0F2F7" title="清爽冰青 #E0F2F7" onmousedown="event.preventDefault()" onclick="applyBg('#E0F2F7')"></button>
+          <button class="fmt-swatch" style="background:#EFE8FA" title="丁香浅紫 #EFE8FA" onmousedown="event.preventDefault()" onclick="applyBg('#EFE8FA')"></button>
+          <button class="fmt-swatch" style="background:#F5EFE4" title="暖米羊皮纸 #F5EFE4" onmousedown="event.preventDefault()" onclick="applyBg('#F5EFE4')"></button>
+          <button class="fmt-swatch" style="background:#EAEFF8" title="雾蓝浅底 #EAEFF8" onmousedown="event.preventDefault()" onclick="applyBg('#EAEFF8')"></button>
           <input type="color" id="fmt-bg-pick" class="fmt-color-pick" value="#FDF0D8" title="自定义文字底色，深色会自动调浅" onfocus="pushFmtHistory()" oninput="applyBg(this.value)" />
-          <button class="fmt-btn" title="清除背景底色" onmousedown="event.preventDefault(); applyBg('transparent')">无底</button>
+          <button class="fmt-btn" title="清除背景底色" onmousedown="event.preventDefault()" onclick="applyBg('transparent')">无底</button>
 
           <span class="fmt-sep"></span>
           <select id="fmt-ls" class="fmt-sel" title="段落字间距" onchange="applyBlockProp('letterSpacing', this.value)">
@@ -1273,13 +1301,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
           </select>
 
           <span class="fmt-sep"></span>
-          <button class="fmt-btn" id="btn-align-left" title="左对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','left')">左</button>
-          <button class="fmt-btn" id="btn-align-center" title="居中" onmousedown="event.preventDefault(); applyBlockProp('textAlign','center')">中</button>
-          <button class="fmt-btn" id="btn-align-right" title="右对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','right')">右</button>
-          <button class="fmt-btn" id="btn-align-justify" title="两端对齐" onmousedown="event.preventDefault(); applyBlockProp('textAlign','justify')">齐</button>
+          <button class="fmt-btn" id="btn-align-left" title="左对齐" onmousedown="event.preventDefault()" onclick="applyBlockProp('textAlign','left')">左</button>
+          <button class="fmt-btn" id="btn-align-center" title="居中" onmousedown="event.preventDefault()" onclick="applyBlockProp('textAlign','center')">中</button>
+          <button class="fmt-btn" id="btn-align-right" title="右对齐" onmousedown="event.preventDefault()" onclick="applyBlockProp('textAlign','right')">右</button>
+          <button class="fmt-btn" id="btn-align-justify" title="两端对齐" onmousedown="event.preventDefault()" onclick="applyBlockProp('textAlign','justify')">齐</button>
 
           <span class="fmt-sep"></span>
-          <button class="fmt-btn" title="清除选中文字格式" onmousedown="event.preventDefault(); clearInlineFormat()">清除格式</button>
+          <button class="fmt-btn" title="清除选中文字格式" onmousedown="event.preventDefault()" onclick="clearInlineFormat()">清除格式</button>
         </div>
 
         <div class="fmt-readout" id="fmt-readout">
@@ -2023,6 +2051,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       savedSnapshot = getCleanDetailHtml();
       uneditedSnapshot = saved ? null : savedSnapshot;
       resetFmtHistory(savedSnapshot);
+      setCompactFmt(false);
       updateDraftStatus(false);
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
@@ -2068,6 +2097,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
       btn.classList.toggle('editing-on', !editing);
       fmtBar.classList.toggle('open', !editing);
+      if (editing) setCompactFmt(false);
       if (!editing) {{
         syncFmtBarTop();
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
@@ -2983,7 +3013,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (e.key === 'Escape') {{
         if (document.getElementById('gallery-modal').classList.contains('open')) closeGalleryModal();
         else if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
-        else if (document.getElementById('detail-overlay').classList.contains('open')) closeDetail();
+        else if (document.getElementById('fmt-bar').classList.contains('open') &&
+            document.getElementById('fmt-toggle').offsetWidth &&
+            document.getElementById('fmt-toggle').getAttribute('aria-expanded') === 'true') {{
+          const inPanel = document.getElementById('fmt-panel').contains(document.activeElement);
+          setCompactFmt(false);
+          if (inPanel) document.getElementById('fmt-toggle').focus({{preventScroll: true}});
+        }} else if (document.getElementById('detail-overlay').classList.contains('open')) closeDetail();
       }}
     }});
 
@@ -3013,13 +3049,29 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return m[1] === undefined || parseFloat(m[1]) > 0.01;
     }}
 
+    function setCompactFmt(expanded) {{
+      document.getElementById('fmt-bar').dataset.expanded = String(expanded);
+      document.getElementById('fmt-toggle').setAttribute('aria-expanded', String(expanded));
+      syncFmtBarTop();
+    }}
+
+    function toggleCompactFmt() {{
+      saveSelectionIfInside();
+      const expanded = document.getElementById('fmt-toggle').getAttribute('aria-expanded') === 'true';
+      setCompactFmt(!expanded);
+      if (!expanded) syncFmtInspector();
+    }}
+
     function syncFmtBarTop() {{
       const bar = document.querySelector('.detail-bar');
       const fmt = document.getElementById('fmt-bar');
       const sticky = getComputedStyle(bar).position === 'sticky';
       const top = sticky ? bar.offsetHeight : 0;
       fmt.style.top = top + 'px';
-      detailOverlay.style.setProperty('--tools-height', (sticky ? top + fmt.offsetHeight : 0) + 'px');
+      const panel = document.getElementById('fmt-panel');
+      const panelHeight = getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight : 0;
+      const fmtHeight = getComputedStyle(fmt).position === 'sticky' ? fmt.offsetHeight + panelHeight : 0;
+      detailOverlay.style.setProperty('--tools-height', (top + fmtHeight) + 'px');
       if (activeHoverImg) positionImgBar(activeHoverImg);
     }}
     window.addEventListener('resize', syncFmtBarTop);
@@ -3027,6 +3079,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const toolsResize = new ResizeObserver(syncFmtBarTop);
       toolsResize.observe(document.querySelector('.detail-bar'));
       toolsResize.observe(document.getElementById('fmt-bar'));
+      toolsResize.observe(document.getElementById('fmt-panel'));
     }}
 
     function rgbToHex(rgb) {{
