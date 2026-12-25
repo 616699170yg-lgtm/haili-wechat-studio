@@ -10,10 +10,10 @@
 | `outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg` | 帝国理工学院南肯辛顿校区实拍 | `CC BY 2.0` | Matt Brown | https://commons.wikimedia.org/wiki/File:Imperial_College_London_-_2025-05-15.jpg |
 | `outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg` | 密歇根大学阅览大厅自习实拍 | `CC0` | Cadop | https://commons.wikimedia.org/wiki/File:Law_library_at_Umich.jpg |
 | `outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg` | 香港大学本部校园建筑实拍 | `Public domain` | Chong Fat | https://commons.wikimedia.org/wiki/File:HKU_FungPingShanBuilding.jpg |
-| `outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg` | 香港维多利亚港与中环天际线实拍 | `Public domain` | Bernard Spragg. NZ | https://commons.wikimedia.org/wiki/File:%22Silver_Star%22_Ferry_HK._(51005082072).jpg |
+| `outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg` | 香港维多利亚港天星小轮实拍 | `Public domain` | Bernard Spragg. NZ | https://commons.wikimedia.org/wiki/File:%22Silver_Star%22_Ferry_HK._(51005082072).jpg |
 | `outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg` | 备考书桌与文献笔记实拍 | `Public domain` | Gnarlycraig | https://commons.wikimedia.org/wiki/File:Studying.jpg |
 | `outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg` | 英国高校教学楼与庭院实拍 | `CC BY 3.0 pl` | Radosław Botev | https://commons.wikimedia.org/wiki/File:Imperial_College_London.jpg |
-| `outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg` | 美国华盛顿国会大厦外观实拍 | `Public domain` | Architect of the Capitol | https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg |
+| `outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg` | 美国华盛顿国会大厦外观实拍 | `Public domain` | Noclip | https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg |
 | `outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg` | 美国高校理工科教学楼实拍 | `CC BY 2.0` | Ajay Suresh | https://commons.wikimedia.org/wiki/File:Columbia_University_-_Department_of_Physics_(48170362276).jpg |
 | `outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg` | 哈佛大学秋日校园实拍 | `CC BY 2.0` | Nina R | https://commons.wikimedia.org/wiki/File:Harvard_Yard_in_autumn,_Boston,_Massachusetts,_2015.jpg |
 | `outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg` | 美国古典圆形阅览室实拍 | `Public domain` | Carol M. Highsmith | https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg |
@@ -31,4 +31,4 @@
 | `outputs/gallery/berkeley_bancroft.jpg` | 加州伯克利班克罗夫特图书馆实拍 | `CC0` | Daderot | https://commons.wikimedia.org/wiki/File:Bancroft_Library_-_University_of_California,_Berkeley_-_DSC04902.JPG |
 | `outputs/gallery/yale_harkness_cc0.jpg` | 耶鲁大学哈克尼斯纪念楼实拍 | `CC0` | Wobbanight | https://commons.wikimedia.org/wiki/File:Edward_S._Harkness_Memorial_Hall_September_2025.jpg |
 | `outputs/gallery/hku_university_hall.jpg` | 香港大学大学堂外观实拍 | `CC BY 3.0` | Tksteven | https://commons.wikimedia.org/wiki/File:University_Hall_(University_of_Hong_Kong)_exterior.JPG |
-| `outputs/gallery/community_college_campus.jpg` | 美国社区大学教学楼实拍 | `CC BY 2.0` | Wikimedia Commons | https://commons.wikimedia.org/wiki/File:Truckee_Meadows_Community_College_(10075995964).jpg |
+| `outputs/gallery/community_college_campus.jpg` | 美国社区大学学生户外自习实拍 | `CC BY 2.0` | Truckee Meadows Community College | https://commons.wikimedia.org/wiki/File:Truckee_Meadows_Community_College_(10075995964).jpg |

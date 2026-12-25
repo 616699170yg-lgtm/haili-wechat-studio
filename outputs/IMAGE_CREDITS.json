@@ -51,7 +51,7 @@
     "license": "CC0",
     "artist": "Cadop",
     "source_page": "https://commons.wikimedia.org/wiki/File:Law_library_at_Umich.jpg",
-    "caption": "图源：Wikimedia Commons · CC0 免版权实拍",
+    "caption": "图源：Cadop · CC0",
     "kb": 401.5
   },
   {
@@ -68,7 +68,7 @@
   {
     "rel": "outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg",
     "url": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg",
-    "label": "香港维多利亚港与中环天际线实拍",
+    "label": "香港维多利亚港天星小轮实拍",
     "category": "香港与城市",
     "license": "Public domain",
     "artist": "Bernard Spragg. NZ",
@@ -104,9 +104,9 @@
     "label": "美国华盛顿国会大厦外观实拍",
     "category": "美国名校",
     "license": "Public domain",
-    "artist": "Architect of the Capitol",
+    "artist": "Noclip",
     "source_page": "https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg",
-    "caption": "图源：Architect of the Capitol · 公有领域实拍",
+    "caption": "图源：Noclip · 公有领域实拍",
     "kb": 141.0
   },
   {
@@ -150,7 +150,7 @@
     "license": "CC0",
     "artist": "Honcques Laus",
     "source_page": "https://commons.wikimedia.org/wiki/File:Bibliotheca_Bodleiana.jpg",
-    "caption": "图源：Wikimedia Commons · CC0 免版权实拍",
+    "caption": "图源：Honcques Laus · CC0",
     "kb": 356.6
   },
   {
@@ -271,7 +271,7 @@
     "license": "CC0",
     "artist": "Daderot",
     "source_page": "https://commons.wikimedia.org/wiki/File:Bancroft_Library_-_University_of_California,_Berkeley_-_DSC04902.JPG",
-    "caption": "图源：Wikimedia Commons · CC0 免版权实拍",
+    "caption": "图源：Daderot · CC0",
     "kb": 283.8
   },
   {
@@ -282,7 +282,7 @@
     "license": "CC0",
     "artist": "Wobbanight",
     "source_page": "https://commons.wikimedia.org/wiki/File:Edward_S._Harkness_Memorial_Hall_September_2025.jpg",
-    "caption": "图源：Wikimedia Commons · CC0 免版权实拍",
+    "caption": "图源：Wobbanight · CC0",
     "kb": 189.2
   },
   {
@@ -299,12 +299,12 @@
   {
     "rel": "outputs/gallery/community_college_campus.jpg",
     "url": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/community_college_campus.jpg",
-    "label": "美国社区大学教学楼实拍",
+    "label": "美国社区大学学生户外自习实拍",
     "category": "美国名校",
     "license": "CC BY 2.0",
-    "artist": "Wikimedia Commons",
+    "artist": "Truckee Meadows Community College",
     "source_page": "https://commons.wikimedia.org/wiki/File:Truckee_Meadows_Community_College_(10075995964).jpg",
-    "caption": "图源：Wikimedia Commons · CC BY 2.0",
+    "caption": "图源：TMCC · CC BY 2.0",
     "kb": 214.6
   }
 ]

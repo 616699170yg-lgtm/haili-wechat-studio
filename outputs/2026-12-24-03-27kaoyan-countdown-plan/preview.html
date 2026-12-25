@@ -153,7 +153,7 @@
       <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 点击正文任意配图可直接换图（复制时不含本标题栏）</p>
     </div>
     <div id="article-root">
-<section data-hl-theme="walnut" style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; font-weight: 400; text-align: justify; font-size: 16px; color: #000000; text-autospace: normal;">
+<section data-hl-theme="walnut" style="letter-spacing: 0px; overflow-wrap: anywhere; box-sizing: border-box; font-style: normal; font-weight: 400; text-align: justify; font-size: 16px; color: #000000; text-autospace: normal;">
   <section style="line-height: 0; text-align: center; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
       <img src="https://img.xiumi.us/xmi/ua/3alkz/i/4e8fa735636481e048283b21e11b62b5-sz_3967741.gif" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="0.3832998" data-w="994" _width="100%">
@@ -382,7 +382,7 @@
     }
 
     let activeImg = null;
-    const previewCaptions = {"https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg": "图源：Patrick Gillespie · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg": "图源：Bechology · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg": "图源：Chong Fat · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg": "图源：Bernard Spragg. NZ · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg": "图源：Gnarlycraig · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg": "图源：Radosław Botev · CC BY 3.0 pl", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg": "图源：Architect of the Capitol · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg": "图源：Nina R · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg": "图源：Carol M. Highsmith · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg": "图源：Peter · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg": "图源：Steve Jurvetson · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg": "图源：Ajay Suresh · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg": "图源：Wikimedia Commons · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg": "图源：brent · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/oxford_christ_church.jpg": "图源：Dmitry Djouce · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/berkeley_bancroft.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/yale_harkness_cc0.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/hku_university_hall.jpg": "图源：Tksteven · CC BY 3.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/community_college_campus.jpg": "图源：Wikimedia Commons · CC BY 2.0"};
+    const previewCaptions = {"https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig2.jpg": "图源：Patrick Gillespie · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig3.jpg": "图源：Bechology · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/cover.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-01-kaoyan-ic-dual-track/images/fig2.jpg": "图源：Cadop · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/cover.jpg": "图源：Chong Fat · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-02-hku-surplus-qs-top10/images/fig2.jpg": "图源：Bernard Spragg. NZ · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/cover.jpg": "图源：Gnarlycraig · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-03-27kaoyan-countdown-plan/images/fig2.jpg": "图源：Radosław Botev · CC BY 3.0 pl", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/cover.jpg": "图源：Noclip · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-04-us-visa-bulletin-jan2027/images/fig2.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/cover.jpg": "图源：Nina R · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-05-us-admissions-info-gap/images/fig2.jpg": "图源：Carol M. Highsmith · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/cover.jpg": "图源：Honcques Laus · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-06-uk-mres-research-surge/images/fig2.jpg": "图源：Peter · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/cover.jpg": "图源：Wikimedia Commons · CC0 免版权实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-07-study-abroad-worth-it/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg": "图源：Steve Jurvetson · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/fig2.jpg": "图源：Matt Brown · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/cover.jpg": "图源：Ajay Suresh · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-09-low-score-high-admit-truth/images/fig2.jpg": "图源：Ajay Suresh · CC BY 4.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg": "图源：Wikimedia Commons · 公有领域实拍", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/fig2.jpg": "图源：brent · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/oxford_christ_church.jpg": "图源：Dmitry Djouce · CC BY 2.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/berkeley_bancroft.jpg": "图源：Daderot · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/yale_harkness_cc0.jpg": "图源：Wobbanight · CC0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/hku_university_hall.jpg": "图源：Tksteven · CC BY 3.0", "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/gallery/community_college_campus.jpg": "图源：TMCC · CC BY 2.0"};
     const pendingImages = new WeakMap();
     function countBodyWords() {
       const root = document.getElementById('article-root');
@@ -436,14 +436,50 @@
       showToast('选区包含固定片头、角标或片尾，请只选正文');
       return true;
     }
-    previewRoot.addEventListener('beforeinput', guardPreviewEdit);
+
+    function activeArticleLine() {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount) return null;
+      const node = sel.getRangeAt(0).commonAncestorContainer;
+      return (node.nodeType === 1 ? node : node.parentElement)
+        ?.closest('[data-hl-opening-subtitle], [data-hl-sec-title], [data-hl-cap]');
+    }
+    function keepArticleLine(e) {
+      if (e.isComposing || !e.cancelable ||
+          !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+      const line = activeArticleLine();
+      if (!line) return;
+      if (line.hasAttribute('data-hl-cap')) {
+        e.preventDefault();
+        showToast('图源请保持单行');
+      } else if (e.inputType === 'insertParagraph') {
+        e.preventDefault();
+        document.execCommand('insertLineBreak', false, null);
+      }
+    }
+    function insertArticleText(text) {
+      text = text.replace(/\r\n?/g, '\n');
+      if (activeArticleLine()?.hasAttribute('data-hl-cap')) text = text.replace(/\n+/g, ' ');
+      // Native line breaks keep the caret and the next line in the same styled element.
+      // insertHTML can push the last line outside the heading when pasting at its end.
+      const lines = text.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (i && !document.execCommand('insertLineBreak', false, null)) return false;
+        if (lines[i] && !document.execCommand('insertText', false, lines[i])) return false;
+      }
+      return true;
+    }
+
+    previewRoot.addEventListener('beforeinput', e => {
+      if (!guardPreviewEdit(e)) keepArticleLine(e);
+    });
     previewRoot.addEventListener('paste', e => {
       if (!previewRoot.isContentEditable || guardPreviewEdit(e)) return;
       e.preventDefault();
       const text = e.clipboardData?.getData('text/plain');
       if (!text) return showToast('请粘贴文字；更换图片请点击正文配图');
       // Keep line breaks and native undo without importing external colours or HTML.
-      if (!document.execCommand('insertText', false, text.replace(/\r\n?/g, '\n'))) {
+      if (!insertArticleText(text)) {
         showToast('粘贴失败，请先选中可编辑正文');
       }
     });
@@ -464,6 +500,28 @@
     window.addEventListener('scroll', closeImgPop);
     window.addEventListener('resize', closeImgPop);
     function pickLocalImg() { if (activeImg) document.getElementById('pv-img-input').click(); }
+
+    function updatePhotoCredit(cap, before, src, lookup, supplied) {
+      function key(value) {
+        if (!value || !/^https?:/i.test(value)) return value;
+        try {
+          const url = new URL(value);
+          if (url.username || url.password) return value;
+          url.hash = '';
+          const file = url.origin + url.pathname;
+          // Only registered static files may ignore the query. External image
+          // services often use the query itself to select a different picture.
+          return lookup(file) ? file : url.href;
+        } catch (_) { return value; }
+      }
+      const current = key(src);
+      const old = cap.textContent.trim();
+      if (old && old !== '图源：待补充' && key(before) === current) return true;
+      const credit = supplied || lookup(current);
+      cap.textContent = credit || '图源：待补充';
+      return !!credit;
+    }
+
     function changePreviewImage(target, src, local) {
       closeImgPop();
       // Only the latest successful request for this slot may replace its photo and credit.
@@ -498,11 +556,10 @@
           cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:#32436F;line-height:1.5;';
           wrap.appendChild(cap);
         }
-        const credit = local ? null : previewCaptions[src];
+        const credit = updatePhotoCredit(cap, target.getAttribute('src'), src, key => previewCaptions[key]);
         target.src = output;
         target.setAttribute('data-w', String(w));
         target.setAttribute('data-ratio', String(h / w));
-        cap.textContent = credit || '图源：待补充';
         showToast(credit ? '已替换配图和图源' : '已换图，请补充图源');
       };
       im.src = src;

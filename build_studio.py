@@ -1430,8 +1430,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (forWrite) showToast('无法读取本地记录，未覆盖原有数据');
       return forWrite ? null : {{}};
     }}
+    function isUsableDraft(entry) {{
+      return !!entry && typeof entry.html === 'string' && entry.html.trim().length > 0;
+    }}
     function loadEdits(forWrite = false) {{
-      return loadStoredMap(EDITS_KEY, forWrite);
+      const map = loadStoredMap(EDITS_KEY, forWrite);
+      // Ignore broken rows in the UI only. Never serialize a filtered map back to storage.
+      if (forWrite) return map;
+      return Object.fromEntries(Object.entries(map).filter(([, value]) => isUsableDraft(value)));
     }}
     function saveEdits(map) {{
       try {{
@@ -1503,6 +1509,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       root.innerHTML = saved ? saved.html : currentBaseHtml(art, mode);
       if (!saved) return;
       const article = root.firstElementChild;
+      // An editable host wraps long URLs by default; standalone HTML and most readers do not.
+      if (article && !article.style.overflowWrap) article.style.overflowWrap = 'anywhere';
       const gif = article?.firstElementChild;
       // Restore only the original badge in drafts made with the old template selector.
       // Keep the author's own chapter title, including inline formatting.
@@ -1608,6 +1616,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
     // Match quickCopyRich: an original draft wins; otherwise use the editorial draft.
     // Use an inert document to avoid fetching images just to count a saved draft.
     const draftWordCache = new Map();
+    const gridCoverSnapshots = new Map();
+    let pendingGridSnapshot = null;
+    function coverSnapshot(id, map) {{
+      const orig = editKey(id, 'original');
+      const editorial = editKey(id, 'editorial');
+      const mode = !isUsableDraft(map[orig]) && isUsableDraft(map[editorial]) ? 'editorial' : 'original';
+      const key = editKey(id, mode);
+      return {{ mode, key, version: JSON.stringify(map[key] ?? null) }};
+    }}
     function gridWordCount(a, edits) {{
       const orig = edits[editKey(a.id, 'original')];
       const saved = orig || edits[editKey(a.id, 'editorial')];
@@ -1628,6 +1645,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function renderGrid() {{
       const wordEdits = loadEdits();
+      gridCoverSnapshots.clear();
       const list = getFiltered();
       const grid = document.getElementById('card-grid');
       if (!list.length) {{
@@ -1635,6 +1653,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       const cards = list.map(a => {{
+        gridCoverSnapshots.set(a.id, coverSnapshot(a.id, wordEdits));
         const st = getStatus(a);
         const stLabel = st === 'done' ? '已发布' : '待发布';
         const stCls = st === 'done' ? 'tag-done' : 'tag-todo';
@@ -1755,7 +1774,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const note = useEditorial ? '（已复制你手改的期刊体版本）' : '';
       const tmp = document.createElement('div');
       mountArticle(tmp, art, useEditorial ? 'editorial' : 'original', savedOrig || savedEd);
-      copyHtmlPayload(tmp.innerHTML, tmp.innerText).then(ok => {{
+      // Detached innerText is textContent: it loses <br> and adds template whitespace.
+      tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;pointer-events:none';
+      tmp.inert = true;
+      document.body.appendChild(tmp);
+      let plain;
+      try {{ plain = tmp.innerText; }} finally {{ tmp.remove(); }}
+      copyHtmlPayload(tmp.innerHTML, plain).then(ok => {{
         if (ok && note) showToast('富文本已复制 ' + note);
       }});
     }}
@@ -2079,6 +2104,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function hasDraftConflict(map, key) {{
+      if (key in map && !isUsableDraft(map[key])) {{
+        updateDraftStatus(true, '修改未保存');
+        document.getElementById('save-warning-text').textContent = '这份本地草稿已损坏，原记录未覆盖。请下载当前稿备份。';
+        showToast('本地草稿异常，已保留原记录，请下载当前稿备份');
+        return true;
+      }}
       if (JSON.stringify(map[key] ?? null) === storedDraftSnapshot) return false;
       updateDraftStatus(true, '修改未保存', true);
       showToast('其他标签页已更新这份草稿。请下载备份，再返回列表重开。');
@@ -2247,15 +2278,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
           el.style.borderBottomColor = t.accent;
         }}
       }});
-      persistCurrentEdit();
+      const saved = persistCurrentEdit();
       renderThemeAndCardControls();
+      return saved;
     }}
 
     function applyArticleTheme(tid) {{
       const t = STUDIO.themes[tid];
       if (!t) return;
-      applyThemeObjectToDom(t, tid);
-      showToast('已切换整篇主题色：' + t.name);
+      if (applyThemeObjectToDom(t, tid)) showToast('已切换整篇主题色：' + t.name);
     }}
 
     function customTheme(hex) {{
@@ -2313,15 +2344,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (selectedCardEl && root.contains(selectedCardEl)) {{
         pushFmtHistory();
         paintSingleCardEl(selectedCardEl, tn);
-        persistCurrentEdit();
-        showToast('已将选中卡片换成：' + tn.name);
+        if (persistCurrentEdit()) showToast('已将选中卡片换成：' + tn.name);
       }} else {{
         const allCards = Array.from(root.querySelectorAll('[data-hl-card="1"]'));
         if (!allCards.length) {{ showToast('当前正文没有卡片模块'); return; }}
         pushFmtHistory();
         allCards.forEach(c => paintSingleCardEl(c, tn));
-        persistCurrentEdit();
-        showToast('已将本篇全部卡片换成：' + tn.name + '（点单张卡片可单独换色）');
+        if (persistCurrentEdit()) showToast('已将本篇全部卡片换成：' + tn.name + '（点单张卡片可单独换色）');
       }}
     }}
 
@@ -2351,8 +2380,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const k = lightKeys[(offset + idx * 2) % lightKeys.length];
         paintSingleCardEl(c, STUDIO.cardTones[k]);
       }});
-      persistCurrentEdit();
-      showToast('已为本篇 ' + allCards.length + ' 张卡片自动混搭暖米/淡金/薄荷/珊瑚等多彩底色');
+      if (persistCurrentEdit()) showToast('已为本篇 ' + allCards.length + ' 张卡片自动混搭暖米/淡金/薄荷/珊瑚等多彩底色');
     }}
 
     function openSpec() {{
@@ -2378,6 +2406,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function swapCoverFromGrid(artId) {{
       const art = STUDIO.articles.find(x => x.id === artId);
       if (!art) return;
+      pendingGridSnapshot = gridCoverSnapshots.get(artId);
+      if (!pendingGridSnapshot) return;
       pendingGridArtId = artId;
       pendingImgMode = 'gridCover';
       pendingImgTarget = null;
@@ -2386,12 +2416,21 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyGridCoverSwap(newSrc, newCaption) {{
       const art = STUDIO.articles.find(x => x.id === pendingGridArtId);
-      if (!art) return false;
+      if (!art || !pendingGridSnapshot) return false;
       const map = loadEdits(true);
       if (!map) return false;
-      // The home card, its word count and quick-copy action all reflect the same draft.
-      const mode = !map[editKey(art.id, 'original')] && map[editKey(art.id, 'editorial')] ? 'editorial' : 'original';
-      const key = editKey(art.id, mode);
+      // Another tab may have changed either the visible style or its content since the card was rendered.
+      const {{ mode, key, version }} = coverSnapshot(art.id, map);
+      if (key in map && !isUsableDraft(map[key])) {{
+        showToast('本地草稿异常，已保留原记录，未更换封面');
+        return false;
+      }}
+      if (pendingGridSnapshot.key !== key || pendingGridSnapshot.version !== version) {{
+        closeGalleryModal();
+        renderGrid();
+        showToast('这篇草稿已在其他标签页更新，未更换封面。请核对最新稿后重新选择。');
+        return false;
+      }}
       const saved = map[key];
       const tmp = document.createElement('div');
       mountArticle(tmp, art, mode, saved);
@@ -2412,6 +2451,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }};
       if (!saveEdits(map)) return false;
       pendingGridArtId = null;
+      pendingGridSnapshot = null;
       renderGrid();
       showToast('已更新该篇封面与首张配图' + (mode === 'editorial' ? '（期刊体草稿）' : ''));
       return true;
@@ -2509,9 +2549,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (activeHoverImg) positionImgBar(activeHoverImg);
     }});
 
+{article_builder.PHOTO_CREDIT_JS}
     function replacePhoto(img, src, caption, info) {{
       const wrap = img.closest('[data-hl-img-wrap]');
-      const unchanged = img.getAttribute('src') === src;
+      const before = img.getAttribute('src');
       img.src = src;
       // An old picture's dimensions must not be copied into WeChat with a different one.
       img.removeAttribute('data-w');
@@ -2528,8 +2569,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         cap.style.cssText = 'margin:8px 0 0;padding:0;text-align:center;font-size:11.5px;color:#32436F;line-height:1.5;';
         wrap.appendChild(cap);
       }}
-      const known = (STUDIO.freeGallery || []).find(item => item.url === src);
-      cap.textContent = caption || known?.caption || (unchanged && cap.textContent.trim()) || '图源：待补充';
+      const lookup = key => (STUDIO.freeGallery || []).find(item => item.url === key)?.caption;
+      updatePhotoCredit(cap, before, src, lookup, caption);
     }}
 
     function insertBodyPhoto(article, block, target) {{
@@ -2546,18 +2587,33 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }}
     }}
 
+    // The gallery has one cancellable session. Each body photo has its own
+    // replacement sequence, shared by direct links, local files and the gallery.
     let photoRequest = 0;
-    function loadPhotoUrl(val, apply) {{
-      const ticket = ++photoRequest;
+    const photoSlots = new WeakMap();
+    function beginPhotoReplacement(img) {{
+      if (!img) return () => true;
+      const ticket = {{}};
+      photoSlots.set(img, ticket);
+      return () => photoSlots.get(img) === ticket;
+    }}
+    function loadPhotoUrl(val, apply, target, fromGallery = false) {{
+      const session = fromGallery ? ++photoRequest : null;
       let url;
       try {{ url = new URL(val); }} catch (_) {{}}
       if (!url || url.protocol !== 'https:' || url.username || url.password) {{
         showToast('请使用完整的 https:// 图片直链');
         return;
       }}
+      const art = currentArticle;
+      const rootSec = detailContentEl.firstElementChild;
+      const latest = beginPhotoReplacement(target);
+      const canApply = () => (!fromGallery || session === photoRequest) &&
+        currentArticle === art && detailContentEl.firstElementChild === rootSec &&
+        (!target || detailContentEl.contains(target)) && latest();
       const probe = new Image();
-      probe.onload = () => {{ if (ticket === photoRequest) apply(url.href); }};
-      probe.onerror = () => {{ if (ticket === photoRequest) showToast('图片无法加载，原图和图源未变'); }};
+      probe.onload = () => {{ if (canApply()) apply(url.href); }};
+      probe.onerror = () => {{ if (canApply()) showToast('图片无法加载，原图和图源未变'); }};
       probe.src = url.href;
     }}
 
@@ -2578,7 +2634,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const before = img.src;
       loadPhotoUrl(u.trim(), src => {{
         if (img.src === before) applyImageSourceToArticle(src, null, img, 'replace');
-      }});
+      }}, img);
     }}
 
     function imgBarInsertBelow() {{
@@ -2594,9 +2650,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       else activeHoverImg.remove();
       activeHoverImg = null;
       hideImgActionBar();
-      persistCurrentEdit();
+      const saved = persistCurrentEdit();
       refreshLiveWordCount();
-      showToast('已删除该配图（可点编辑栏 ↩ 撤销）');
+      if (saved) showToast('已删除该配图（可点编辑栏 ↩ 撤销）');
     }}
 
     function openGalleryModal(targetEl, mode = 'replace') {{
@@ -2627,6 +2683,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function closeGalleryModal() {{
       ++photoRequest;
       pendingGridArtId = null;
+      pendingGridSnapshot = null;
       document.getElementById('gallery-modal').classList.remove('open');
     }}
 
@@ -2685,22 +2742,24 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function galApplyUrlInput() {{
       const val = document.getElementById('gal-custom-url').value.trim();
       if (!val) {{ showToast('请先粘贴图片 https:// 链接'); return; }}
+      const mode = pendingImgMode, target = pendingImgTarget;
       loadPhotoUrl(val, src => {{
-        if (pendingImgMode === 'gridCover' && pendingGridArtId) {{
+        if (mode === 'gridCover' && pendingGridArtId) {{
           if (applyGridCoverSwap(src)) closeGalleryModal();
           return;
         }}
-        applyImageSourceToArticle(src);
+        applyImageSourceToArticle(src, null, target, mode);
         closeGalleryModal();
-      }});
+      }}, mode === 'replace' ? target : null, true);
     }}
 
     function applyImageSourceToArticle(src, caption, target = pendingImgTarget, mode = pendingImgMode) {{
       if (!currentArticle || !detailContentEl.firstElementChild) return;
       if (target && !detailContentEl.contains(target)) return;
+      if (mode === 'replace' && !getReplaceableImages(detailContentEl).includes(target)) return;
       pushFmtHistory();
       if (mode === 'replace') {{
-        if (!getReplaceableImages(detailContentEl).includes(target)) return;
+        photoSlots.delete(target);
         replacePhoto(target, src, caption);
         showToast('已替换配图');
       }} else {{
@@ -2708,7 +2767,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         insertBodyPhoto(detailContentEl.firstElementChild, block, mode === 'insertAfter' ? target : null);
         showToast('已插入新配图');
       }}
-      hideImgActionBar();
+      if (activeHoverImg === target) hideImgActionBar();
       persistCurrentEdit();
       refreshLiveWordCount();
     }}
@@ -2773,11 +2832,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (explicitMode === 'replace' && !replaceTarget) return;
       const art = currentArticle;
       let anchor = targetEl && root.contains(targetEl) ? targetEl : null;
-      ++photoRequest;
+      const latest = beginPhotoReplacement(replaceTarget);
       hideImgActionBar();
       for (let i = 0; i < imgFiles.length; i++) {{
         try {{
           const info = await compressImageFile(imgFiles[i]);
+          if (i === 0 && !latest()) return;
           if (currentArticle !== art || root.firstElementChild !== rootSec || (anchor && !root.contains(anchor))) {{
             showToast('文章、版式或配图已变，请重新选择');
             return;
@@ -2795,6 +2855,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           persistCurrentEdit();
           refreshLiveWordCount();
         }} catch (err) {{
+          if (i === 0 && !latest()) return;
           showToast('图片处理失败：' + (err.message || err));
         }}
       }}
@@ -2803,6 +2864,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const detailOverlay = document.getElementById('detail-overlay');
     const detailContentEl = document.getElementById('detail-content');
     const dropBanner = document.getElementById('drop-banner');
+{article_builder.ARTICLE_TEXT_JS}
     detailContentEl.addEventListener('beforeinput', e => {{
       const sel = window.getSelection();
       // A Backspace or Delete may target an adjacent fixed block even at a collapsed caret.
@@ -2816,6 +2878,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (ranges.some(crossesFixedBlock)) {{
         e.preventDefault();
         showToast('选区包含固定片头、角标或片尾，请只选正文');
+      }} else {{
+        keepArticleLine(e);
       }}
     }});
     detailOverlay.addEventListener('dragover', e => {{
@@ -2862,7 +2926,25 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select')) return;
       const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
       const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
-      if (!imgItem) return;
+      if (!imgItem) {{
+        // Accept pasted text using the article's typography, as in single-article previews.
+        // Never import a source page's fixed widths, controls or duplicate locked sections.
+        if (!detailContentEl.isContentEditable || !detailContentEl.contains(e.target) || !e.clipboardData) return;
+        e.preventDefault();
+        const sel = window.getSelection();
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        if (!range || !detailContentEl.contains(range.commonAncestorContainer) || crossesFixedBlock(range)) {{
+          showToast('请先选中可编辑的正文，避开片头、角标和片尾');
+          return;
+        }}
+        const text = e.clipboardData.getData('text/plain');
+        if (!text) return showToast('未找到可粘贴的文字；插图请使用换图或加图');
+        pushFmtHistory();
+        if (!insertArticleText(text)) {{
+          showToast('粘贴失败，请先选中可编辑正文');
+        }}
+        return;
+      }}
       const file = imgItem.getAsFile();
       if (!file) return;
       e.preventDefault();
@@ -3400,9 +3482,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
         pushFmtHistory();
         block.style[prop] = val;
         pushFmtHistory();
-        persistCurrentEdit();
+        const saved = persistCurrentEdit();
         syncFmtInspector();
-        showToast('已更新当前段落样式');
+        if (saved) showToast('已更新当前段落样式');
       }}
     }}
 
@@ -3435,9 +3517,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       sel.addRange(newRange);
       lastRange = newRange.cloneRange();
       pushFmtHistory();
-      persistCurrentEdit();
+      const saved = persistCurrentEdit();
       syncFmtInspector();
-      showToast('已清除选中文字格式');
+      if (saved) showToast('已清除选中文字格式');
     }}
 
     document.addEventListener('selectionchange', () => {{

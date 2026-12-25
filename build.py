@@ -1460,7 +1460,7 @@ def build_article_html(article: dict[str, Any], cfg: dict[str, Any], mode: str) 
     font_decl = f" font-family: {FONT_SANS};" if mode == "editorial" else " text-autospace: normal;"
     inner = "\n".join([opening, body_html, ending])
     full_html = (
-        f'<section data-hl-theme="{esc(ctx["theme_id"])}" style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; '
+        f'<section data-hl-theme="{esc(ctx["theme_id"])}" style="letter-spacing: 0px; overflow-wrap: anywhere; box-sizing: border-box; font-style: normal; '
         f'font-weight: 400; text-align: justify; font-size: 16px; color: {INK};'
         f'{font_decl}">\n'
         f"{inner}\n"
@@ -1515,6 +1515,68 @@ WORD_STATS_JS = rf"""
       walk(root);
       return computeTextWordStats(parts.join(''));
     }}
+"""
+
+
+# A paragraph break inside a labelled element would clone the label and its padding.
+ARTICLE_TEXT_JS = r"""
+    function activeArticleLine() {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount) return null;
+      const node = sel.getRangeAt(0).commonAncestorContainer;
+      return (node.nodeType === 1 ? node : node.parentElement)
+        ?.closest('[data-hl-opening-subtitle], [data-hl-sec-title], [data-hl-cap]');
+    }
+    function keepArticleLine(e) {
+      if (e.isComposing || !e.cancelable ||
+          !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+      const line = activeArticleLine();
+      if (!line) return;
+      if (line.hasAttribute('data-hl-cap')) {
+        e.preventDefault();
+        showToast('图源请保持单行');
+      } else if (e.inputType === 'insertParagraph') {
+        e.preventDefault();
+        document.execCommand('insertLineBreak', false, null);
+      }
+    }
+    function insertArticleText(text) {
+      text = text.replace(/\r\n?/g, '\n');
+      if (activeArticleLine()?.hasAttribute('data-hl-cap')) text = text.replace(/\n+/g, ' ');
+      // Native line breaks keep the caret and the next line in the same styled element.
+      // insertHTML can push the last line outside the heading when pasting at its end.
+      const lines = text.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (i && !document.execCommand('insertLineBreak', false, null)) return false;
+        if (lines[i] && !document.execCommand('insertText', false, lines[i])) return false;
+      }
+      return true;
+    }
+"""
+
+
+# Both entry points preserve hand-written credits and match the same gallery URLs.
+PHOTO_CREDIT_JS = """
+    function updatePhotoCredit(cap, before, src, lookup, supplied) {
+      function key(value) {
+        if (!value || !/^https?:/i.test(value)) return value;
+        try {
+          const url = new URL(value);
+          if (url.username || url.password) return value;
+          url.hash = '';
+          const file = url.origin + url.pathname;
+          // Only registered static files may ignore the query. External image
+          // services often use the query itself to select a different picture.
+          return lookup(file) ? file : url.href;
+        } catch (_) { return value; }
+      }
+      const current = key(src);
+      const old = cap.textContent.trim();
+      if (old && old !== '图源：待补充' && key(before) === current) return true;
+      const credit = supplied || lookup(current);
+      cap.textContent = credit || '图源：待补充';
+      return !!credit;
+    }
 """
 
 
@@ -1756,14 +1818,17 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       showToast('选区包含固定片头、角标或片尾，请只选正文');
       return true;
     }}
-    previewRoot.addEventListener('beforeinput', guardPreviewEdit);
+{ARTICLE_TEXT_JS}
+    previewRoot.addEventListener('beforeinput', e => {{
+      if (!guardPreviewEdit(e)) keepArticleLine(e);
+    }});
     previewRoot.addEventListener('paste', e => {{
       if (!previewRoot.isContentEditable || guardPreviewEdit(e)) return;
       e.preventDefault();
       const text = e.clipboardData?.getData('text/plain');
       if (!text) return showToast('请粘贴文字；更换图片请点击正文配图');
       // Keep line breaks and native undo without importing external colours or HTML.
-      if (!document.execCommand('insertText', false, text.replace(/\\r\\n?/g, '\\n'))) {{
+      if (!insertArticleText(text)) {{
         showToast('粘贴失败，请先选中可编辑正文');
       }}
     }});
@@ -1784,6 +1849,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     window.addEventListener('scroll', closeImgPop);
     window.addEventListener('resize', closeImgPop);
     function pickLocalImg() {{ if (activeImg) document.getElementById('pv-img-input').click(); }}
+{PHOTO_CREDIT_JS}
     function changePreviewImage(target, src, local) {{
       closeImgPop();
       // Only the latest successful request for this slot may replace its photo and credit.
@@ -1818,11 +1884,10 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
           cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:{NAVY};line-height:1.5;';
           wrap.appendChild(cap);
         }}
-        const credit = local ? null : previewCaptions[src];
+        const credit = updatePhotoCredit(cap, target.getAttribute('src'), src, key => previewCaptions[key]);
         target.src = output;
         target.setAttribute('data-w', String(w));
         target.setAttribute('data-ratio', String(h / w));
-        cap.textContent = credit || '图源：待补充';
         showToast(credit ? '已替换配图和图源' : '已换图，请补充图源');
       }};
       im.src = src;
