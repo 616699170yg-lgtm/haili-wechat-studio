@@ -616,6 +616,361 @@ def render_cta_line(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> st
   </section>"""
 
 
+def render_stat_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = block.get("heading", "")
+    theme = block.get("theme", "light")
+    items = block.get("items", [])
+    if not items:
+        return ""
+
+    if mode == "editorial":
+        cards = []
+        for it in items:
+            val = esc(str(it.get("value", "")))
+            lbl = esc(str(it.get("label", "")))
+            note = esc(str(it.get("note", "")))
+            note_html = (
+                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; '
+                f'color: {"#CBD5E1" if theme == "navy" else ED["stone"]}; text-align: center; box-sizing: border-box;">{note}</p>'
+                if note else ""
+            )
+            if theme == "navy":
+                cards.append(
+                    f'<section style="flex: 1 1 0%; background-color: {ED["navy"]}; border-top: 2px solid {ED["gold"]}; '
+                    f'border-radius: 4px; padding: 12px 8px; text-align: center; box-sizing: border-box;">'
+                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {ED["gold"]}; '
+                    f'font-family: {FONT_SERIF}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
+                    f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 600; color: #FFFFFF; '
+                    f'line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
+                )
+            else:
+                cards.append(
+                    f'<section style="flex: 1 1 0%; background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; '
+                    f'border-top: 3px solid {ED["navy"]}; border-radius: 4px; padding: 12px 8px; text-align: center; box-sizing: border-box;">'
+                    f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {ED["navy"]}; '
+                    f'font-family: {FONT_SERIF}; line-height: 1.2; text-align: center; box-sizing: border-box;">{val}</p>'
+                    f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: {ED["ink"]}; '
+                    f'line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
+                )
+        hdr = (
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; font-weight: 700; color: {ED["navy"]}; '
+            f'letter-spacing: 0.05em; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
+            if heading else ""
+        )
+        inner = f'{hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">{"".join(cards)}</section>'
+        return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    gold = cfg["tokens"]["accent_gold_rgb"]
+    cards = []
+    for it in items:
+        val = esc(str(it.get("value", "")))
+        lbl = esc(str(it.get("label", "")))
+        note = esc(str(it.get("note", "")))
+        if theme == "navy":
+            note_html = (
+                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: rgb(208, 216, 234); text-align: center; box-sizing: border-box;">{note}</p>'
+                if note else ""
+            )
+            cards.append(
+                f'<section style="flex: 1 1 0%; background-color: {blue}; border-top: 3px solid {gold}; '
+                f'border-radius: 4px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {gold}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: #ffffff; line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
+            )
+        else:
+            note_html = (
+                f'<p style="margin: 4px 0px 0px; padding: 0px; font-size: 11px; line-height: 1.45; color: rgb(138, 138, 138); text-align: center; box-sizing: border-box;">{note}</p>'
+                if note else ""
+            )
+            cards.append(
+                f'<section style="flex: 1 1 0%; background-color: rgb(244, 246, 251); border: 1px solid rgb(214, 221, 234); '
+                f'border-top: 3px solid {blue}; border-radius: 4px; padding: 12px 6px; text-align: center; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 19px; font-weight: 700; color: {blue}; line-height: 1.25; text-align: center; box-sizing: border-box;">{val}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 12px; font-weight: 700; color: rgb(62, 62, 62); line-height: 1.45; text-align: center; box-sizing: border-box;">{lbl}</p>{note_html}</section>'
+            )
+    hdr = (
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 15px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading else ""
+    )
+    return f"""  <section style="margin: 12px 2px 18px; box-sizing: border-box;">
+    {hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">{"".join(cards)}</section>
+  </section>"""
+
+
+def render_versus_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = block.get("heading", "")
+    left_title = esc(block.get("left_title", "常见误区"))
+    right_title = esc(block.get("right_title", "更稳走法"))
+    left_items = block.get("left_items", [])
+    right_items = block.get("right_items", [])
+
+    if mode == "editorial":
+        l_rows = "".join(
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["stone"]}; text-align: left; box-sizing: border-box;">· {render_inline_markup(x, cfg, mode, use_serif_nums=False)}</p>'
+            for x in left_items
+        )
+        r_rows = "".join(
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; line-height: 1.7; color: {ED["ink"]}; text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, cfg, mode, use_serif_nums=False)}</p>'
+            for x in right_items
+        )
+        hdr = (
+            f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
+            if heading else ""
+        )
+        inner = (
+            f'{hdr}<section style="display: flex; flex-flow: row; gap: 10px; align-items: stretch; box-sizing: border-box;">'
+            f'<section style="flex: 1 1 0%; background-color: #F3F2EE; border-top: 3px solid {ED["stone"]}; border-radius: 0px 0px 4px 4px; padding: 12px 10px 6px; box-sizing: border-box;">'
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; font-weight: 700; color: {ED["stone"]}; text-align: left; box-sizing: border-box;">{left_title}</p>{l_rows}</section>'
+            f'<section style="flex: 1 1 0%; background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; border-top: 3px solid {ED["navy"]}; border-radius: 0px 0px 4px 4px; padding: 12px 10px 6px; box-sizing: border-box;">'
+            f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{right_title}</p>{r_rows}</section></section>'
+        )
+        return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    l_rows = "".join(
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: rgb(92, 96, 104); text-align: left; box-sizing: border-box;">· {render_inline_markup(x, cfg, mode)}</p>'
+        for x in left_items
+    )
+    r_rows = "".join(
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 13.5px; line-height: 1.75; color: rgb(46, 50, 56); text-align: left; box-sizing: border-box;">▸ {render_inline_markup(x, cfg, mode)}</p>'
+        for x in right_items
+    )
+    hdr = (
+        f'<p style="margin: 0px 0px 8px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; line-height: 1.8; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading else ""
+    )
+    return f"""  <section style="margin: 14px 2px 18px; box-sizing: border-box;">
+    {hdr}<section style="display: flex; flex-flow: row; gap: 8px; align-items: stretch; box-sizing: border-box;">
+      <section style="flex: 1 1 0%; background-color: rgb(245, 245, 247); border-top: 3px solid rgb(154, 162, 177); border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
+        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: rgb(100, 106, 118); box-sizing: border-box;">{left_title}</p>
+        {l_rows}
+      </section>
+      <section style="flex: 1 1 0%; background-color: rgb(253, 247, 232); border-top: 3px solid {blue}; border-radius: 0px 0px 6px 6px; padding: 12px 10px 6px; box-sizing: border-box;">
+        <p style="margin: 0px 0px 8px; padding: 0px; font-size: 14px; font-weight: 700; color: {blue}; box-sizing: border-box;">{right_title}</p>
+        {r_rows}
+      </section>
+    </section>
+  </section>"""
+
+
+def render_qa_list(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = block.get("heading", "")
+    items = block.get("items", [])
+    if not items:
+        return ""
+
+    if mode == "editorial":
+        cards = []
+        for idx, it in enumerate(items, 1):
+            q = esc(it.get("q", ""))
+            a = render_inline_markup(it.get("a", ""), cfg, mode)
+            cards.append(
+                f'<section style="margin: 0px 0px 12px; border: 1px solid {ED["border"]}; border-radius: 4px; overflow: hidden; box-sizing: border-box;">'
+                f'<section style="background-color: {ED["navy"]}; padding: 9px 14px; box-sizing: border-box;">'
+                f'<p style="margin: 0px; padding: 0px; font-size: 14px; font-weight: 700; color: #FFFFFF; line-height: 1.55; text-align: left; box-sizing: border-box;">'
+                f'<span style="color: {ED["gold"]}; font-family: {FONT_SERIF}; margin-right: 6px;">Q{idx}.</span>{q}</p></section>'
+                f'<section style="background-color: {ED["parchment"]}; padding: 12px 14px; box-sizing: border-box;">'
+                f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
+            )
+        hdr = (
+            f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
+            if heading else ""
+        )
+        return _wrap_ed_pad(hdr + "".join(cards), pad_top="8px", pad_bottom="14px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    gold = cfg["tokens"]["accent_gold_rgb"]
+    cards = []
+    for idx, it in enumerate(items, 1):
+        q = esc(it.get("q", ""))
+        a = render_inline_markup(it.get("a", ""), cfg, mode)
+        cards.append(
+            f'<section style="margin: 0px 0px 14px; border: 1px solid rgb(214, 221, 234); border-radius: 6px; overflow: hidden; box-sizing: border-box;">'
+            f'<section style="background-color: {blue}; padding: 9px 14px; box-sizing: border-box;">'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: #ffffff; line-height: 1.6; box-sizing: border-box;">'
+            f'<span style="color: {gold}; margin-right: 6px;">Q{idx} ·</span>{q}</p></section>'
+            f'<section style="background-color: rgb(247, 248, 251); padding: 12px 14px; box-sizing: border-box;">'
+            f'<p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
+        )
+    hdr = (
+        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading else ""
+    )
+    return f"""  <section style="margin: 14px 2px 12px; box-sizing: border-box;">
+    {hdr}{"".join(cards)}
+  </section>"""
+
+
+def render_timeline_steps(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = block.get("heading", "")
+    items = block.get("items", [])
+    if not items:
+        return ""
+
+    if mode == "editorial":
+        rows = []
+        for idx, it in enumerate(items):
+            t_str = esc(it.get("time", ""))
+            title = esc(it.get("title", ""))
+            desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+            mb = "0px" if idx == len(items) - 1 else "14px"
+            rows.append(
+                f'<section style="margin: 0px 0px {mb}; padding-left: 14px; border-left: 2px solid {ED["gold"]}; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 3px; padding: 0px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: {ED["gold_text"]}; text-align: left; box-sizing: border-box;">{t_str}</p>'
+                f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{title}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{desc}</p></section>'
+            )
+        hdr = (
+            f'<p style="margin: 0px 0px 12px; padding: 0px; font-size: 15px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
+            if heading else ""
+        )
+        inner = f'<section style="background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; border-radius: 4px; padding: 16px 16px; box-sizing: border-box;">{hdr}{"".join(rows)}</section>'
+        return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    rows = []
+    for idx, it in enumerate(items):
+        t_str = esc(it.get("time", ""))
+        title = esc(it.get("title", ""))
+        desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+        mb = "0px" if idx == len(items) - 1 else "14px"
+        rows.append(
+            f'<section style="margin: 0px 0px {mb}; padding: 10px 12px 10px 14px; background-color: rgb(246, 248, 252); border-left: 3px solid {blue}; border-radius: 0px 6px 6px 0px; box-sizing: border-box;">'
+            f'<p style="margin: 0px 0px 4px; padding: 0px; line-height: 1.5; box-sizing: border-box;">'
+            f'<span style="display: inline-block; background-color: {blue}; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 8px; vertical-align: middle;">{t_str}</span>'
+            f'<strong style="font-size: 15px; color: {blue}; vertical-align: middle;">{title}</strong></p>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{desc}</p></section>'
+        )
+    hdr = (
+        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading else ""
+    )
+    return f"""  <section style="margin: 14px 2px 18px; box-sizing: border-box;">
+    {hdr}{"".join(rows)}
+  </section>"""
+
+
+def render_numbered_cards(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = block.get("heading", "")
+    items = block.get("items", [])
+    if not items:
+        return ""
+
+    if mode == "editorial":
+        cards = []
+        for idx, it in enumerate(items, 1):
+            num = esc(str(it.get("num") or f"{idx:02d}"))
+            title = esc(it.get("title", ""))
+            desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+            cards.append(
+                f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 12px; margin: 0px 0px 10px; padding: 12px 14px; background-color: {ED["parchment"]}; border: 1px solid {ED["border"]}; border-left: 3px solid {ED["navy"]}; border-radius: 3px; box-sizing: border-box;">'
+                f'<span style="flex: 0 0 26px; font-family: {FONT_SERIF}; font-size: 18px; font-weight: 700; color: {ED["gold_text"]}; line-height: 1.35;">{num}</span>'
+                f'<section style="flex: 1 1 0%; box-sizing: border-box;">'
+                f'<p style="margin: 0px 0px 3px; padding: 0px; font-size: 15px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{title}</p>'
+                f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
+            )
+        hdr = (
+            f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 14px; font-weight: 700; color: {ED["navy"]}; text-align: left; box-sizing: border-box;">{esc(heading)}</p>'
+            if heading else ""
+        )
+        return _wrap_ed_pad(hdr + "".join(cards), pad_top="6px", pad_bottom="14px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    cards = []
+    for idx, it in enumerate(items, 1):
+        num = esc(str(it.get("num") or f"{idx:02d}"))
+        title = esc(it.get("title", ""))
+        desc = render_inline_markup(it.get("desc", ""), cfg, mode)
+        cards.append(
+            f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 10px; margin: 0px 0px 10px; padding: 12px 14px; background-color: rgb(244, 246, 251); border-left: 3px solid {blue}; border-radius: 4px; box-sizing: border-box;">'
+            f'<span style="flex: 0 0 28px; font-size: 18px; font-weight: 700; color: {blue}; line-height: 1.4;">{num}</span>'
+            f'<section style="flex: 1 1 0%; box-sizing: border-box;">'
+            f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; color: {blue}; line-height: 1.5; box-sizing: border-box;">{title}</p>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
+        )
+    hdr = (
+        f'<p style="margin: 0px 0px 10px; padding: 0px; font-size: 16px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
+        if heading else ""
+    )
+    return f"""  <section style="margin: 12px 2px 16px; box-sizing: border-box;">
+    {hdr}{"".join(cards)}
+  </section>"""
+
+
+def render_dark_callout(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    kicker = esc(block.get("kicker", ""))
+    text_raw = block.get("text", "")
+
+    if mode == "editorial":
+        # Avoid navy **strong** inside dark navy card
+        plain_clean = re.sub(r"\*\*(.+?)\*\*", r'<strong style="color: #FFFFFF; font-weight: 700;">\1</strong>', esc(normalize_quotes(text_raw)))
+        plain_clean = re.sub(r"==(.+?)==", rf'<strong style="color: {ED["gold"]}; font-weight: 700;">\1</strong>', plain_clean)
+        k_html = (
+            f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 11px; letter-spacing: 0.16em; color: {ED["gold"]}; font-weight: 700; text-align: left; box-sizing: border-box;">{kicker}</p>'
+            if kicker else ""
+        )
+        inner = (
+            f'<section style="background-color: {ED["navy"]}; padding: 18px 20px; border-radius: 4px; box-sizing: border-box;">'
+            f'<section style="border-top: 1px solid {ED["gold"]}; border-bottom: 1px solid {ED["gold"]}; padding: 14px 2px; box-sizing: border-box;">'
+            f'{k_html}<p style="margin: 0px; padding: 0px; font-size: 15.5px; line-height: 1.9; letter-spacing: 0.03em; color: #F8F4EE; text-align: justify; box-sizing: border-box;">{plain_clean}</p>'
+            f'</section></section>'
+        )
+        return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    gold = cfg["tokens"]["accent_gold_rgb"]
+    plain_clean = re.sub(r"\*\*(.+?)\*\*", r'<strong style="color: #ffffff; font-weight: 700;">\1</strong>', esc(text_raw))
+    plain_clean = re.sub(r"==(.+?)==", rf'<strong style="color: {gold}; font-weight: 700;">\1</strong>', plain_clean)
+    k_html = (
+        f'<p style="margin: 0px 0px 6px; padding: 0px; font-size: 12px; letter-spacing: 1.5px; color: {gold}; font-weight: 700; box-sizing: border-box;">{kicker}</p>'
+        if kicker else ""
+    )
+    return f"""  <section style="margin: 16px 2px 18px; background-color: {blue}; padding: 16px 18px; border-radius: 6px; box-sizing: border-box;">
+    <section style="border-left: 3px solid {gold}; padding-left: 12px; box-sizing: border-box;">
+      {k_html}<p style="margin: 0px; padding: 0px; font-size: 15.5px; line-height: 1.9; letter-spacing: 0.5px; color: #ffffff; text-align: justify; box-sizing: border-box;">{plain_clean}</p>
+    </section>
+  </section>"""
+
+
+def render_checklist_box(block: dict[str, Any], cfg: dict[str, Any], mode: str) -> str:
+    heading = esc(block.get("heading", "行动核查清单"))
+    items = block.get("items", [])
+    if not items:
+        return ""
+
+    if mode == "editorial":
+        rows = "".join(
+            f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
+            f'<span style="flex: 0 0 14px; color: {ED["gold_text"]}; font-size: 12px; line-height: 1.85;">■</span>'
+            f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {ED["ink"]}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, cfg, mode)}</p></section>'
+            for x in items
+        )
+        inner = (
+            f'<section style="border: 1px solid {ED["border"]}; background-color: {ED["white"]}; border-radius: 4px; overflow: hidden; box-sizing: border-box;">'
+            f'<section style="background-color: {ED["parchment"]}; border-bottom: 1px solid {ED["border"]}; padding: 9px 14px; box-sizing: border-box;">'
+            f'<p style="margin: 0px; padding: 0px; font-size: 13px; font-weight: 700; color: {ED["navy"]}; letter-spacing: 0.06em; text-align: left; box-sizing: border-box;">{heading}</p></section>'
+            f'<section style="padding: 12px 14px 6px; box-sizing: border-box;">{rows}</section></section>'
+        )
+        return _wrap_ed_pad(inner, pad_top="8px", pad_bottom="18px")
+
+    blue = cfg["tokens"]["primary_blue_rgb"]
+    rows = "".join(
+        f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
+        f'<span style="flex: 0 0 14px; color: {blue}; font-size: 12px; line-height: 1.9;">■</span>'
+        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: rgb(62, 62, 62); text-align: justify; box-sizing: border-box;">{render_inline_markup(x, cfg, mode)}</p></section>'
+        for x in items
+    )
+    return f"""  <section style="margin: 14px 2px 18px; border: 1px solid rgb(192, 200, 209); border-radius: 6px; overflow: hidden; box-sizing: border-box;">
+    <section style="background-color: rgb(242, 245, 250); border-bottom: 1px solid rgb(214, 221, 234); padding: 9px 14px; box-sizing: border-box;">
+      <p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: {blue}; letter-spacing: 0.5px; box-sizing: border-box;">{heading}</p>
+    </section>
+    <section style="padding: 12px 14px 6px; background-color: #ffffff; box-sizing: border-box;">
+      {rows}
+    </section>
+  </section>"""
+
+
 def render_fixed_ending(cfg: dict[str, Any], mode: str) -> str:
     assets = cfg["assets"]
     offer_hdr = assets["offer_header"]
@@ -745,6 +1100,13 @@ RENDERERS = {
     "summary_card": render_summary_card,
     "closing_quote": render_closing_quote,
     "cta_line": render_cta_line,
+    "stat_cards": render_stat_cards,
+    "versus_box": render_versus_box,
+    "qa_list": render_qa_list,
+    "timeline_steps": render_timeline_steps,
+    "numbered_cards": render_numbered_cards,
+    "dark_callout": render_dark_callout,
+    "checklist_box": render_checklist_box,
 }
 
 
@@ -920,6 +1282,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     <div class="meta">
       <span class="badge">{mode_label}</span>
       <span>海荔留学公众号排版预览</span>
+      <span id="word-badge" style="padding:2px 9px;border-radius:3px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文字数计算中…</span>
     </div>
     <div class="actions">
       <button onclick="setWidth(true)">手机 390px</button>
@@ -933,7 +1296,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
   <div class="phone-frame mobile" id="frame">
     <div class="wx-header">
       <h1 class="wx-title">{escaped_title}</h1>
-      <p class="wx-sub">海荔留学 · 预览（默认 390px 手机宽度，复制时不含本标题栏）</p>
+      <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 海荔留学预览（默认 390px 手机宽度，复制时不含本标题栏）</p>
     </div>
     <div id="article-root">
 {article_html}
@@ -943,6 +1306,23 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
   <div id="toast">已复制</div>
 
   <script>
+    function countBodyWords() {{
+      const root = document.getElementById('article-root');
+      if (!root) return;
+      let txt = root.innerText || '';
+      ['滑动查看更多', '* 学员案例均为真实案例，已获得学生本人授权展示 *', '@注：本文部分内容来自于网络素材，如侵删', '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。', '← 左右滑动查看全部录取捷报 →', '← 左右滑动查看全部录取院校 →', '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问'].forEach(s => {{ txt = txt.split(s).join(' '); }});
+      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ');
+      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
+      const total = cjk + en;
+      const mins = Math.max(1, Math.ceil(total / 420));
+      const b1 = document.getElementById('word-badge');
+      const b2 = document.getElementById('wx-word-inline');
+      if (b1) b1.textContent = `正文 ${{total}} 字（约 ${{mins}} 分钟）`;
+      if (b2) b2.textContent = `正文 ${{total}} 字（中文 ${{cjk}} 字）`;
+    }}
+    document.addEventListener('DOMContentLoaded', countBodyWords);
+    document.addEventListener('input', countBodyWords);
     function showToast(msg) {{
       const el = document.getElementById('toast');
       el.textContent = msg;

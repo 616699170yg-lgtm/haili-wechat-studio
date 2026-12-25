@@ -111,6 +111,7 @@
     <div class="meta">
       <span class="badge">1:1 原版复刻 (29篇实测)</span>
       <span>海荔留学公众号排版预览</span>
+      <span id="word-badge" style="padding:2px 9px;border-radius:3px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文字数计算中…</span>
     </div>
     <div class="actions">
       <button onclick="setWidth(true)">手机 390px</button>
@@ -124,7 +125,7 @@
   <div class="phone-frame mobile" id="frame">
     <div class="wx-header">
       <h1 class="wx-title">花几十万送孩子出国，最怕的不是钱花了，而是四年后回来，一切好像没有改变</h1>
-      <p class="wx-sub">海荔留学 · 预览（默认 390px 手机宽度，复制时不含本标题栏）</p>
+      <p class="wx-sub"><strong id="wx-word-inline" style="color:#1E2E4F;">正文 -- 字</strong> · 海荔留学预览（默认 390px 手机宽度，复制时不含本标题栏）</p>
     </div>
     <div id="article-root">
 <section style="letter-spacing: 0px; box-sizing: border-box; font-style: normal; font-weight: 400; text-align: justify; font-size: 16px; color: rgb(62, 62, 62); text-autospace: normal;">
@@ -430,6 +431,23 @@
   <div id="toast">已复制</div>
 
   <script>
+    function countBodyWords() {
+      const root = document.getElementById('article-root');
+      if (!root) return;
+      let txt = root.innerText || '';
+      ['滑动查看更多', '* 学员案例均为真实案例，已获得学生本人授权展示 *', '@注：本文部分内容来自于网络素材，如侵删', '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。', '← 左右滑动查看全部录取捷报 →', '← 左右滑动查看全部录取院校 →', '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问'].forEach(s => { txt = txt.split(s).join(' '); });
+      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ');
+      const cjk = (txt.match(/[一-鿿]/g) || []).length;
+      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
+      const total = cjk + en;
+      const mins = Math.max(1, Math.ceil(total / 420));
+      const b1 = document.getElementById('word-badge');
+      const b2 = document.getElementById('wx-word-inline');
+      if (b1) b1.textContent = `正文 ${total} 字（约 ${mins} 分钟）`;
+      if (b2) b2.textContent = `正文 ${total} 字（中文 ${cjk} 字）`;
+    }
+    document.addEventListener('DOMContentLoaded', countBodyWords);
+    document.addEventListener('input', countBodyWords);
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;

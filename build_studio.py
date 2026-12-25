@@ -36,9 +36,30 @@ sys.path.insert(0, str(ROOT))
 import build as article_builder  # noqa: E402
 
 
-def count_cjk_words(article: dict[str, Any]) -> int:
-    text = json.dumps(article.get("blocks", []), ensure_ascii=False)
-    return len(re.findall(r"[\u4e00-\u9fff]", text))
+def _collect_prose(obj: Any) -> list[str]:
+    out: list[str] = []
+    if isinstance(obj, dict):
+        if obj.get("type") == "image":
+            return out
+        for k, v in obj.items():
+            if k in ("type", "src", "cover", "theme", "number", "num", "align"):
+                continue
+            out.extend(_collect_prose(v))
+    elif isinstance(obj, list):
+        for item in obj:
+            out.extend(_collect_prose(item))
+    elif isinstance(obj, str):
+        s = re.sub(r"[=*_]+", "", obj)
+        out.append(s)
+    return out
+
+
+def count_cjk_words(article: dict[str, Any]) -> tuple[int, int]:
+    pieces = [re.sub(r"[=*_]+", "", str(article.get("hook", "")))] + _collect_prose(article.get("blocks", []))
+    text = " ".join(pieces)
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
+    en_num = len(re.findall(r"[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?", text))
+    return cjk + en_num, cjk
 
 
 def extract_cover_url(article: dict[str, Any], cfg: dict[str, Any]) -> str:
@@ -109,6 +130,7 @@ def build_studio() -> None:
         standalone_preview = article_builder.build_preview_page(title, "original", orig_html)
         (out_dir / "preview.html").write_text(standalone_preview, encoding="utf-8")
 
+        total_words, cjk_only = count_cjk_words(art)
         records.append(
             {
                 "id": slug,
@@ -120,7 +142,8 @@ def build_studio() -> None:
                 "statusDefault": art.get("status", "todo"),
                 "hook": art.get("hook", ""),
                 "cover": extract_cover_url(art, cfg),
-                "wordCount": count_cjk_words(art),
+                "wordCount": total_words,
+                "cjkCount": cjk_only,
                 "bodyImages": count_body_images(art),
                 "searchText": strip_for_search(art),
                 "htmlOriginal": orig_html,
@@ -560,6 +583,42 @@ def render_studio_html(data: dict[str, Any]) -> str:
       margin: 0 0 8px;
     }}
     .wx-sub {{ font-size: 12px; color: #8A8A8A; margin: 0; }}
+    .wx-word-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 8px;
+      padding: 6px 10px;
+      background: #F6F4EF;
+      border: 1px solid #E5DFD3;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #4A5160;
+    }}
+    .wx-word-bar strong {{ color: var(--navy); font-weight: 700; }}
+    .word-pill {{
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #EEF2F8;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+    }}
+    .top-word-pill {{
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(201, 167, 112, 0.65);
+      color: #FDF0D8;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }}
     #detail-content[contenteditable="true"] {{
       outline: 2px dashed var(--gold);
       outline-offset: 2px;
@@ -877,6 +936,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <button id="vp-mobile-btn" class="active" onclick="setViewport('mobile')">手机 390px</button>
           <button id="vp-desktop-btn" onclick="setViewport('desktop')">宽屏 718px</button>
         </div>
+        <span class="top-word-pill" id="top-word-pill" title="正文字数（不含固定片尾案例免责字样，编辑时实时更新）">正文 -- 字</span>
       </div>
       <div class="detail-right">
         <button class="btn" id="detail-edit-btn" onclick="toggleEdit()">开启直接编辑</button>
@@ -988,6 +1048,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <div class="phone-frame" id="phone-frame">
         <div class="wx-header">
           <h1 class="wx-title" id="detail-title"></h1>
+          <div class="wx-word-bar" id="detail-word-bar"></div>
           <p class="wx-sub" id="detail-sub"></p>
         </div>
         <div id="detail-content"></div>
@@ -997,7 +1058,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         <h3>本篇信息与操作</h3>
         <div class="info-row"><span>发布日期</span><strong id="info-date"></strong></div>
         <div class="info-row"><span>结构分类</span><strong id="info-cat"></strong></div>
-        <div class="info-row"><span>中文字数</span><strong id="info-words"></strong></div>
+        <div class="info-row"><span>正文字数</span><strong id="info-words"></strong></div>
+        <div class="info-row"><span>含标点字符</span><strong id="info-chars"></strong></div>
         <div class="info-row"><span>正文配图</span><strong id="info-imgs"></strong></div>
         <div class="info-row"><span>当前状态</span><strong id="info-status"></strong></div>
 
@@ -1124,8 +1186,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function renderPills() {{
+      const arts = STUDIO.articles;
+      const countFor = (f) => {{
+        if (f === '全部') return arts.length;
+        if (f === '待发布') return arts.filter(a => getStatus(a) !== 'done').length;
+        if (f === '已发布') return arts.filter(a => getStatus(a) === 'done').length;
+        return arts.filter(a => a.category === f).length;
+      }};
       document.getElementById('filter-pills').innerHTML = FILTERS.map(f =>
-        `<button class="pill ${{activeFilter === f ? 'active' : ''}}" onclick="setFilter('${{f}}')">${{f}}</button>`
+        `<button class="pill ${{activeFilter === f ? 'active' : ''}}" onclick="setFilter('${{f}}')">${{f}} <span style="opacity:0.75;font-weight:600;">${{countFor(f)}}</span></button>`
       ).join('');
     }}
 
@@ -1170,7 +1239,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
             <div class="card-body">
               <div class="card-meta">
                 <span>${{escapeHtml(a.date)}}${{hasAnyEdit(a) ? ` · <strong style="color:var(--gold-dark)">${{getSavedEdit(a,'original') && getSavedEdit(a,'editorial') ? '已手改' : (getSavedEdit(a,'editorial') ? '已手改(期刊)' : '已手改(原版)')}}</strong>` : ''}}</span>
-                <span>${{a.wordCount}} 字 · ${{a.bodyImages}} 图</span>
+                <span class="word-pill">共 ${{a.wordCount}} 字 · ${{a.bodyImages}} 图</span>
               </div>
               <h2 class="card-title">${{escapeHtml(a.title)}}</h2>
               <p class="card-hook">${{escapeHtml(a.hook)}}</p>
@@ -1200,6 +1269,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const next = getStatus(art) === 'done' ? 'todo' : 'done';
       setStatus(id, next);
       renderKpis();
+      renderPills();
       renderGrid();
       showToast(next === 'done' ? '已标记为已发布' : '已改为待发布');
     }}
@@ -1286,7 +1356,44 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.body.style.overflow = '';
       currentArticle = null;
       renderKpis();
+      renderPills();
       renderGrid();
+    }}
+
+    function computeTextWordStats(rawText) {{
+      let txt = String(rawText || '');
+      [
+        '滑动查看更多',
+        '* 学员案例均为真实案例，已获得学生本人授权展示 *',
+        '@注：本文部分内容来自于网络素材，如侵删',
+        '注：文中配图均已标注来源；部分政策与榜单口径以各官方最新发布为准。',
+        '← 左右滑动查看全部录取捷报 →',
+        '← 左右滑动查看全部录取院校 →',
+        '如希望结合孩子当前背景梳理四年路径，可参考以下录取案例并联系顾问',
+      ].forEach(s => {{ txt = txt.split(s).join(' '); }});
+      txt = txt.replace(/[■—]\s*（?图片来源：[^）]+）?/g, ' ');
+      const cjk = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+      const en = (txt.match(/[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?/g) || []).length;
+      const total = cjk + en;
+      const chars = txt.replace(/\s+/g, '').length;
+      const mins = Math.max(1, Math.ceil(total / 420));
+      return {{ total, cjk, en, chars, mins }};
+    }}
+
+    function refreshLiveWordCount() {{
+      const root = document.getElementById('detail-content');
+      if (!root || !currentArticle) return;
+      const st = computeTextWordStats(root.innerText || '');
+      const topPill = document.getElementById('top-word-pill');
+      if (topPill) topPill.textContent = `正文 ${{st.total}} 字 · 约 ${{st.mins}} 分钟`;
+      const bar = document.getElementById('detail-word-bar');
+      if (bar) {{
+        bar.innerHTML = `<span>正文字数：<strong>${{st.total}} 字</strong>（中文 ${{st.cjk}} 字）</span><span>·</span><span>结构：<strong>${{escapeHtml(currentArticle.category)}}</strong></span><span>·</span><span>预计阅读 <strong>${{st.mins}} 分钟</strong></span>`;
+      }}
+      const infoW = document.getElementById('info-words');
+      if (infoW) infoW.textContent = `${{st.total}} 字（中文 ${{st.cjk}}）`;
+      const infoC = document.getElementById('info-chars');
+      if (infoC) infoC.textContent = `${{st.chars}} 字符`;
     }}
 
     function renderDetail() {{
@@ -1319,6 +1426,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const st = getStatus(currentArticle);
       document.getElementById('info-status').textContent = st === 'done' ? '已发布' : '待发布';
       document.getElementById('side-toggle-status').textContent = st === 'done' ? '改回待发布' : '标记为已发布';
+      refreshLiveWordCount();
     }}
 
     function setStyleMode(mode) {{
@@ -1436,7 +1544,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const pad = currentStyle === 'editorial' ? '24px 0px 36px' : '24px 16px 36px';
       const hdrPad = currentStyle === 'editorial' ? '0 22px 14px' : '0 2px 12px';
       const safeTitle = escapeHtml(currentArticle.title).replace(/<\//g, '<\\/');
-      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 16px 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 -16px 20px;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><span>海荔留学 · ${{modeLabel}}</span><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 6px;color:#191919;">${{safeTitle}}</h1><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();alert('已复制富文本');}}}}<\\/script></body></html>`;
+      const liveStats = computeTextWordStats(document.getElementById('detail-content').innerText || '');
+      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 16px 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 -16px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#191919;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();alert('已复制富文本');}}}}<\\/script></body></html>`;
       const blob = new Blob([fileContent], {{ type: 'text/html;charset=utf-8' }});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1823,12 +1932,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
         lhSel.value = opt ? opt.value : '';
       }}
 
-      const chips = [
+      const chips = [];
+      const selObj = window.getSelection();
+      if (selObj && selObj.rangeCount && !selObj.getRangeAt(0).collapsed && root.contains(selObj.getRangeAt(0).commonAncestorContainer)) {{
+        const selStats = computeTextWordStats(selObj.toString());
+        if (selStats.total > 0) {{
+          chips.push(`<span class="fmt-chip" style="background:#FDF0D8;border-color:#C9A770;font-weight:700;">已选中 ${{selStats.total}} 字</span>`);
+        }}
+      }}
+      chips.push(
         `<span class="fmt-chip">${{escapeHtml(fontLabel)}}</span>`,
         `<span class="fmt-chip">字号 ${{escapeHtml(fontSize)}}</span>`,
         `<span class="fmt-chip">${{isBold ? '加粗' : '常规'}}${{isItalic ? '·斜体' : ''}}${{ulLabel ? '·' + ulLabel : ''}}${{hasStrike ? '·删除线' : ''}}</span>`,
         `<span class="fmt-chip"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${{hex}};border:1px solid rgba(0,0,0,.2);vertical-align:middle;margin-right:4px;"></span>${{hex.toUpperCase()}}</span>`,
-      ];
+      );
       if (bgHex && bgHex !== '#ffffff') chips.push(`<span class="fmt-chip">底 ${{bgHex.toUpperCase()}}</span>`);
       chips.push(`<span class="fmt-chip">字距 ${{escapeHtml(lsStr)}}</span>`);
       chips.push(`<span class="fmt-chip">行距 ${{escapeHtml(lhRatio)}}</span>`);
@@ -1965,6 +2082,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         }} else {{
           try {{ document.execCommand('undo', false, null); persistCurrentEdit(); }} catch (e) {{}}
         }}
+        refreshLiveWordCount();
         return;
       }}
       if (cmd === 'redo') {{
@@ -1977,6 +2095,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         }} else {{
           try {{ document.execCommand('redo', false, null); persistCurrentEdit(); }} catch (e) {{}}
         }}
+        refreshLiveWordCount();
         return;
       }}
       const r = restoreSelection();
@@ -2117,6 +2236,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.getElementById('detail-content').addEventListener('mouseup', syncFmtInspector);
     document.getElementById('detail-content').addEventListener('keyup', syncFmtInspector);
     document.getElementById('detail-content').addEventListener('input', () => {{
+      refreshLiveWordCount();
       if (fmtHistTimer) clearTimeout(fmtHistTimer);
       fmtHistTimer = setTimeout(pushFmtHistory, 350);
     }});
