@@ -14,3 +14,11 @@
 脚本会自动重建 `index.html`、`海荔公众号图文工作台.html` 以及 `outputs/<slug>/`，提交并推送到 `main`，GitHub Pages 约 30–60 秒自动更新。
 
 > 说明：网页已加 `noindex, nofollow`，但 GitHub 免费版 Pages 仓库为公开状态；所有图片均已托管在 `img.xiumi.us`，不存放任何账号密码或 API 密钥。
+
+## 中文写作与审校
+
+项目内技能：[`$haili-chinese-writing`](.agents/skills/haili-chinese-writing/SKILL.md)。用于中文公众号写稿、改稿、查证和移动端排版。先核事实与适用条件，再写导语和章节；结构检查不会代替事实核验。
+
+```sh
+python3 -B .agents/skills/haili-chinese-writing/scripts/check_articles.py articles
+```

@@ -19,6 +19,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 BLOCKS_PATH = ROOT / "template_blocks.json"
@@ -654,6 +655,31 @@ def render_label_card(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> 
       <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{text}</p>
     </section>
   </section>"""
+
+
+def render_source_note(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
+    """Quiet, inline evidence links; not a photo credit or part of the fixed ending."""
+    links = []
+    for item in block["items"]:
+        label = item["label"].strip()
+        url = item["url"]
+        parsed = urlsplit(url)
+        if not label or parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or re.search(r"\s", url):
+            raise ValueError(f"Invalid source_note entry: {label!r}")
+        safe_url = html.escape(url, quote=True)
+        links.append(
+            f'<p style="margin: 2px 0px; padding: 0px; box-sizing: border-box;">'
+            f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" style="color: {NAVY}; text-decoration: underline;">{esc(label)}</a></p>'
+        )
+    if not links:
+        raise ValueError("source_note must contain at least one source")
+    note = (
+        f'<section data-hl-source-note="1" style="margin: 4px 0px 12px; padding: 8px 10px; '
+        f'border-top: 1px solid #DEDDD7; font-size: 13px; line-height: 1.55; '
+        f'color: {NAVY}; text-align: left; overflow-wrap: anywhere; box-sizing: border-box;">'
+        f'<strong style="font-size: 12px; color: {NAVY};">资料来源</strong>{"".join(links)}</section>'
+    )
+    return _wrap_ed_pad(note) if mode == "editorial" else note
 
 
 def render_comparison_table(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
@@ -1404,6 +1430,7 @@ RENDERERS = {
     "quote_box": render_quote_box,
     "label_card": render_label_card,
     "comparison_table": render_comparison_table,
+    "source_note": render_source_note,
     "image": render_image,
     "roadmap": render_roadmap,
     "summary_card": render_summary_card,
@@ -1502,7 +1529,7 @@ WORD_STATS_JS = rf"""
         if (el.nodeType === 1) {{
           if (el.hasAttribute('data-hl-ending') ||
               (tag === 'img' && (el.getAttribute('src') || '').includes('{LEGACY_OFFER}'))) return true;
-          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-sticker') ||
+          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-source-note') || el.hasAttribute('data-hl-sticker') ||
               tag === 'style' || tag === 'script' || tag === 'template') return;
         }}
         const block = wordBlocks.has(tag);

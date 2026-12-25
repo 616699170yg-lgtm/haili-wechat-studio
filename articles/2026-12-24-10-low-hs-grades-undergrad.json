@@ -3,7 +3,7 @@
   "category": "四大点",
   "cover": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-10-low-hs-grades-undergrad/images/cover.jpg",
   "opening_subtitle": "高中成绩中游，如何通过转学进名校",
-  "hook": "“高考吃亏未必没后劲，换套评价体系也能稳稳爬上名校。”",
+  "hook": "“成绩暂时落后，先核对课程、预算和转学条件，再选路径。”",
   "blocks": [
     {
       "type": "paragraph",
@@ -78,7 +78,7 @@
       "type": "paragraph",
       "lines": [
         "把几个具体分校的转学录取率摊开看：**UC Davis 约 63%、UC Santa Barbara 约 65%、UC San Diego 约 47%–51%、UC Irvine 约 40%**。更稳的是 **TAG（转学保底协议）**——**Davis、Irvine、Merced、Riverside、Santa Barbara、Santa Cruz 这 6 所加州大学分校**都签了 TAG（注意：伯克利、UCLA 和 UCSD 不参加 TAG）。",
-        "只要孩子在社区大学前两年老老实实修够规定学分、把对应专业的先修课修完、GPA 达到 3.2–3.4 以上（视分校和专业而定），大三就能稳稳转进世界前五十、全美前四十的加州大学读大三大四，**最后拿到的毕业证和当初高考学霸大一直申进去的一模一样**，前两年每年还省下了两三万美元学费。"
+        "TAG 不是一条统一的 GPA 线。先确认目标分校和专业参加，再按期提交 TAG 和 UC 正式转学申请，并完成协议要求的课程、学分和 GPA。伯克利、UCLA 和 UC 圣迭戈不参加 TAG，须走普通转学审核。预算要按国际生收费及居住成本逐校算。"
       ]
     },
     {
@@ -164,6 +164,19 @@
       "type": "paragraph",
       "lines": [
         "十八岁那张模拟考卷子，充其量只能说明孩子不擅长国内高考这一种游戏规则。==给他换一条能看到盼头、一步一脚印往上爬的正规路径==，四年后再回头看，今天这点焦虑真不算什么大事。"
+      ]
+    },
+    {
+      "type": "source_note",
+      "items": [
+        {
+          "label": "加州大学招生官网｜TAG 申请步骤和院校条件",
+          "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html"
+        },
+        {
+          "label": "ASSIST｜加州课程与学分对接",
+          "url": "https://assist.org/"
+        }
       ]
     },
     {

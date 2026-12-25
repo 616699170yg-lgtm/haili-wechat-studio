@@ -372,7 +372,7 @@
         if (el.nodeType === 1) {
           if (el.hasAttribute('data-hl-ending') ||
               (tag === 'img' && (el.getAttribute('src') || '').includes('c330e0b0697982231b3a9dd30cdd7780'))) return true;
-          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-sticker') ||
+          if (el.hasAttribute('data-hl-cap') || el.hasAttribute('data-hl-source-note') || el.hasAttribute('data-hl-sticker') ||
               tag === 'style' || tag === 'script' || tag === 'template') return;
         }
         const block = wordBlocks.has(tag);

@@ -1,42 +1,65 @@
 {
-  "title": "私立大学一年光学费就破 4.6 万美元，为什么不少家庭挑了一圈还是选美国？",
+  "title": "美国私立非营利四年制大学，学费与杂费平均 4.6 万美元：美本值在哪里？",
   "category": "五大点",
   "cover": "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-24-08-us-tuition-still-top-choice/images/cover.jpg",
   "opening_subtitle": "读美本多花的钱，换来了什么",
-  "hook": "“转专业自由、早进课题组加三年工签，美本赢在容错率。”",
+  "hook": "“转专业、做研究、毕业实习，读美本前先算清这三笔账。”",
   "blocks": [
     {
       "type": "paragraph",
       "lines": [
         "跟准备送孩子读本科的家长算预算，美国永远是最让人倒吸一口凉气的那一栏。",
-        "按美国大学理事会（College Board）刚发布的**《2026 年大学定价与学生资助趋势》**官方数据，2026–2027 学年美国大学的平均标价学费（还不算住宿、伙食、医保和机票）又涨了一轮：私立四年制大学平均光学费就到了 **46,350 美元**（同比涨 3.7%），像纽约、波士顿、加州的一流私校加上生活费，一年总账单轻轻松松跨过 8 万到 9 万美元，四年下来得准备两百五十万到三百万人民币。"
+        "按美国大学理事会（College Board）刚发布的**《2026 年大学定价与学生资助趋势》**官方数据，2026–2027 学年美国大学的平均公布学费与杂费（不含住宿和伙食等生活支出）又涨了一轮：私立非营利四年制大学的平均学费与杂费达到 **46,350 美元**（同比涨 3.7%），像纽约、波士顿、加州的一流私校加上生活费，一年总账单轻轻松松跨过 8 万到 9 万美元，四年下来得准备两百五十万到三百万人民币。"
       ]
     },
     {
       "type": "stat_cards",
-      "heading": "College Board 公布的 2026–2027 学年美国大学平均纯学费",
+      "heading": "2026–2027 学年美国高校平均学费与杂费（美元／学年）",
       "theme": "light",
       "items": [
         {
           "value": "$46,350",
-          "label": "私立四年制",
+          "label": "私立非营利四年制",
           "note": "同比+3.7%"
         },
         {
           "value": "$32,730",
-          "label": "公立外州/国际",
+          "label": "公立四年制·州外",
           "note": "同比+3.5%"
         },
         {
           "value": "$4,210",
-          "label": "公立社区大学",
-          "note": "2+2跳板首选"
+          "label": "公立两年制·学区内",
+          "note": "非国际生报价"
         }
       ],
       "item_tones": [
         "peach",
         "amber",
         "sage"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "lines": [
+        "这里对照的是**学校公布的标价，不是扣掉资助后的实付额，也不是总预算**。州外和学区内是美国院校统计分类，不能直接当成国际生收费。做家庭预算时，请用目标院校的国际生收费表，另计住宿、餐饮、医保和交通。"
+      ]
+    },
+    {
+      "type": "source_note",
+      "items": [
+        {
+          "label": "College Board｜2026 年报告，表 CP-1",
+          "url": "https://research.collegeboard.org/media/pdf/trends-in-college-pricing-and-student-aid-2026.pdf#page=10"
+        },
+        {
+          "label": "USCIS｜STEM OPT 延期条件",
+          "url": "https://www.uscis.gov/working-united-states/students-and-exchange-visitors/students-and-employment/stem-opt"
+        },
+        {
+          "label": "英国政府｜Graduate visa 有效期",
+          "url": "https://www.gov.uk/graduate-visa"
+        }
       ]
     },
     {

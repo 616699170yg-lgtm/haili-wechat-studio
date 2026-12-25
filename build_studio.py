@@ -40,6 +40,7 @@ def count_cjk_words(original_html: str) -> tuple[int, int]:
     """Only generated, escaped markup here; edited HTML uses the shared DOM walker."""
     body = re.split(r'<[^>]*(?:data-hl-ending\b|' + article_builder.LEGACY_OFFER + r')', original_html, 1)[0]
     body = re.sub(r'<p\b[^>]*data-hl-cap\b[^>]*>.*?</p>', '', body, flags=re.S)
+    body = re.sub(r'<section\b[^>]*data-hl-source-note\b[^>]*>.*?</section>', '', body, flags=re.S)
     body = re.sub(r'</?(?:' + '|'.join(article_builder.WORD_BLOCKS) + r')\b[^>]*>', '\n', body)
     text = html.unescape(re.sub(r'<[^>]*>', '', body)).replace('\u200b', '').replace('\ufeff', '')
     text = '\n'.join(line for line in text.splitlines() if line.strip() != article_builder.LEGACY_BRIDGE
@@ -1323,7 +1324,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <button class="mini-btn" id="save-conflict-back" hidden onclick="closeDetail()">返回列表</button>
     </div>
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
-      <span>已保留本机修改并应用新版字色。仅在不再需要手改内容时还原底稿。</span>
+      <span>默认底稿有更新，你的本机草稿未被替换。建议先复制或下载备份，再按需还原最新底稿。</span>
       <button class="mini-btn primary" onclick="resetCurrentEdit()">还原最新底稿</button>
     </div>
 
