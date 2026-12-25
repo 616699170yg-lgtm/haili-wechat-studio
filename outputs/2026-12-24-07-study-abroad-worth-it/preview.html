@@ -391,7 +391,7 @@
   <script>
 
     const wordBlocks = new Set(["section", "article", "div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "table", "tr", "th", "td", "li", "ul", "ol", "blockquote", "pre", "br", "hr"]);
-    const wordToken = new RegExp("[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?", 'g');
+    const wordToken = new RegExp("(?:[0-9]{1,3}(?:,[0-9]{3}(?![0-9]))+|[A-Za-z0-9]+)(?:[./%-][A-Za-z0-9]+)*%?", 'g');
 
     function computeTextWordStats(rawText) {
       const txt = String(rawText || '').replace(/[\u200b\ufeff]/g, '')
@@ -441,7 +441,59 @@
     }
     document.addEventListener('DOMContentLoaded', countBodyWords);
     document.addEventListener('input', countBodyWords);
-    document.getElementById('article-root').addEventListener('click', e => {
+    const previewRoot = document.getElementById('article-root');
+    function lockPreviewBlocks() {
+      const article = previewRoot.firstElementChild;
+      if (!article) return;
+      function lock(el) {
+        if (!el) return;
+        el.setAttribute('contenteditable', 'false');
+        el.setAttribute('data-hl-ui-locked', '1');
+      }
+      for (let el = article.querySelector(':scope > [data-hl-ending]'); el; el = el.nextElementSibling) lock(el);
+      article.querySelectorAll('img[data-hl-fixed]').forEach(img => {
+        // Only the badge is fixed, not the editable heading following it.
+        if (!img.closest('[data-hl-ui-locked]')) lock(img.parentElement?.parentElement);
+      });
+    }
+    function cleanPreviewClone() {
+      const clone = previewRoot.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.removeAttribute('contenteditable');
+      clone.querySelectorAll('[data-hl-ui-locked]').forEach(el => {
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('data-hl-ui-locked');
+      });
+      return clone;
+    }
+    function guardPreviewEdit(e) {
+      const sel = window.getSelection();
+      const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
+      // Backspace/Delete can target a neighbouring fixed block even at a collapsed caret.
+      for (const target of e.getTargetRanges?.() || []) {
+        const range = document.createRange();
+        range.setStart(target.startContainer, target.startOffset);
+        range.setEnd(target.endContainer, target.endOffset);
+        ranges.push(range);
+      }
+      const locked = previewRoot.querySelectorAll('[data-hl-ui-locked]');
+      if (!ranges.some(range => Array.from(locked).some(el => range.intersectsNode(el)))) return false;
+      e.preventDefault();
+      showToast('选区包含固定片头、角标或片尾，请只选正文');
+      return true;
+    }
+    previewRoot.addEventListener('beforeinput', guardPreviewEdit);
+    previewRoot.addEventListener('paste', e => {
+      if (!previewRoot.isContentEditable || guardPreviewEdit(e)) return;
+      e.preventDefault();
+      const text = e.clipboardData?.getData('text/plain');
+      if (!text) return showToast('请粘贴文字；更换图片请点击正文配图');
+      // Keep line breaks and native undo without importing external colours or HTML.
+      if (!document.execCommand('insertText', false, text.replace(/\r\n?/g, '\n'))) {
+        showToast('粘贴失败，请先选中可编辑正文');
+      }
+    });
+    previewRoot.addEventListener('click', e => {
       const img = e.target.closest('img[data-hl-img="1"]');
       const pop = document.getElementById('img-pop');
       if (!img) { pop.style.display = 'none'; return; }
@@ -530,6 +582,7 @@
       const node = document.getElementById('article-root');
       const btn = document.getElementById('edit-btn');
       const editing = node.getAttribute('contenteditable') === 'true';
+      if (!editing) lockPreviewBlocks();
       node.setAttribute('contenteditable', editing ? 'false' : 'true');
       btn.classList.toggle('active', !editing);
       btn.textContent = editing ? '开启直接编辑' : '完成编辑';
@@ -539,26 +592,30 @@
       closeImgPop();
       const node = document.getElementById('article-root');
       try {
-        const htmlBlob = new Blob([node.innerHTML], { type: 'text/html' });
+        const htmlBlob = new Blob([cleanPreviewClone().innerHTML], { type: 'text/html' });
         const textBlob = new Blob([node.innerText], { type: 'text/plain' });
         await navigator.clipboard.write([
           new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
         ]);
         showToast('富文本已复制，可直接粘进公众号后台');
       } catch (err) {
+        const clean = cleanPreviewClone();
+        clean.style.cssText = 'position:fixed;left:-10000px;top:0;';
+        document.body.appendChild(clean);
         const range = document.createRange();
-        range.selectNodeContents(node);
+        range.selectNodeContents(clean);
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
         let ok = false;
         try { ok = document.execCommand('copy'); } catch (_) {}
         sel.removeAllRanges();
+        clean.remove();
         showToast(ok ? '已用兼容模式复制富文本' : '复制失败，请检查剪贴板权限');
       }
     }
     async function copySource() {
-      const raw = document.getElementById('article-root').innerHTML.trim();
+      const raw = cleanPreviewClone().innerHTML.trim();
       try {
         await navigator.clipboard.writeText(raw);
         showToast('HTML 源码已复制');

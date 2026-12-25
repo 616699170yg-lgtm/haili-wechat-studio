@@ -1289,9 +1289,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
 
     <div id="save-warning" role="alert" hidden style="max-width:740px;margin:12px auto 0;padding:10px 14px;border-radius:6px;background:#FCE8EB;color:#32436F;font-size:13px;">
-      修改尚未保存到本机。请下载当前稿备份，或释放浏览器存储空间后重试。
+      <strong id="save-warning-text"></strong>
       <button class="mini-btn" onclick="downloadStandalone()">下载当前稿</button>
-      <button class="mini-btn" onclick="persistCurrentEdit()">重试保存</button>
+      <button class="mini-btn" id="save-retry" onclick="persistCurrentEdit()">重试保存</button>
+      <button class="mini-btn" id="save-conflict-back" hidden onclick="closeDetail()">返回列表</button>
     </div>
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
       <span>已保留本机修改并应用新版字色。仅在不再需要手改内容时还原底稿。</span>
@@ -1416,6 +1417,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     let saveTimer = null;
     let savedSnapshot = '';
     let uneditedSnapshot = null;
+    let storedDraftSnapshot = 'null';
+    let draftConflict = false;
     let saveFailed = false;
 
     function loadStoredMap(key, forWrite) {{
@@ -1784,6 +1787,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       fmtHistIdx = -1;
       savedSnapshot = '';
       uneditedSnapshot = null;
+      storedDraftSnapshot = 'null';
       document.getElementById('fmt-bar').classList.remove('open');
       document.getElementById('detail-overlay').classList.remove('open');
       document.body.style.overflow = '';
@@ -1856,7 +1860,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
     function crossesFixedBlock(range) {{
-      return range && !range.collapsed && Array.from(detailContentEl.querySelectorAll('[data-hl-ui-locked]'))
+      return range && Array.from(detailContentEl.querySelectorAll('[data-hl-ui-locked]'))
         .some(el => range.intersectsNode(el));
     }}
 
@@ -1981,6 +1985,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('vp-desktop-btn').classList.toggle('active', currentViewport === 'desktop');
 
       const saved = getSavedEdit(currentArticle, currentStyle);
+      // Compare the actual stored entry, not the normalized DOM of a migrated draft.
+      storedDraftSnapshot = JSON.stringify(saved);
       const rev = currentRev(currentArticle, currentStyle);
 
       document.getElementById('detail-title').textContent = currentArticle.title;
@@ -2050,16 +2056,33 @@ def render_studio_html(data: dict[str, Any]) -> str:
       saveTimer = null;
     }}
 
-    function updateDraftStatus(failed, message = '') {{
+    function updateDraftStatus(failed, message = '', conflict = false) {{
       saveFailed = failed;
+      draftConflict = conflict;
       document.getElementById('save-warning').hidden = !failed;
+      if (failed) {{
+        document.getElementById('save-warning-text').textContent = conflict
+          ? '其他标签页已修改或还原这份草稿，已阻止覆盖。请下载当前稿备份，再返回列表重新打开最新稿。'
+          : '修改尚未保存到本机。请下载当前稿备份，或释放浏览器存储空间后重试。';
+        document.getElementById('save-retry').hidden = conflict;
+        document.getElementById('save-conflict-back').hidden = !conflict;
+      }}
       const sub = document.getElementById('detail-sub');
       sub.textContent = sub.textContent.replace(/ · (已自动保存本地修改|修改未保存|正在保存)/g, '');
       if (message) sub.textContent += ' · ' + message;
     }}
 
     function canLeaveDraft() {{
-      return persistCurrentEdit() || window.confirm('本次修改未能保存。取消可继续编辑或下载备份；确定将放弃未保存的修改。');
+      return persistCurrentEdit() || window.confirm(draftConflict
+        ? '其他标签页已更新这份草稿。取消可下载当前稿备份；确定将放弃当前页未保存的修改，不影响其他标签页的版本。'
+        : '本次修改未能保存。取消可继续编辑或下载备份；确定将放弃未保存的修改。');
+    }}
+
+    function hasDraftConflict(map, key) {{
+      if (JSON.stringify(map[key] ?? null) === storedDraftSnapshot) return false;
+      updateDraftStatus(true, '修改未保存', true);
+      showToast('其他标签页已更新这份草稿。请下载备份，再返回列表重开。');
+      return true;
     }}
 
     function persistCurrentEdit() {{
@@ -2077,6 +2100,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const map = loadEdits(true);
       // Undoing the first edit back to an untouched base should not shadow a draft in the other style.
       const key = editKey(currentArticle.id, currentStyle);
+      if (map && hasDraftConflict(map, key)) return false;
       const backToBase = html === uneditedSnapshot;
       if (map && backToBase) delete map[key];
       else if (map) map[key] = {{
@@ -2093,6 +2117,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return false;
       }}
       savedSnapshot = html;
+      storedDraftSnapshot = JSON.stringify(map[key] ?? null);
       updateDraftStatus(false, backToBase ? '' : '已自动保存本地修改');
       document.getElementById('detail-reset-btn').style.display = backToBase ? 'none' : 'inline-block';
       document.getElementById('sync-banner').style.display = 'none';
@@ -2105,7 +2130,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!window.confirm('还原默认稿将删除这一版的本地修改，是否继续？')) return;
       const map = loadEdits(true);
       if (!map) return;
-      delete map[editKey(currentArticle.id, currentStyle)];
+      const key = editKey(currentArticle.id, currentStyle);
+      if (hasDraftConflict(map, key)) return;
+      delete map[key];
       if (!saveEdits(map)) return;
       cancelPendingSave();
       hideImgActionBar();
@@ -2778,7 +2805,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const dropBanner = document.getElementById('drop-banner');
     detailContentEl.addEventListener('beforeinput', e => {{
       const sel = window.getSelection();
-      if (sel?.rangeCount && crossesFixedBlock(sel.getRangeAt(0))) {{
+      // A Backspace or Delete may target an adjacent fixed block even at a collapsed caret.
+      const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
+      for (const target of e.getTargetRanges?.() || []) {{
+        const affected = document.createRange();
+        affected.setStart(target.startContainer, target.startOffset);
+        affected.setEnd(target.endContainer, target.endOffset);
+        ranges.push(affected);
+      }}
+      if (ranges.some(crossesFixedBlock)) {{
         e.preventDefault();
         showToast('选区包含固定片头、角标或片尾，请只选正文');
       }}
@@ -3127,6 +3162,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return null;
     }}
 
+    // Work on individual text runs: extracting the whole selection can split paragraphs,
+    // duplicate table cells and wrap block elements in an invalid inline span.
+    function styleTextRuns(range, styles) {{
+      const common = range.commonAncestorContainer;
+      const walker = document.createTreeWalker(common, NodeFilter.SHOW_TEXT);
+      const runs = [];
+      for (let node = common; node; node = walker.nextNode()) {{
+        if (node.nodeType !== Node.TEXT_NODE || !range.intersectsNode(node)) continue;
+        const start = node === range.startContainer ? range.startOffset : 0;
+        const end = node === range.endContainer ? range.endOffset : node.length;
+        if (!node.data.slice(start, end).trim()) continue;
+        const run = document.createRange();
+        run.setStart(node, start);
+        run.setEnd(node, end);
+        runs.push(run);
+      }}
+      if (!runs.length) return null;
+      const spans = runs.map(run => {{
+        let span = findExactWrapperSpan(run);
+        if (!span) {{
+          span = document.createElement('span');
+          run.surroundContents(span);
+        }}
+        Object.assign(span.style, styles, {{boxSizing: 'border-box'}});
+        return span;
+      }});
+      const selected = document.createRange();
+      selected.setStart(spans[0], 0);
+      const last = spans[spans.length - 1];
+      selected.setEnd(last, last.childNodes.length);
+      return selected;
+    }}
+
     function applySpanStyle(styleMap, opts = {{}}) {{
       if ('color' in styleMap) {{
         const ink = String(styleMap.color).toUpperCase();
@@ -3148,46 +3216,28 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       if (!opts.skipHistory) pushFmtHistory();
-      const keys = Object.keys(styleMap);
+      let selected;
       const existing = findExactWrapperSpan(range);
-      if (existing) {{
-        stripStyleKeysFromTree(existing, keys);
-        keys.forEach(k => {{ existing.style[k] = styleMap[k]; }});
-        existing.style.boxSizing = 'border-box';
-        normalizeArticleInk(root);
-        const nr = document.createRange();
-        nr.selectNodeContents(existing);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(nr);
-        lastRange = nr.cloneRange();
-        if (!opts.skipHistory) pushFmtHistory();
-        persistCurrentEdit();
-        syncFmtInspector();
-        return;
+      if (existing && !existing.querySelector('img, p, section, table, div')) {{
+        stripStyleKeysFromTree(existing, Object.keys(styleMap));
+        Object.assign(existing.style, styleMap, {{boxSizing: 'border-box'}});
+        selected = document.createRange();
+        selected.selectNodeContents(existing);
+      }} else {{
+        selected = styleTextRuns(range, styleMap);
       }}
-      const span = document.createElement('span');
-      keys.forEach(k => {{ span.style[k] = styleMap[k]; }});
-      span.style.boxSizing = 'border-box';
-      try {{
-        const frag = range.extractContents();
-        stripStyleKeysFromTree(frag, keys);
-        span.appendChild(frag);
-        range.insertNode(span);
-        normalizeArticleInk(root);
-        const newRange = document.createRange();
-        newRange.selectNodeContents(span);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(newRange);
-        lastRange = newRange.cloneRange();
-      }} catch (err) {{
-        showToast('无法跨越该容器修改，请缩小选中范围');
-        return;
+      if (!selected) {{
+        showToast('请只选中要修改的正文文字');
+        return false;
       }}
-      if (!opts.skipHistory) pushFmtHistory();
-      persistCurrentEdit();
+      normalizeArticleInk(root);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(selected);
+      lastRange = selected.cloneRange();
+      const saved = persistCurrentEdit();
       syncFmtInspector();
+      return saved;
     }}
 
     function clearStyleProp(keys) {{
@@ -3208,15 +3258,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
         sel.removeAllRanges();
         sel.addRange(nr);
         lastRange = nr.cloneRange();
-        pushFmtHistory();
-        persistCurrentEdit();
+        const saved = persistCurrentEdit();
         syncFmtInspector();
-        return;
+        return saved;
       }}
       const map = {{}};
       keys.forEach(k => {{ map[k] = 'inherit'; }});
-      applySpanStyle(map, {{ skipHistory: true }});
-      pushFmtHistory();
+      return applySpanStyle(map, {{ skipHistory: true }});
     }}
 
     function execFmt(cmd) {{
@@ -3260,17 +3308,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyFont(val) {{
       if (!val) {{
-        clearStyleProp(['fontFamily']);
+        if (!clearStyleProp(['fontFamily'])) return;
         showToast('已恢复默认无衬线字体');
       }} else {{
-        applySpanStyle({{ fontFamily: val }});
+        if (!applySpanStyle({{ fontFamily: val }})) return;
         showToast('已应用所选字体');
       }}
     }}
 
     function applySize(val) {{
       if (!val) return;
-      applySpanStyle({{ fontSize: val }});
+      if (!applySpanStyle({{ fontSize: val }})) return;
       showToast('已设为 ' + val);
     }}
 
@@ -3280,7 +3328,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyBg(val) {{
       if (val === 'transparent') {{
-        clearStyleProp(['backgroundColor', 'padding', 'borderRadius']);
+        if (!clearStyleProp(['backgroundColor', 'padding', 'borderRadius'])) return;
         showToast('已清除文字底色');
       }} else {{
         applySpanStyle({{ backgroundColor: val, padding: '1px 3px', borderRadius: '2px' }});
@@ -3289,51 +3337,51 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyPreset(kind) {{
       if (kind === 'dashed') {{
-        applySpanStyle({{
+        if (!applySpanStyle({{
           color: '#32436F',
           fontWeight: '700',
           textDecorationLine: 'underline',
           textDecorationStyle: 'dashed',
           textDecorationColor: 'rgb(255, 202, 0)',
           textDecorationThickness: '2px',
-        }});
+        }})) return;
         showToast('已套用：海荔深蓝加粗 + 黄虚线');
       }} else if (kind === 'wavy') {{
-        applySpanStyle({{
+        if (!applySpanStyle({{
           color: '#32436F',
           fontWeight: '700',
           textDecorationLine: 'underline',
           textDecorationStyle: 'wavy',
           textDecorationColor: 'rgb(255, 202, 0)',
           textDecorationThickness: '2px',
-        }});
+        }})) return;
         showToast('已套用：海荔深蓝加粗 + 黄波浪');
       }} else if (kind === 'mintbg') {{
-        applySpanStyle({{
+        if (!applySpanStyle({{
           backgroundColor: '#E2F4EE',
           color: '#32436F',
           fontWeight: '700',
           padding: '1px 5px',
           borderRadius: '3px',
-        }});
+        }})) return;
         showToast('已套用：薄荷绿柔底重点签');
       }} else if (kind === 'pinkbg') {{
-        applySpanStyle({{
+        if (!applySpanStyle({{
           backgroundColor: '#FCE8EB',
           color: '#32436F',
           fontWeight: '700',
           padding: '1px 6px',
           borderRadius: '3px',
-        }});
+        }})) return;
         showToast('已套用：樱粉底重点签');
       }} else if (kind === 'goldbg') {{
-        applySpanStyle({{
+        if (!applySpanStyle({{
           backgroundColor: '#FDF0D8',
           color: '#32436F',
           fontWeight: '700',
           padding: '1px 5px',
           borderRadius: '3px',
-        }});
+        }})) return;
         showToast('已套用：淡金底高亮');
       }}
     }}
@@ -3341,10 +3389,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function applyBlockProp(prop, val) {{
       if (!val) return;
       ensureEditActive();
-      restoreSelection();
-      const el = getActiveElement();
-      if (!el) {{
-        showToast('请先点击要调整的段落');
+      const range = restoreSelection();
+      const el = range && getActiveElement();
+      if (!el || el === detailContentEl || el.closest('[data-hl-ui-locked]')) {{
+        showToast('请先点击要调整的正文段落');
         return;
       }}
       const block = findClosestBlock(el);
