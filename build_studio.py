@@ -55,7 +55,7 @@ def _collect_prose(obj: Any) -> list[str]:
 
 
 def count_cjk_words(article: dict[str, Any]) -> tuple[int, int]:
-    pieces = [re.sub(r"[=*_]+", "", str(article.get("hook", "")))] + _collect_prose(article.get("blocks", []))
+    pieces = [article.get("opening_subtitle", ""), article.get("hook", "")] + _collect_prose(article.get("blocks", []))
     text = " ".join(pieces)
     cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
     en_num = len(re.findall(r"[A-Za-z0-9]+(?:[./%-][A-Za-z0-9]+)*%?", text))
@@ -91,6 +91,7 @@ def strip_for_search(article: dict[str, Any]) -> str:
     raw = " ".join(
         [
             article.get("title", ""),
+            article.get("opening_subtitle", ""),
             article.get("hook", ""),
             article.get("category", ""),
             json.dumps(article.get("blocks", []), ensure_ascii=False),
@@ -146,6 +147,7 @@ def build_studio() -> None:
                 "category": art.get("category", "未分类"),
                 "statusDefault": art.get("status", "todo"),
                 "hook": art.get("hook", ""),
+                "openingSubtitle": art.get("opening_subtitle", ""),
                 "cover": extract_cover_url(art, cfg),
                 "theme": t_id,
                 "themeName": t_obj["name"],
@@ -181,10 +183,11 @@ def build_studio() -> None:
         "sectionNumbers": cfg["assets"]["section_numbers"],
         "specRows": [
             ["字体 (font-family)", "29/29 无显式字体（系统默认无衬线，无 Georgia）"],
-            ["根容器", "16px / #3e3e3e / justify / letter-spacing: 0px"],
+            ["根容器", "16px / #000000 / justify / letter-spacing: 0px"],
             ["正文排版", "line-height: 2 / letter-spacing: 0.5px / padding: 0px 2px"],
             ["段间距机制", "每段 margin:0; padding:0; 段间 1 个空 <p>（实测 32px）"],
-            ["开头金句", "紧接片头 GIF 下方，居中 #32436f 加粗 16px"],
+            ["片头小标题", "动图下方独立一行，16px 居中加粗 · 海荔蓝 #32436F"],
+            ["文章字色", "黑色 #000000 / 海荔蓝 #32436F · 主题色只用于底色和装饰"],
             ["章节号 01–05", "原版雪碧图 / 独立 PNG + 20px #32436f 加粗标题"],
             ["重点强调", "#32436f 加粗 + 2px #ffca00 虚线/波浪下划线"],
             ["结尾固定 8 件套", "2026捷报 + 单行 10 张 Offer 轮播 + SVG 箭头 + 成功案例 + 授权 + 二维码名片 + 免责"],
@@ -596,7 +599,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       font-size: 20px;
       font-weight: 700;
       line-height: 1.45;
-      color: #191919;
+      color: #000000;
       margin: 0 0 8px;
     }}
     .wx-sub {{ font-size: 12px; color: #8A8A8A; margin: 0; }}
@@ -714,6 +717,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       display: inline-block;
     }}
     .fmt-swatch:hover {{ transform: scale(1.12); }}
+    .fmt-swatch[aria-pressed="true"] {{ outline: 2px solid var(--navy); outline-offset: 2px; }}
     .fmt-color-pick {{
       width: 24px;
       height: 24px;
@@ -1162,7 +1166,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         <div class="theme-row">
           <span class="theme-row-label" id="card-tone-label">卡片换底色（先点正文某张卡片，或直接混搭）：</span>
           <div id="card-tones-wrap" style="display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
-          <label class="card-swatch" style="background:#fff;" title="自定义选中卡片的背景色">
+          <label class="card-swatch" style="background:#fff;" title="自定义卡片底色，深色会自动调浅以保证文字清晰">
             <input type="color" id="custom-card-bg" value="#FAF5EC" style="width:14px;height:14px;border:0;padding:0;background:none;cursor:pointer;" oninput="applyCustomCardBg(this.value)" />
             <span>自选卡片色</span>
           </label>
@@ -1209,27 +1213,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
           <span class="fmt-sep"></span>
           <button class="fmt-btn" id="btn-hl-dash" title="深蓝加粗 + 黄虚线" onmousedown="event.preventDefault(); applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
-          <button class="fmt-btn" id="btn-hl-wave" title="墨绿加粗 + 薄荷底" onmousedown="event.preventDefault(); applyPreset('mintbg')" style="background:#E2F4EE;color:#1E5B4C;font-weight:700;">薄荷签</button>
-          <button class="fmt-btn" id="btn-hl-gold" title="期刊淡金底高亮" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#6E4720;font-weight:700;">淡金底</button>
-          <button class="fmt-btn" title="酒红反白重点签" onmousedown="event.preventDefault(); applyPreset('burgundypill')" style="background:#7D2633;color:#fff;font-weight:700;">红反白</button>
+          <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 薄荷底" onmousedown="event.preventDefault(); applyPreset('mintbg')" style="background:#E2F4EE;color:#32436F;font-weight:700;">薄荷签</button>
+          <button class="fmt-btn" id="btn-hl-gold" title="海荔深蓝加粗 + 淡金底" onmousedown="event.preventDefault(); applyPreset('goldbg')" style="background:#FDF0D8;color:#32436F;font-weight:700;">淡金底</button>
+          <button class="fmt-btn" title="海荔深蓝加粗 + 樱粉底" onmousedown="event.preventDefault(); applyPreset('pinkbg')" style="background:#FCE8EB;color:#32436F;font-weight:700;">樱粉签</button>
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">字色</span>
-          <button class="fmt-swatch" style="background:#262626" title="深墨黑 #262626" onmousedown="event.preventDefault(); applyColor('#262626')"></button>
-          <button class="fmt-swatch" style="background:#3e3e3e" title="正文灰 #3e3e3e" onmousedown="event.preventDefault(); applyColor('#3e3e3e')"></button>
-          <button class="fmt-swatch" style="background:#32436F" title="海荔蓝 #32436F" onmousedown="event.preventDefault(); applyColor('#32436F')"></button>
-          <button class="fmt-swatch" style="background:#1D5D75" title="剑桥青 #1D5D75" onmousedown="event.preventDefault(); applyColor('#1D5D75')"></button>
-          <button class="fmt-swatch" style="background:#1E5B4C" title="牛津墨绿 #1E5B4C" onmousedown="event.preventDefault(); applyColor('#1E5B4C')"></button>
-          <button class="fmt-swatch" style="background:#425B33" title="橄榄书院绿 #425B33" onmousedown="event.preventDefault(); applyColor('#425B33')"></button>
-          <button class="fmt-swatch" style="background:#7D2633" title="常春藤酒红 #7D2633" onmousedown="event.preventDefault(); applyColor('#7D2633')"></button>
-          <button class="fmt-swatch" style="background:#C93B2B" title="朱砂红 #C93B2B" onmousedown="event.preventDefault(); applyColor('#C93B2B')"></button>
-          <button class="fmt-swatch" style="background:#D96236" title="珊瑚橙 #D96236" onmousedown="event.preventDefault(); applyColor('#D96236')"></button>
-          <button class="fmt-swatch" style="background:#8A4229" title="陶土棕 #8A4229" onmousedown="event.preventDefault(); applyColor('#8A4229')"></button>
-          <button class="fmt-swatch" style="background:#63452C" title="胡桃咖 #63452C" onmousedown="event.preventDefault(); applyColor('#63452C')"></button>
-          <button class="fmt-swatch" style="background:#9C6B19" title="琥珀深金 #9C6B19" onmousedown="event.preventDefault(); applyColor('#9C6B19')"></button>
-          <button class="fmt-swatch" style="background:#4E356B" title="学院紫 #4E356B" onmousedown="event.preventDefault(); applyColor('#4E356B')"></button>
-          <button class="fmt-swatch" style="background:#8a8a8a" title="注释灰 #8a8a8a" onmousedown="event.preventDefault(); applyColor('#8a8a8a')"></button>
-          <input type="color" id="fmt-color" class="fmt-color-pick" value="#32436f" title="自定义任意文字颜色" onfocus="pushFmtHistory()" oninput="applyColor(this.value, true)" onchange="applyColor(this.value, false)" />
+          <button class="fmt-swatch" style="background:#000000" data-ink="#000000" title="黑色 #000000" aria-label="黑色" onmousedown="event.preventDefault(); applyColor(this.dataset.ink)"></button>
+          <button class="fmt-swatch" style="background:#32436F" data-ink="#32436F" title="海荔深蓝 #32436F" aria-label="海荔深蓝" onmousedown="event.preventDefault(); applyColor(this.dataset.ink)"></button>
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">底色</span>
@@ -1243,7 +1234,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <button class="fmt-swatch" style="background:#EFE8FA" title="丁香浅紫 #EFE8FA" onmousedown="event.preventDefault(); applyBg('#EFE8FA')"></button>
           <button class="fmt-swatch" style="background:#F5EFE4" title="暖米羊皮纸 #F5EFE4" onmousedown="event.preventDefault(); applyBg('#F5EFE4')"></button>
           <button class="fmt-swatch" style="background:#EAEFF8" title="雾蓝浅底 #EAEFF8" onmousedown="event.preventDefault(); applyBg('#EAEFF8')"></button>
-          <input type="color" id="fmt-bg-pick" class="fmt-color-pick" value="#FDF0D8" title="自定义文字背景底色" onfocus="pushFmtHistory()" oninput="applyBg(this.value)" />
+          <input type="color" id="fmt-bg-pick" class="fmt-color-pick" value="#FDF0D8" title="自定义文字底色，深色会自动调浅" onfocus="pushFmtHistory()" oninput="applyBg(this.value)" />
           <button class="fmt-btn" title="清除背景底色" onmousedown="event.preventDefault(); applyBg('transparent')">无底</button>
 
           <span class="fmt-sep"></span>
@@ -1281,8 +1272,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
 
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
-      <span>提示：检测到你在浏览器里手动改过内容，但底稿已升级为最新实拍图与多色版式。</span>
-      <button class="mini-btn primary" onclick="resetCurrentEdit()">切换为最新多色实拍版</button>
+      <span>已保留本机修改并应用新版字色。仅在不再需要手改内容时还原底稿。</span>
+      <button class="mini-btn primary" onclick="resetCurrentEdit()">还原最新底稿</button>
     </div>
 
     <div class="detail-stage">
@@ -1428,6 +1419,67 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     function currentBaseHtml(art, mode) {{
       return mode === 'original' ? art.htmlOriginal : art.htmlEditorial;
+    }}
+
+    const articleBlue = '#32436F';
+    const articleBlack = '#000000';
+    const blueTitles = '[data-hl-opening-subtitle], [data-hl-sec-title]';
+
+    // Preserve the hue of dark custom swatches but make both permitted inks legible.
+    function readablePaper(hex) {{
+      const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+      const linear = rgb.map(v => v <= 10 ? v / 3294.6 : ((v / 255 + .055) / 1.055) ** 2.4);
+      const lum = linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+      if (lum >= .45) return hex;
+      return '#' + rgb.map(v => Math.round(204 + v * .2).toString(16)).join('');
+    }}
+
+    function normalizeArticleInk(root) {{
+      // Operate on article elements only. Never recolor borders or markers.
+      root.querySelectorAll('[style], [color], [bgcolor], a, mark').forEach(el => {{
+        const s = el.style;
+        if (el.hasAttribute('color')) {{
+          s.color = el.getAttribute('color');
+          el.removeAttribute('color');
+        }}
+        if (el.hasAttribute('bgcolor')) {{
+          s.backgroundColor = el.getAttribute('bgcolor');
+          el.removeAttribute('bgcolor');
+        }}
+        if (s.webkitTextFillColor) s.removeProperty('-webkit-text-fill-color');
+        if (s.color || el.matches('a, mark') || el.matches(blueTitles)) {{
+          const ink = rgbToHex(s.color).toUpperCase();
+          const isTitle = el.closest(blueTitles);
+          if (isTitle || !s.color || (ink !== articleBlue && ink !== articleBlack)) {{
+            const neutral = /^#([0-9A-F]{{2}})\\1\\1$/.test(ink);
+            const strong = el.matches('a, strong, b, th, [data-hl-t]') || Number(s.fontWeight) >= 600;
+            const next = isTitle || strong || !neutral || ink === '#FFFFFF' ? articleBlue : articleBlack;
+            if (ink !== next || !s.color) s.color = next;
+          }}
+        }}
+        if (isOpaqueBg(s.backgroundColor) && el.textContent.trim()) {{
+          const hex = rgbToHex(s.backgroundColor);
+          const paper = readablePaper(hex);
+          if (paper !== hex) s.backgroundColor = paper;
+        }}
+      }});
+    }}
+
+
+    // Upgrade old user drafts in memory only. Do not reset text, photos or a manually edited heading.
+    function mountArticle(root, art, mode, saved) {{
+      root.innerHTML = saved ? saved.html : currentBaseHtml(art, mode);
+      if (!saved) return;
+      const gif = root.firstElementChild?.firstElementChild;
+      if (art.openingSubtitle && saved.baseRev !== currentRev(art, mode) &&
+          !root.querySelector('[data-hl-opening-subtitle]') &&
+          gif?.querySelector('img')?.src === STUDIO.assets[0][1]) {{
+        const template = document.createElement('template');
+        template.innerHTML = currentBaseHtml(art, mode);
+        const heading = template.content.querySelector('[data-hl-opening-subtitle]');
+        if (heading) gif.after(heading);
+      }}
+      normalizeArticleInk(root);
     }}
 
     function loadStatuses() {{
@@ -1625,15 +1677,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!art) return;
       const savedOrig = getSavedEdit(art, 'original');
       const savedEd = getSavedEdit(art, 'editorial');
-      let htmlStr = savedOrig ? savedOrig.html : art.htmlOriginal;
-      let note = '';
-      if (!savedOrig && savedEd) {{
-        htmlStr = savedEd.html;
-        note = '（已复制你手改的期刊体版本）';
-      }}
+      const useEditorial = !savedOrig && savedEd;
+      const note = useEditorial ? '（已复制你手改的期刊体版本）' : '';
       const tmp = document.createElement('div');
-      tmp.innerHTML = htmlStr;
-      copyHtmlPayload(htmlStr, tmp.innerText).then(() => {{
+      mountArticle(tmp, art, useEditorial ? 'editorial' : 'original', savedOrig || savedEd);
+      copyHtmlPayload(tmp.innerHTML, tmp.innerText).then(() => {{
         if (note) showToast('富文本已复制 ' + note);
       }});
     }}
@@ -1726,6 +1774,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function getCleanDetailHtml() {{
       const el = document.getElementById('detail-content');
       const clone = el.cloneNode(true);
+      normalizeArticleInk(clone);
       clone.querySelectorAll('.hl-img-hover, .hl-card-selected').forEach(n => {{
         n.classList.remove('hl-img-hover', 'hl-card-selected');
         if (!n.className.trim()) n.removeAttribute('class');
@@ -1754,7 +1803,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const cw = document.getElementById('card-tones-wrap');
       if (cw) {{
         cw.innerHTML = Object.entries(STUDIO.cardTones).map(([k, tn]) =>
-          `<button class="card-swatch" style="background:${{tn.bg}};color:${{tn.dark ? '#FFF' : tn.accent}};border-color:${{tn.border}};" onclick="applyCardTone('${{k}}')" title="${{escapeHtml(tn.name)}}">${{escapeHtml(tn.name.replace(/底|羊皮纸|金边|杂志/g, ''))}}</button>`
+          `<button class="card-swatch" style="background:${{tn.bg}};color:#32436F;border-color:${{tn.border}};" onclick="applyCardTone('${{k}}')" title="${{escapeHtml(tn.name)}}">${{escapeHtml(tn.name.replace(/底|羊皮纸|金边|杂志/g, ''))}}</button>`
         ).join('');
       }}
       const infoTh = document.getElementById('info-theme');
@@ -1838,13 +1887,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('vp-desktop-btn').classList.toggle('active', currentViewport === 'desktop');
 
       const saved = getSavedEdit(currentArticle, currentStyle);
-      const baseHtml = currentBaseHtml(currentArticle, currentStyle);
       const rev = currentRev(currentArticle, currentStyle);
 
       document.getElementById('detail-title').textContent = currentArticle.title;
       document.getElementById('detail-sub').textContent =
         `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点任意图片可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
-      document.getElementById('detail-content').innerHTML = saved ? saved.html : baseHtml;
+      mountArticle(document.getElementById('detail-content'), currentArticle, currentStyle, saved);
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
       banner.style.display = (saved && saved.baseRev && saved.baseRev !== rev) ? 'flex' : 'none';
@@ -1899,12 +1947,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
       }}
-      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：选中文字即可改字体/字号/丰富的字色与底色');
+      showToast(editing ? '已退出编辑，修改已保存到本机' : '已开启编辑：字色可选黑色、海荔深蓝，底色可自选');
     }}
 
     function persistCurrentEdit() {{
       if (!currentArticle) return;
       const root = document.getElementById('detail-content');
+      normalizeArticleInk(root);
       const imgs = getReplaceableImages(root);
       const map = loadEdits();
       map[editKey(currentArticle.id, currentStyle)] = {{
@@ -1985,7 +2034,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const hdrPad = currentStyle === 'editorial' ? '0 22px 14px' : '0 2px 12px';
       const safeTitle = escapeHtml(currentArticle.title).replace(/<\//g, '<\\/');
       const liveStats = computeTextWordStats(document.getElementById('detail-content').innerText || '');
-      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 16px 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 -16px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#191919;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();alert('已复制富文本');}}}}<\\/script></body></html>`;
+      const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 16px 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 -16px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#000000;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();alert('已复制富文本');}}}}<\\/script></body></html>`;
       const blob = new Blob([fileContent], {{ type: 'text/html;charset=utf-8' }});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2005,16 +2054,20 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const rootSec = root.querySelector(':scope > section');
       if (rootSec && tidLabel) rootSec.setAttribute('data-hl-theme', tidLabel);
       currentThemeObj = t;
-      root.querySelectorAll('[data-hl-t="fg"]').forEach(el => {{ el.style.color = t.primary; }});
+      // Theme changes paint only decorative surfaces, not the copy or chapter title.
+      const intro = root.querySelector('[data-hl-opening-subtitle]')?.nextElementSibling;
+      if (intro && intro.hasAttribute('data-hl-card')) {{
+        if (intro.style.backgroundColor) intro.style.backgroundColor = t.soft;
+        if (intro.style.borderTopWidth) intro.style.borderTopColor = t.primary;
+        if (intro.style.borderLeftWidth) intro.style.borderLeftColor = t.primary;
+      }}
       root.querySelectorAll('[data-hl-t="bg"]').forEach(el => {{
-        el.style.backgroundColor = t.primary;
+        el.style.backgroundColor = t.hl;
         if (el.tagName === 'TR') {{
           el.querySelectorAll('th').forEach(th => {{ th.style.borderColor = t.primary; }});
         }}
       }});
-      root.querySelectorAll('[data-hl-t="tag"]').forEach(el => {{ el.style.color = t.tag; }});
       root.querySelectorAll('[data-hl-t="hl"]').forEach(el => {{
-        el.style.color = t.primary;
         if (el.style.background && el.style.background.includes('linear-gradient')) {{
           el.style.background = `linear-gradient(180deg, rgba(255,255,255,0) 56%, ${{t.hl}} 56%)`;
         }} else if (el.style.backgroundColor) {{
@@ -2025,7 +2078,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
       // Re-sync chapter headers with new theme colors
       const sel = document.getElementById('hdr-tpl-select');
-      if (sel && sel.value) rebuildSectionHeadersInDom(sel.value, t);
+      if (sel && sel.value && sel.value !== 'xiumi_sprite') rebuildSectionHeadersInDom(sel.value, t);
       persistCurrentEdit();
       renderThemeAndCardControls();
     }}
@@ -2044,11 +2097,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
         primary: hex,
         dark: hex,
         accent: '#D99B26',
-        soft: '#F6F6F6',
+        soft: readablePaper(hex),
         warm: '#FAF5EC',
         border: '#D5D5D5',
         tag: hex,
-        hl: '#FDF0D8',
+        hl: readablePaper(hex),
       }};
       applyThemeObjectToDom(customT, 'custom');
     }}
@@ -2057,27 +2110,27 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const p = t.primary, ac = t.accent;
       const attrs = `data-hl-sec="${{numRaw}}" data-hl-sec-style="${{hstyle}}"`;
       if (hstyle === 'pill_badge') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="margin-bottom: 8px; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; padding: 2px 11px; background-color: ${{p}}; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 12px 12px 12px 2px; box-sizing: border-box;">PART ${{numRaw}}</span><span style="display: inline-block; width: 34px; height: 3px; background-color: ${{ac}}; vertical-align: middle; margin-left: 8px; border-radius: 2px; box-sizing: border-box;"></span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="margin-bottom: 8px; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; padding: 2px 11px; background-color: ${{t.hl}}; color: #32436F; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; border-radius: 12px 12px 12px 2px; box-sizing: border-box;">PART ${{numRaw}}</span><span style="display: inline-block; width: 34px; height: 3px; background-color: ${{ac}}; vertical-align: middle; margin-left: 8px; border-radius: 2px; box-sizing: border-box;"></span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
       }}
       if (hstyle === 'circle_num') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; display: flex; flex-flow: row; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid ${{t.border}}; box-sizing: border-box;"><section data-hl-t="bg" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background-color: ${{p}}; color: #ffffff; text-align: center; line-height: 36px; font-size: 15px; font-weight: 700; font-family: Georgia, serif; box-sizing: border-box;">${{numRaw}}</section><section style="flex: 1 1 0%; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; display: flex; flex-flow: row; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid ${{t.border}}; box-sizing: border-box;"><section data-hl-t="bg" style="flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background-color: ${{t.hl}}; color: #32436F; text-align: center; line-height: 36px; font-size: 15px; font-weight: 700; font-family: Georgia, serif; box-sizing: border-box;">${{numRaw}}</section><section style="flex: 1 1 0%; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
       }}
       if (hstyle === 'big_num_overlap') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><p style="margin: 0px 0px -8px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1; color: ${{ac}}; opacity: 0.88; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}}<span style="font-size: 20px; color: ${{p}};">.</span></p><section style="border-left: 3px solid ${{p}}; padding-left: 10px; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><p style="margin: 0px 0px -8px; padding: 0px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1; color: #32436F; opacity: 0.88; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}}<span style="font-size: 20px; color: #32436F;">.</span></p><section style="border-left: 3px solid ${{p}}; padding-left: 10px; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section></section>`;
       }}
       if (hstyle === 'folder_tab') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="border-bottom: 2px solid ${{p}}; margin-bottom: 10px; line-height: 1.4; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; background-color: ${{p}}; color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 5px 5px 0px 0px; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}} · 重点拆解</span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; box-sizing: border-box;"><section style="border-bottom: 2px solid ${{p}}; margin-bottom: 10px; line-height: 1.4; box-sizing: border-box;"><span data-hl-t="bg" style="display: inline-block; background-color: ${{t.hl}}; color: #32436F; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 5px 5px 0px 0px; letter-spacing: 1px; box-sizing: border-box;">${{numRaw}} · 重点拆解</span></section><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
       }}
       if (hstyle === 'side_bracket') {{
-        return `<section ${{attrs}} style="margin: 26px 2px 12px; background-color: ${{t.warm}}; border: 1px solid ${{t.border}}; border-left: 4px solid ${{p}}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;"><span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: ${{t.tag}}; padding: 2px 7px; border: 1px solid ${{t.border}}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">${{numRaw}}</span><p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: ${{p}}; box-sizing: border-box;">${{titleHtml}}</p></section>`;
+        return `<section ${{attrs}} style="margin: 26px 2px 12px; background-color: ${{t.warm}}; border: 1px solid ${{t.border}}; border-left: 4px solid ${{p}}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;"><span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #32436F; padding: 2px 7px; border: 1px solid ${{t.border}}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">${{numRaw}}</span><p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: #32436F; box-sizing: border-box;">${{titleHtml}}</p></section>`;
       }}
       if (hstyle === 'top_rule_center') {{
-        return `<section ${{attrs}} style="margin: 28px 2px 14px; text-align: center; box-sizing: border-box;"><p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: ${{t.tag}}; box-sizing: border-box;">— SECTION ${{numRaw}} —</p><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px 8px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: ${{p}}; text-align: center; box-sizing: border-box;">${{titleHtml}}</p><section style="width: 36px; height: 3px; background-color: ${{ac}}; margin: 8px auto 0px; border-radius: 2px; box-sizing: border-box;"></section></section>`;
+        return `<section ${{attrs}} style="margin: 28px 2px 14px; text-align: center; box-sizing: border-box;"><p style="margin: 0px 0px 4px; padding: 0px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: #32436F; box-sizing: border-box;">— SECTION ${{numRaw}} —</p><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px 8px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: 0.5px; color: #32436F; text-align: center; box-sizing: border-box;">${{titleHtml}}</p><section style="width: 36px; height: 3px; background-color: ${{ac}}; margin: 8px auto 0px; border-radius: 2px; box-sizing: border-box;"></section></section>`;
       }}
       const meta = STUDIO.sectionNumbers && STUDIO.sectionNumbers[numRaw];
       const badge = meta
         ? `<section style="text-align: left; margin-bottom: 10px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: ${{meta.width_pct}}; box-sizing: border-box;"><img src="${{meta.url}}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" _width="100%"></section></section>`
-        : `<section style="margin-bottom: 8px; font-size: 24px; color: ${{p}};"><strong>${{numRaw}}.</strong></section>`;
+        : `<section style="margin-bottom: 8px; font-size: 24px; color: #32436F;"><strong>${{numRaw}}.</strong></section>`;
       return `<section ${{attrs}} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">${{badge}}<p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: #32436F; font-weight: 700; box-sizing: border-box;">${{titleHtml}}</p></section>`;
     }}
 
@@ -2106,51 +2159,31 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!card || !tn) return;
       const tbl = card.tagName === 'TABLE' ? card : card.querySelector('table');
       if (tbl) {{
-        Array.from(tbl.querySelectorAll('tr')).forEach((tr, idx) => {{
-          if (idx === 0) {{
-            tr.style.backgroundColor = tn.dark ? tn.bg : tn.accent;
-            tr.querySelectorAll('th').forEach(th => {{ th.style.borderColor = tn.dark ? tn.bg : tn.accent; th.style.color = '#ffffff'; }});
-          }} else {{
-            tr.style.backgroundColor = idx % 2 === 0 ? '#ffffff' : (tn.dark ? '#F7F5F0' : tn.bg);
-            tr.querySelectorAll('td').forEach((td, cidx) => {{
-              td.style.borderColor = tn.border;
-              if (cidx === 0) td.style.color = tn.dark ? tn.bg : tn.accent;
-            }});
-          }}
+        tbl.querySelectorAll('tr').forEach((row, i) => {{
+          row.style.backgroundColor = i === 0 ? tn.head_bg : (i % 2 ? tn.bg : '#fff');
+          row.querySelectorAll('th, td').forEach(cell => {{ cell.style.borderColor = tn.border; }});
         }});
         return;
       }}
-      // Check if it has a distinct header child + body child (like checklist_box or qa_list item)
       const kids = Array.from(card.children).filter(c => c.tagName === 'SECTION');
       if (kids.length === 2 && card.style.overflow === 'hidden') {{
         card.style.borderColor = tn.border;
         kids[0].style.backgroundColor = tn.head_bg;
         kids[0].style.borderBottomColor = tn.border;
-        kids[0].querySelectorAll('p, strong').forEach(p => {{ p.style.color = tn.dark ? tn.accent : tn.accent; }});
         kids[1].style.backgroundColor = tn.bg;
-        kids[1].querySelectorAll('p').forEach(p => {{ p.style.color = tn.dark ? '#ffffff' : '#3e3e3e'; }});
         return;
       }}
-      // Check if floating top label card
-      if (kids.length === 2 && kids[0].style.marginBottom && kids[0].style.marginBottom.startsWith('-')) {{
+      if (kids.length === 2 && kids[0].style.marginBottom.startsWith('-')) {{
         const sp = kids[0].querySelector('span');
-        if (sp) {{ sp.style.borderColor = tn.border; sp.style.color = tn.dark ? tn.bg : tn.accent; sp.style.backgroundColor = '#ffffff'; }}
+        if (sp) {{ sp.style.borderColor = tn.border; sp.style.backgroundColor = tn.head_bg; }}
         kids[1].style.backgroundColor = tn.bg;
         kids[1].style.borderColor = tn.border;
-        kids[1].querySelectorAll('p').forEach(p => {{ p.style.color = tn.dark ? '#ffffff' : '#3e3e3e'; }});
         return;
       }}
       card.style.backgroundColor = tn.bg;
       if (card.style.borderColor) card.style.borderColor = tn.border;
       if (card.style.borderTopWidth && card.style.borderTopWidth !== '0px') card.style.borderTopColor = tn.accent;
       if (card.style.borderLeftWidth && card.style.borderLeftWidth !== '0px') card.style.borderLeftColor = tn.accent;
-      card.querySelectorAll('p').forEach((p, idx) => {{
-        if (tn.dark) {{
-          p.style.color = idx === 0 && card.children.length > 1 ? tn.accent : '#ffffff';
-        }} else {{
-          if (p.style.color === 'rgb(255, 255, 255)' || p.style.color === '#ffffff') p.style.color = '#3e3e3e';
-        }}
-      }});
     }}
 
     function applyCardTone(toneId) {{
@@ -2174,6 +2207,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function applyCustomCardBg(hex) {{
       if (!hex || !currentArticle) return;
+      hex = readablePaper(hex);
       const customTn = {{ name: '自选底色', bg: hex, border: '#D8D2C7', accent: (currentThemeObj && currentThemeObj.primary) || '#32436F', head_bg: hex, dark: false }};
       const root = document.getElementById('detail-content');
       if (selectedCardEl && root.contains(selectedCardEl)) {{
@@ -2234,7 +2268,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!art) return;
       const saved = getSavedEdit(art, 'original');
       const tmp = document.createElement('div');
-      tmp.innerHTML = saved ? saved.html : art.htmlOriginal;
+      mountArticle(tmp, art, 'original', saved);
       const imgs = getReplaceableImages(tmp);
       if (imgs.length) {{
         imgs[0].src = newSrc;
@@ -2539,10 +2573,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       wrap.setAttribute('data-hl-img-wrap', '1');
       if (currentStyle === 'editorial') {{
         wrap.setAttribute('style', 'padding: 6px 22px 20px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #8A8A8A; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— ${{capTxt}}</p>`;
+        wrap.innerHTML = `<section style="text-align: center; line-height: 0; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section><p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: #000000; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">— ${{capTxt}}</p>`;
       }} else {{
         wrap.setAttribute('style', 'margin: 12px 0px 16px; box-sizing: border-box;');
-        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 6px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: center; font-size: 11.5px; color: rgb(138, 138, 138); letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">${{capTxt}}</p></section>`;
+        wrap.innerHTML = `<section style="text-align: center; margin-bottom: 6px; line-height: 0; box-sizing: border-box;"><section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;"><img src="${{info.dataUrl}}" data-hl-img="1" style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" data-ratio="${{info.ratio}}" data-w="${{info.width}}" _width="100%"></section></section><section style="text-align: center; font-size: 11.5px; color: #000000; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;"><p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">${{capTxt}}</p></section>`;
       }}
       return wrap;
     }}
@@ -2650,6 +2684,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.getElementById('detail-content').addEventListener('input', () => {{
       if (!currentArticle || document.getElementById('detail-content').getAttribute('contenteditable') !== 'true') return;
+      normalizeArticleInk(document.getElementById('detail-content'));
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {{
         persistCurrentEdit();
@@ -2710,10 +2745,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     window.addEventListener('resize', syncFmtBarTop);
 
     function rgbToHex(rgb) {{
-      if (!rgb) return '#3e3e3e';
+      if (!rgb) return '#000000';
       if (rgb.startsWith('#')) return rgb.toLowerCase();
       const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-      if (!m) return '#3e3e3e';
+      if (!m) return '#000000';
       return '#' + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('');
     }}
 
@@ -2831,7 +2866,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         if (btn) btn.classList.toggle('active', align === a || (a === 'left' && align === 'start'));
       }});
 
-      // Sync dropdowns/color input
+      // Sync dropdowns and the two article ink swatches.
       const fontSel = document.getElementById('fmt-font');
       if (fontSel) {{
         const fontValMap = {{
@@ -2844,8 +2879,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
         }};
         fontSel.value = fontValMap[fontLabel] || '';
       }}
-      const colorInp = document.getElementById('fmt-color');
-      if (colorInp && /^#[0-9a-f]{{6}}$/i.test(hex)) colorInp.value = hex;
+      document.querySelectorAll('#fmt-bar [data-ink]').forEach(btn => {{
+        btn.setAttribute('aria-pressed', String(btn.dataset.ink === hex.toUpperCase()));
+      }});
       const sizeSel = document.getElementById('fmt-size');
       if (sizeSel) {{
         const opt = Array.from(sizeSel.options).find(o => o.value === fontSize);
@@ -2924,10 +2960,23 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function applySpanStyle(styleMap, opts = {{}}) {{
+      if ('color' in styleMap) {{
+        const ink = String(styleMap.color).toUpperCase();
+        if (ink !== '#000000' && ink !== '#32436F') {{
+          showToast('字色仅支持黑色和海荔深蓝');
+          return;
+        }}
+        styleMap.color = ink;
+      }}
       ensureEditActive();
       const range = restoreSelection();
       if (!range || range.collapsed) {{
         showToast('请先用鼠标选中要修改的文字');
+        return;
+      }}
+      const root = document.getElementById('detail-content');
+      if (styleMap.color === '#000000' && Array.from(root.querySelectorAll(blueTitles)).some(title => range.intersectsNode(title))) {{
+        showToast('片头和章节标题固定为海荔深蓝，请只选中正文改为黑色');
         return;
       }}
       if (!opts.skipHistory) pushFmtHistory();
@@ -2937,6 +2986,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         stripStyleKeysFromTree(existing, keys);
         keys.forEach(k => {{ existing.style[k] = styleMap[k]; }});
         existing.style.boxSizing = 'border-box';
+        normalizeArticleInk(root);
         const nr = document.createRange();
         nr.selectNodeContents(existing);
         const sel = window.getSelection();
@@ -2956,6 +3006,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         stripStyleKeysFromTree(frag, keys);
         span.appendChild(frag);
         range.insertNode(span);
+        normalizeArticleInk(root);
         const newRange = document.createRange();
         newRange.selectNodeContents(span);
         const sel = window.getSelection();
@@ -3058,9 +3109,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       showToast('已设为 ' + val);
     }}
 
-    function applyColor(hex, isLive = false) {{
-      if (!hex) return;
-      applySpanStyle({{ color: hex }}, {{ skipHistory: isLive }});
+    function applyColor(hex) {{
+      applySpanStyle({{ color: hex }});
     }}
 
     function applyBg(val) {{
@@ -3075,7 +3125,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function applyPreset(kind) {{
       if (kind === 'dashed') {{
         applySpanStyle({{
-          color: 'rgb(50, 67, 111)',
+          color: '#32436F',
           fontWeight: '700',
           textDecorationLine: 'underline',
           textDecorationStyle: 'dashed',
@@ -3085,7 +3135,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         showToast('已套用：海荔深蓝加粗 + 黄虚线');
       }} else if (kind === 'wavy') {{
         applySpanStyle({{
-          color: 'rgb(50, 67, 111)',
+          color: '#32436F',
           fontWeight: '700',
           textDecorationLine: 'underline',
           textDecorationStyle: 'wavy',
@@ -3096,25 +3146,25 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }} else if (kind === 'mintbg') {{
         applySpanStyle({{
           backgroundColor: '#E2F4EE',
-          color: '#1E5B4C',
+          color: '#32436F',
           fontWeight: '700',
           padding: '1px 5px',
           borderRadius: '3px',
         }});
         showToast('已套用：薄荷绿柔底重点签');
-      }} else if (kind === 'burgundypill') {{
+      }} else if (kind === 'pinkbg') {{
         applySpanStyle({{
-          backgroundColor: '#7D2633',
-          color: '#FFFFFF',
+          backgroundColor: '#FCE8EB',
+          color: '#32436F',
           fontWeight: '700',
           padding: '1px 6px',
           borderRadius: '3px',
         }});
-        showToast('已套用：常春藤酒红反白签');
+        showToast('已套用：樱粉底重点签');
       }} else if (kind === 'goldbg') {{
         applySpanStyle({{
           backgroundColor: '#FDF0D8',
-          color: '#5C3D18',
+          color: '#32436F',
           fontWeight: '700',
           padding: '1px 5px',
           borderRadius: '3px',
