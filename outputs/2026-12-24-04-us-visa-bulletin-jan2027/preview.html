@@ -559,12 +559,39 @@
       const post = document.createRange();
       post.selectNodeContents(el);
       post.setStart(range.endContainer, range.endOffset);
-      const beforeEmpty = pre.toString().replace(/\u200B/g, '').length === 0;
-      const afterEmpty = post.toString().replace(/\u200B/g, '').length === 0;
+      const beforeEmpty = pre.toString().replace(/[\u200B\u00A0\s]/g, '').length === 0;
+      const afterEmpty = post.toString().replace(/[\u200B\u00A0\s]/g, '').length === 0;
       if (beforeEmpty && afterEmpty) return 'both';
       if (beforeEmpty) return 'start';
       if (afterEmpty) return 'end';
       return 'middle';
+    }
+    function repairChapterMarkers(host) {
+      const article = host?.firstElementChild;
+      if (!article) return;
+      let inEnding = false;
+      Array.from(article.children).forEach(blk => {
+        if (blk.hasAttribute('data-hl-ending') || blk.querySelector('img[src*="arrow_left.png"], img[src*="49c24279"]')) {
+          inEnding = true;
+        }
+        if (inEnding || blk.hasAttribute('data-hl-sec')) return;
+        const titleP = blk.querySelector('[data-hl-sec-title]');
+        if (titleP) {
+          blk.setAttribute('data-hl-sec', blk.getAttribute('data-hl-sec') || '1');
+          return;
+        }
+        // Only upgrade legacy localStorage chapter headers that hold a 01-05 sprite/PNG badge + single title <p>
+        const badgeImg = blk.querySelector('img[data-hl-fixed]');
+        const src = badgeImg?.getAttribute('src') || '';
+        const isNumBadge = /681dc0a090730dde|31574fffb1c363d4/.test(src);
+        if (isNumBadge && blk.querySelector('p')) {
+          const ps = Array.from(blk.querySelectorAll('p')).filter(p => p.textContent.trim().length >= 4);
+          if (ps.length === 1) {
+            blk.setAttribute('data-hl-sec', '1');
+            ps[0].setAttribute('data-hl-sec-title', '1');
+          }
+        }
+      });
     }
     function insertBodyParagraphAround(refBlock, position, host) {
       const article = host?.firstElementChild;
@@ -593,12 +620,66 @@
       host.dispatchEvent(new Event('input', { bubbles: true }));
       return p;
     }
-    function keepArticleLine(e) {
-      if (e.isComposing || !e.cancelable ||
-          !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+    function focusOrInsertLineBefore(refBlock, host) {
+      const prev = refBlock?.previousElementSibling;
+      const prevIsStyled = !prev || prev.hasAttribute('data-hl-card') || prev.hasAttribute('data-hl-img-wrap') ||
+        prev.hasAttribute('data-hl-sec') || prev.hasAttribute('data-hl-ui-locked') ||
+        !!prev.querySelector('[data-hl-card], [data-hl-ui-locked], img, table, section[style*="background"], section[style*="border-left"]');
+      if (prev && !prevIsStyled) {
+        const ps = Array.from(prev.querySelectorAll('p'));
+        const lastP = ps[ps.length - 1];
+        if (lastP && lastP.textContent.replace(/[\u200B\u00A0\s]/g, '') === '') {
+          const r = document.createRange();
+          r.setStart(lastP, 0);
+          r.collapse(true);
+          const sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+          host.focus?.({ preventScroll: true });
+          return lastP;
+        }
+      }
+      return insertBodyParagraphAround(refBlock, 'before', host);
+    }
+    function handleChapterGapMousedown(e, host) {
+      if (!host || host.getAttribute('contenteditable') !== 'true' || e.button !== 0) return false;
+      const article = host.firstElementChild;
+      if (!article) return false;
+      // Case 1: Clicked directly on or beside a locked 01-05 chapter badge
+      const secHit = e.target?.closest?.('[data-hl-sec], [data-hl-sec-style]');
+      if (secHit) {
+        const titleP = secHit.querySelector('[data-hl-sec-title]');
+        const inTitle = titleP && titleP.contains(e.target);
+        if (!inTitle) {
+          const top = topBlockOf(secHit, host);
+          if (top) {
+            e.preventDefault();
+            focusOrInsertLineBefore(top, host);
+            return true;
+          }
+        }
+      }
+      // Case 2: Clicked in the white vertical margin/gap directly above any 01-05 chapter block (e.g. between a card/image and 01-05)
+      if (e.target === host || e.target === article) {
+        const y = e.clientY;
+        const secs = Array.from(article.children).filter(el => el.hasAttribute('data-hl-sec') || !!el.querySelector('[data-hl-sec-title]'));
+        for (const sec of secs) {
+          const sr = sec.getBoundingClientRect();
+          const prev = sec.previousElementSibling;
+          const topBound = prev ? prev.getBoundingClientRect().bottom - 4 : sr.top - 30;
+          if (y >= topBound && y <= sr.top + 8) {
+            e.preventDefault();
+            focusOrInsertLineBefore(sec, host);
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    let lastSmartEnterAt = 0;
+    function runSmartEnter(e, host, isLineBreak) {
       const sel = window.getSelection();
       const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
-      const host = editableHostOf(range?.startContainer || e.target);
+      if (!host) host = editableHostOf(range?.startContainer || e.target);
       const line = activeArticleLine();
 
       if (line) {
@@ -606,45 +687,49 @@
         const edge = caretEdgeIn(range, line);
         if (line.hasAttribute('data-hl-cap')) {
           e.preventDefault();
-          if (e.inputType === 'insertParagraph' && (edge === 'end' || edge === 'both') && top) {
+          if (!isLineBreak && (edge === 'end' || edge === 'both') && top) {
+            lastSmartEnterAt = Date.now();
             insertBodyParagraphAround(top, 'after', host);
           } else {
             showToast('图源请保持单行；移到行尾按回车可在图下插新段落');
           }
-          return;
+          return true;
         }
-        if (e.inputType === 'insertParagraph') {
+        if (!isLineBreak) {
           e.preventDefault();
+          lastSmartEnterAt = Date.now();
           if (line.hasAttribute('data-hl-sec-title') && top) {
             if (edge === 'start') {
               insertBodyParagraphAround(top, 'before', host);
-              return;
+              return true;
             }
             if (edge === 'end' || edge === 'both') {
               insertBodyParagraphAround(top, 'after', host);
-              return;
+              return true;
             }
           }
           if (line.hasAttribute('data-hl-opening-subtitle') && top && (edge === 'end' || edge === 'both')) {
             insertBodyParagraphAround(top, 'after', host);
-            return;
+            return true;
           }
           document.execCommand('insertLineBreak', false, null);
+          return true;
         }
-        return;
+        return false;
       }
 
-      if (e.inputType !== 'insertParagraph' || !range || !range.collapsed || !host) return;
+      if (isLineBreak || !range || !range.collapsed || !host) return false;
       const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
       const top = topBlockOf(curEl, host);
-      if (!top) return;
+      if (!top) return false;
 
       // Caret landed inside a 01-05 section header block beside the locked badge (outside <p>).
-      const secBlock = curEl?.closest('[data-hl-sec], [data-hl-sec-style]');
+      const secBlock = curEl?.closest('[data-hl-sec], [data-hl-sec-style]') || (top.querySelector('[data-hl-sec-title]') ? top : null);
       if (secBlock) {
         e.preventDefault();
+        lastSmartEnterAt = Date.now();
         insertBodyParagraphAround(top, 'before', host);
-        return;
+        return true;
       }
 
       // Break cleanly out of any styled card / quote / callout / list when pressing Enter on an empty trailing line.
@@ -658,11 +743,70 @@
         const isEmptyP = p.textContent.replace(/[\u200B\u00A0\s]/g, '') === '';
         if (isLastP && isEmptyP) {
           e.preventDefault();
+          lastSmartEnterAt = Date.now();
           if (allPs.length > 1) p.remove();
           insertBodyParagraphAround(top, 'after', host);
-          return;
+          return true;
         }
       }
+      return false;
+    }
+    function handleSmartEnterKey(e, host) {
+      if (e.isComposing || !host || host.getAttribute('contenteditable') !== 'true') return false;
+      // Cmd/Ctrl + Enter: instantly break out of ANY block (card/quote/title/caption) into a new body paragraph below
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+        const sel = window.getSelection();
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        const top = topBlockOf(range?.startContainer || e.target, host);
+        if (top && !top.hasAttribute('data-hl-ui-locked')) {
+          e.preventDefault();
+          lastSmartEnterAt = Date.now();
+          insertBodyParagraphAround(top, 'after', host);
+          return true;
+        }
+      }
+      // Backspace on a standalone empty body paragraph block: delete the empty block cleanly and move caret to previous editable block
+      if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const sel = window.getSelection();
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        if (range && range.collapsed) {
+          const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+          const top = topBlockOf(curEl, host);
+          if (top && !top.hasAttribute('data-hl-sec') && !top.hasAttribute('data-hl-card') &&
+              !top.hasAttribute('data-hl-img-wrap') && !top.hasAttribute('data-hl-ui-locked') &&
+              !top.querySelector('img, table, [data-hl-ui-locked]') &&
+              top.textContent.replace(/[\u200B\u00A0\s]/g, '') === '') {
+            const prev = top.previousElementSibling;
+            if (prev && !prev.hasAttribute('data-hl-ui-locked')) {
+              e.preventDefault();
+              top.remove();
+              const ps = Array.from(prev.querySelectorAll('p')).filter(p => !p.closest('[data-hl-ui-locked]'));
+              const target = ps[ps.length - 1];
+              if (target) {
+                const r = document.createRange();
+                r.selectNodeContents(target);
+                r.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(r);
+              }
+              host.dispatchEvent(new Event('input', { bubbles: true }));
+              return true;
+            }
+          }
+        }
+      }
+      if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey) return false;
+      return runSmartEnter(e, host, !!e.shiftKey);
+    }
+    function keepArticleLine(e) {
+      if (e.isComposing || !e.cancelable ||
+          !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+      if (Date.now() - lastSmartEnterAt < 60) {
+        e.preventDefault();
+        return;
+      }
+      const host = editableHostOf(e.target);
+      runSmartEnter(e, host, e.inputType === 'insertLineBreak');
     }
     function insertArticleText(text) {
       text = text.replace(/\r\n?/g, '\n');
@@ -677,6 +821,13 @@
       return true;
     }
 
+    repairChapterMarkers(previewRoot);
+    previewRoot.addEventListener('mousedown', e => {
+      handleChapterGapMousedown(e, previewRoot);
+    });
+    previewRoot.addEventListener('keydown', e => {
+      handleSmartEnterKey(e, previewRoot);
+    });
     previewRoot.addEventListener('beforeinput', e => {
       if (!guardPreviewEdit(e)) keepArticleLine(e);
     });
