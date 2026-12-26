@@ -117,6 +117,10 @@ def build_studio() -> None:
         (out_dir / "article_inline.html").write_text(orig_html, encoding="utf-8")
         standalone_preview = article_builder.build_preview_page(title, "original", orig_html)
         (out_dir / "preview.html").write_text(standalone_preview, encoding="utf-8")
+        if slug == "2026-12-22-study-abroad-roi":
+            (out_dir / "海荔留学_20261222_花几十万送孩子出国_公众号排版预览.html").write_text(
+                standalone_preview, encoding="utf-8"
+            )
 
         total_words, cjk_only = count_cjk_words(orig_html)
         t_id = str(art.get("theme", "navy"))
@@ -150,6 +154,8 @@ def build_studio() -> None:
                 "revOriginal": hashlib.sha1(orig_html.encode("utf-8")).hexdigest()[:10],
                 "revEditorial": hashlib.sha1(ed_html.encode("utf-8")).hexdigest()[:10],
                 "hasEditorialWarn": bool(ed_issues),
+                "staleAfter": art.get("stale_after", ""),
+                "staleNote": art.get("stale_note", ""),
                 "relPath": f"outputs/{slug}/preview.html",
             }
         )
@@ -625,6 +631,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
+    }}
+    .pub-date-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+    }}
+    .pub-date-pill input[type="date"] {{
+      background: rgba(255, 255, 255, 0.94);
+      color: #1E2E4F;
+      border: 0;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }}
+    .pub-date-pill button {{
+      border: 1px solid rgba(201, 167, 112, 0.75);
+      background: rgba(201, 167, 112, 0.22);
+      color: #FDF0D8;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }}
     #detail-content[contenteditable="true"] {{
       outline: 2px dashed var(--gold);
@@ -1181,6 +1220,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <button id="vp-desktop-btn" onclick="setViewport('desktop')">宽屏 718px</button>
         </div>
         <span class="top-word-pill" id="top-word-pill" title="正文字数（不含固定片尾案例免责字样，编辑时实时更新）">正文 -- 字</span>
+        <label class="pub-date-pill" title="正文相对时间自动按此日期实时校准，默认取今天；可切换未来日期预览下周/下下周/一个月后的表述">
+          <span>📅 拟发</span>
+          <input type="date" id="pub-date-input" onchange="onPublishDateChange(this.value)" />
+          <button type="button" id="pub-date-reset" onclick="resetPublishDate()" hidden>回今天</button>
+        </label>
       </div>
       <div class="detail-right">
         <button class="btn" id="detail-edit-btn" onclick="toggleEdit()">开启直接编辑</button>
@@ -1327,6 +1371,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
     <div id="sync-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDF0D8;border:1px solid #E4CD9E;color:#6E5320;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
       <span>默认底稿有更新，你的本机草稿未被替换。建议先复制或下载备份，再按需还原最新底稿。</span>
       <button class="mini-btn primary" onclick="resetCurrentEdit()">还原最新底稿</button>
+    </div>
+    <div id="stale-banner" style="display:none;max-width:740px;margin:14px auto -8px;padding:10px 14px;border-radius:6px;background:#FDECEC;border:1px solid #EAB5B5;color:#7C2424;font-size:13px;align-items:center;justify-content:space-between;gap:12px;">
+      <span id="stale-banner-text"></span>
     </div>
 
     <div class="detail-stage">
@@ -1807,6 +1854,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const note = useEditorial ? '（已复制你手改的期刊体版本）' : '';
       const tmp = document.createElement('div');
       mountArticle(tmp, art, useEditorial ? 'editorial' : 'original', savedOrig || savedEd);
+      applyDynamicTime(tmp, getActivePublishDate());
+      unwrapDynamicTime(tmp);
       // Detached innerText is textContent: it loses <br> and adds template whitespace.
       tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;pointer-events:none';
       tmp.inert = true;
@@ -1856,6 +1905,50 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
 {article_builder.WORD_STATS_JS}
+{article_builder.DYNAMIC_TIME_JS}
+    let activePublishDateStr = '';
+    function getActivePublishDate() {{
+      return parseIsoDay(activePublishDateStr) || new Date();
+    }}
+    function updateStaleBanner(art, refDate) {{
+      const box = document.getElementById('stale-banner');
+      const txt = document.getElementById('stale-banner-text');
+      if (!box || !txt) return;
+      if (art && art.staleAfter) {{
+        const cut = parseIsoDay(art.staleAfter);
+        const ref = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+        if (cut && ref > cut) {{
+          txt.textContent = '⚠ 时效提醒：' + (art.staleNote || `本文数据基准截至 ${{art.staleAfter}}，发布前请核对最新官方公告。`);
+          box.style.display = 'flex';
+          return;
+        }}
+      }}
+      box.style.display = 'none';
+    }}
+    function syncDynamicTimeUI(notify = false) {{
+      const refDate = getActivePublishDate();
+      const inp = document.getElementById('pub-date-input');
+      const rst = document.getElementById('pub-date-reset');
+      const iso = formatIsoDay(refDate);
+      if (inp && inp.value !== iso) inp.value = iso;
+      if (rst) rst.hidden = !activePublishDateStr;
+      const root = document.getElementById('detail-content');
+      const changed = applyDynamicTime(root, refDate);
+      updateStaleBanner(currentArticle, refDate);
+      refreshLiveWordCount();
+      if (notify) {{
+        showToast(changed ? `已按 ${{iso}} 实时校准时间表述（更新 ${{changed}} 处）` : `已切换拟发日期为 ${{iso}}（本篇无相对时间词）`);
+      }}
+    }}
+    function onPublishDateChange(val) {{
+      const todayIso = formatIsoDay(new Date());
+      activePublishDateStr = val && val !== todayIso ? val : '';
+      syncDynamicTimeUI(true);
+    }}
+    function resetPublishDate() {{
+      activePublishDateStr = '';
+      syncDynamicTimeUI(true);
+    }}
     function refreshLiveWordCount() {{
       const root = document.getElementById('detail-content');
       if (!root || !currentArticle) return;
@@ -1922,13 +2015,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
         .some(el => range.intersectsNode(el));
     }}
 
-    function getCleanDetailHtml() {{
+    function getCleanDetailHtml(opts = {{}}) {{
+      const unwrapTime = !!opts.unwrapTime;
       const el = document.getElementById('detail-content');
       const clone = el.cloneNode(true);
       clone.querySelectorAll('[data-hl-ui-locked]').forEach(el => {{
         el.removeAttribute('contenteditable');
         el.removeAttribute('data-hl-ui-locked');
       }});
+      applyDynamicTime(clone, getActivePublishDate());
+      if (unwrapTime) unwrapDynamicTime(clone);
       normalizeArticleInk(clone);
       clone.querySelectorAll('.hl-img-hover, .hl-card-selected, [class=""]').forEach(n => {{
         n.classList.remove('hl-img-hover', 'hl-card-selected');
@@ -2051,6 +2147,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('detail-sub').textContent =
         `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点正文配图可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
       mountArticle(detailContentEl, currentArticle, currentStyle, saved);
+      applyDynamicTime(detailContentEl, getActivePublishDate());
       lockFixedBlocks(detailContentEl);
       // Start from the normalized mounted DOM, not the older serialized HTML.
       savedSnapshot = getCleanDetailHtml();
@@ -2061,6 +2158,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
       banner.style.display = (saved && saved.baseRev !== rev) ? 'flex' : 'none';
+      syncDynamicTimeUI(false);
 
       document.getElementById('info-date').textContent = currentArticle.date;
       document.getElementById('info-cat').textContent = currentArticle.category;
@@ -2230,7 +2328,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         persistCurrentEdit();
       }}
       const el = document.getElementById('detail-content');
-      copyHtmlPayload(getCleanDetailHtml(), el.innerText);
+      applyDynamicTime(el, getActivePublishDate());
+      copyHtmlPayload(getCleanDetailHtml({{ unwrapTime: true }}), el.innerText);
     }}
 
     function copyDetailSource() {{
@@ -2238,7 +2337,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
-      copyPlainText(getCleanDetailHtml().trim(), 'HTML 源码已复制');
+      copyPlainText(getCleanDetailHtml({{ unwrapTime: true }}).trim(), 'HTML 源码已复制');
     }}
 
     function copyDetailTitle() {{
@@ -2259,7 +2358,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
-      const bodyHtml = getCleanDetailHtml();
+      const bodyHtml = getCleanDetailHtml({{ unwrapTime: true }});
       const modeLabel = currentStyle === 'original' ? '多色差异版式' : '海荔期刊体';
       const frameW = currentViewport === 'desktop' ? '718px' : '390px';
       const pad = currentStyle === 'editorial' ? '24px 0px 36px' : '24px 16px 36px';

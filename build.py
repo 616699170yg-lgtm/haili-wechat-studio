@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date as _date
 import html
 import json
 import re
@@ -293,6 +294,82 @@ def wrap_latin_numbers(escaped_html: str) -> str:
     return "".join(out)
 
 
+def _eval_rel_time(evt_iso: str, fallback: str, zero_text: str, suffix: str, ref: _date) -> str:
+    try:
+        y, m, d = (int(x) for x in evt_iso.split("-"))
+        evt = _date(y, m, d)
+    except Exception:
+        return fallback
+    diff = (ref - evt).days
+    if diff < 0 or diff > 75:
+        return fallback
+    if diff <= 2:
+        rel = zero_text
+    elif diff <= 6:
+        rel = "几天前"
+    elif diff <= 13:
+        rel = "上周"
+    elif diff <= 20:
+        rel = "上上周"
+    elif diff <= 27:
+        rel = "三周前"
+    elif diff <= 45:
+        rel = "一个月前"
+    else:
+        rel = "一个多月前"
+    return rel + suffix
+
+
+def _eval_phase_time(rules: list[dict[str, str]], ref: _date) -> str:
+    for r in rules:
+        before = r.get("before", "")
+        if before == "default":
+            return r.get("text", "")
+        try:
+            y, m, d = (int(x) for x in before.split("-"))
+            if ref < _date(y, m, d):
+                return r.get("text", "")
+        except Exception:
+            continue
+    return rules[-1].get("text", "") if rules else ""
+
+
+def expand_dynamic_time(safe: str) -> str:
+    """Turn [[rel:...]] and [[phase:...]] tokens into live auto-calibrating spans."""
+    if "[[" not in safe:
+        return safe
+    today = _date.today()
+
+    def repl_rel(m: re.Match[str]) -> str:
+        parts = m.group(1).split("|")
+        evt_iso = parts[0].strip() if len(parts) > 0 else ""
+        fallback = html.unescape(parts[1].strip()) if len(parts) > 1 else ""
+        zero_text = html.unescape(parts[2].strip()) if len(parts) > 2 else "刚刚"
+        suffix = html.unescape(parts[3]) if len(parts) > 3 else ""
+        initial = _eval_rel_time(evt_iso, fallback, zero_text, suffix, today)
+        return (
+            f'<span data-hl-time="rel" data-date="{html.escape(evt_iso, quote=True)}" '
+            f'data-fallback="{html.escape(fallback, quote=True)}" '
+            f'data-zero="{html.escape(zero_text, quote=True)}" '
+            f'data-suffix="{html.escape(suffix, quote=True)}">{html.escape(initial)}</span>'
+        )
+
+    def repl_phase(m: re.Match[str]) -> str:
+        rules: list[dict[str, str]] = []
+        for seg in m.group(1).split("|"):
+            if "=" not in seg:
+                continue
+            k, v = seg.split("=", 1)
+            rules.append({"before": k.strip(), "text": html.unescape(v.strip())})
+        initial = _eval_phase_time(rules, today)
+        rules_json = html.escape(json.dumps(rules, ensure_ascii=False), quote=True)
+        return f'<span data-hl-time="phase" data-rules="{rules_json}">{html.escape(initial)}</span>'
+
+    safe = re.sub(r"\[\[rel:([^\]]+)\]\]", repl_rel, safe)
+    safe = re.sub(r"\[\[phase:([^\]]+)\]\]", repl_phase, safe)
+    return safe
+
+
 def render_inline_markup(text: str, ctx: dict[str, Any], mode: str, use_serif_nums: bool = True) -> str:
     text = normalize_quotes(str(text))
     safe = esc(text)
@@ -305,6 +382,7 @@ def render_inline_markup(text: str, ctx: dict[str, Any], mode: str, use_serif_nu
         safe = re.sub(r"==(.+?)==", lambda m: f'<span style="{hl_style}">{m.group(1)}</span>', safe)
         safe = re.sub(r"__(.+?)__", lambda m: f'<strong style="color: {NAVY}; box-sizing: border-box;">{m.group(1)}</strong>', safe)
         safe = re.sub(r"\*\*(.+?)\*\*", lambda m: f'<strong style="color: {NAVY}; font-weight: 700; box-sizing: border-box;">{m.group(1)}</strong>', safe)
+        safe = expand_dynamic_time(safe)
         if use_serif_nums:
             safe = wrap_latin_numbers(safe)
         return safe
@@ -351,6 +429,7 @@ def render_inline_markup(text: str, ctx: dict[str, Any], mode: str, use_serif_nu
         lambda m: f'<strong data-hl-t="fg" style="color: {NAVY}; font-weight: 700; box-sizing: border-box;">{m.group(1)}</strong>',
         safe,
     )
+    safe = expand_dynamic_time(safe)
     return safe
 
 
@@ -1107,8 +1186,8 @@ def render_timeline_steps(block: dict[str, Any], ctx: dict[str, Any], mode: str)
     if mode == "editorial":
         rows = []
         for idx, it in enumerate(items):
-            t_str = esc(it.get("time", ""))
-            title = esc(it.get("title", ""))
+            t_str = expand_dynamic_time(esc(it.get("time", "")))
+            title = expand_dynamic_time(esc(it.get("title", "")))
             desc = render_inline_markup(it.get("desc", ""), ctx, mode)
             mb = "0px" if idx == len(items) - 1 else "14px"
             rows.append(
@@ -1128,8 +1207,8 @@ def render_timeline_steps(block: dict[str, Any], ctx: dict[str, Any], mode: str)
     tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
     rows = []
     for idx, it in enumerate(items):
-        t_str = esc(it.get("time", ""))
-        title = esc(it.get("title", ""))
+        t_str = expand_dynamic_time(esc(it.get("time", "")))
+        title = expand_dynamic_time(esc(it.get("title", "")))
         desc = render_inline_markup(it.get("desc", ""), ctx, mode)
         mb = "0px" if idx == len(items) - 1 else "12px"
         rows.append(
@@ -1606,6 +1685,70 @@ PHOTO_CREDIT_JS = """
     }
 """
 
+DYNAMIC_TIME_JS = """
+    function parseIsoDay(s) {
+      const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(s || '').trim());
+      return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    }
+    function formatIsoDay(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function computeDynamicTimeText(el, refDate) {
+      const kind = el.getAttribute('data-hl-time');
+      const ref = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      if (kind === 'rel') {
+        const evt = parseIsoDay(el.getAttribute('data-date'));
+        const fallback = el.getAttribute('data-fallback') || '';
+        const zeroText = el.getAttribute('data-zero') || '刚刚';
+        const suffix = el.getAttribute('data-suffix') || '';
+        if (!evt) return fallback;
+        const diff = Math.round((ref - evt) / 86400000);
+        if (diff < 0 || diff > 75) return fallback;
+        let rel = '';
+        if (diff <= 2) rel = zeroText;
+        else if (diff <= 6) rel = '几天前';
+        else if (diff <= 13) rel = '上周';
+        else if (diff <= 20) rel = '上上周';
+        else if (diff <= 27) rel = '三周前';
+        else if (diff <= 45) rel = '一个月前';
+        else rel = '一个多月前';
+        return rel + suffix;
+      }
+      if (kind === 'phase') {
+        let rules = [];
+        try { rules = JSON.parse(el.getAttribute('data-rules') || '[]'); } catch (_) {}
+        for (const r of rules) {
+          if (r.before === 'default') return r.text;
+          const cut = parseIsoDay(r.before);
+          if (cut && ref < cut) return r.text;
+        }
+        return el.textContent;
+      }
+      return el.textContent;
+    }
+    function applyDynamicTime(root, refDate = new Date()) {
+      if (!root) return 0;
+      let count = 0;
+      root.querySelectorAll('[data-hl-time]').forEach(el => {
+        const next = computeDynamicTimeText(el, refDate);
+        if (typeof next === 'string' && next.length) {
+          el.textContent = next;
+          count++;
+        }
+      });
+      return count;
+    }
+    function unwrapDynamicTime(root) {
+      if (!root) return;
+      root.querySelectorAll('[data-hl-time]').forEach(el => {
+        el.replaceWith(document.createTextNode(el.textContent || ''));
+      });
+    }
+"""
+
 
 def build_preview_page(title: str, mode: str, article_html: str) -> str:
     escaped_title = html.escape(title)
@@ -1791,6 +1934,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
 
   <script>
 {WORD_STATS_JS}
+{DYNAMIC_TIME_JS}
     let activeImg = null;
     const previewCaptions = {captions_json};
     const pendingImages = new WeakMap();
@@ -1803,7 +1947,10 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       if (b1) b1.textContent = `正文 ${{total}} 字（约 ${{mins}} 分钟）`;
       if (b2) b2.textContent = `正文 ${{total}} 字（中文 ${{cjk}} 字）`;
     }}
-    document.addEventListener('DOMContentLoaded', countBodyWords);
+    document.addEventListener('DOMContentLoaded', () => {{
+      applyDynamicTime(document.getElementById('article-root'), new Date());
+      countBodyWords();
+    }});
     document.addEventListener('input', countBodyWords);
     const previewRoot = document.getElementById('article-root');
     function lockPreviewBlocks() {{
@@ -1828,6 +1975,8 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
         el.removeAttribute('contenteditable');
         el.removeAttribute('data-hl-ui-locked');
       }});
+      applyDynamicTime(clone, new Date());
+      unwrapDynamicTime(clone);
       return clone;
     }}
     function guardPreviewEdit(e) {{
