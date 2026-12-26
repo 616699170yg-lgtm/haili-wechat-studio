@@ -1455,27 +1455,17 @@ def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
       <section style="display: flex; flex-flow: row nowrap; align-items: flex-start; width: 450%; max-width: 450% !important; white-space: nowrap; box-sizing: border-box;">{slides_joined}</section>
     </section>
   </section>
-  <section style="text-align: center; margin: 5px 0% 10px; justify-content: center; display: flex; flex-flow: row; position: static; box-sizing: border-box;">
-    <section style="display: inline-block; vertical-align: middle; width: 10%; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
-      <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 30%; height: auto; box-sizing: border-box;">
-        <svg preserveAspectRatio="none" width="100%" height="100%" viewBox="0 0 150 150" style="max-width: 100%; width: 100%; box-sizing: border-box;">
-          <image xlink:href="{arrow_url}" width="100%" height="100%" style="box-sizing: border-box;"></image>
-        </svg>
-      </section>
+  <section style="text-align: center; margin: 6px 0% 10px; justify-content: center; align-items: center; display: flex; flex-flow: row; gap: 10px; position: static; box-sizing: border-box;">
+    <section style="display: inline-block; vertical-align: middle; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
+      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_left.png" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
     </section>
-    <section style="display: inline-block; vertical-align: middle; width: auto; min-width: 10%; max-width: 100%; flex: 0 0 auto; height: auto; align-self: center; box-sizing: border-box;">
-      <section style="color: {NAVY}; font-size: 10px; letter-spacing: 0.5px; box-sizing: border-box;">
+    <section style="display: inline-block; vertical-align: middle; flex: 0 0 auto; height: auto; align-self: center; box-sizing: border-box;">
+      <section style="color: {NAVY}; font-size: 10px; letter-spacing: 0.5px; line-height: 1.4; box-sizing: border-box;">
         <p style="margin: 0px; padding: 0px; box-sizing: border-box;">{esc(texts['swipe_hint'])}</p>
       </section>
     </section>
-    <section style="display: inline-block; vertical-align: middle; width: 10%; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
-      <section style="margin: 0px 0%; transform: rotateY(180deg); -webkit-transform: rotateY(180deg); line-height: 0; position: static; box-sizing: border-box;">
-        <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 30%; height: auto; box-sizing: border-box;">
-          <svg preserveAspectRatio="none" width="100%" height="100%" viewBox="0 0 150 150" style="max-width: 100%; width: 100%; box-sizing: border-box;">
-            <image xlink:href="{arrow_url}" width="100%" height="100%" style="box-sizing: border-box;"></image>
-          </svg>
-        </section>
-      </section>
+    <section style="display: inline-block; vertical-align: middle; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
+      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_right.png" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
     </section>
   </section>
   <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>

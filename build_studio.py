@@ -94,6 +94,178 @@ def safe_json_for_script(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
 
+QR_ENGINE_JS = r"""
+    // Compact ISO/IEC 18004 QR Code Model 2 Encoder (Byte mode, ECC Level M, Versions 1-10)
+    const QR_VER_M = [
+      null,
+      { total: 26, ecPerBlk: 10, g1Blks: 1, g1Data: 16, g2Blks: 0, g2Data: 0, align: [] },
+      { total: 44, ecPerBlk: 16, g1Blks: 1, g1Data: 28, g2Blks: 0, g2Data: 0, align: [6, 18] },
+      { total: 70, ecPerBlk: 26, g1Blks: 1, g1Data: 44, g2Blks: 0, g2Data: 0, align: [6, 22] },
+      { total: 100, ecPerBlk: 18, g1Blks: 2, g1Data: 32, g2Blks: 0, g2Data: 0, align: [6, 26] },
+      { total: 134, ecPerBlk: 24, g1Blks: 2, g1Data: 43, g2Blks: 0, g2Data: 0, align: [6, 30] },
+      { total: 172, ecPerBlk: 16, g1Blks: 4, g1Data: 27, g2Blks: 0, g2Data: 0, align: [6, 34] },
+      { total: 196, ecPerBlk: 18, g1Blks: 4, g1Data: 31, g2Blks: 0, g2Data: 0, align: [6, 22, 38] },
+      { total: 242, ecPerBlk: 22, g1Blks: 2, g1Data: 38, g2Blks: 2, g2Data: 39, align: [6, 24, 42] },
+      { total: 292, ecPerBlk: 22, g1Blks: 3, g1Data: 36, g2Blks: 2, g2Data: 37, align: [6, 26, 46] },
+      { total: 346, ecPerBlk: 26, g1Blks: 4, g1Data: 43, g2Blks: 1, g2Data: 44, align: [6, 28, 50] },
+    ];
+    const QR_GF_EXP = new Uint8Array(512);
+    const QR_GF_LOG = new Uint8Array(256);
+    (() => {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x; QR_GF_LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+    })();
+    function qrGfMul(a, b) { return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]]; }
+    function qrRsEncode(data, ecLen) {
+      let gen = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= qrGfMul(gen[j], QR_GF_EXP[i]);
+        }
+        gen = next;
+      }
+      const rem = new Uint8Array(ecLen);
+      for (const b of data) {
+        const factor = b ^ rem[0];
+        for (let i = 0; i < ecLen - 1; i++) rem[i] = rem[i + 1];
+        rem[ecLen - 1] = 0;
+        for (let i = 0; i < ecLen; i++) rem[i] ^= qrGfMul(gen[i + 1], factor);
+      }
+      return Array.from(rem);
+    }
+    function qrBchFormat(mask) {
+      let rem = mask << 10;
+      for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+      return ((mask << 10) | rem) ^ 0x5412;
+    }
+    function qrBchVersion(ver) {
+      let rem = ver << 12;
+      for (let i = 17; i >= 12; i--) if ((rem >> i) & 1) rem ^= 0x1f25 << (i - 12);
+      return (ver << 12) | rem;
+    }
+    function generateQrMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 1;
+      while (ver <= 10) {
+        const sp = QR_VER_M[ver];
+        const cap = sp.g1Blks * sp.g1Data + sp.g2Blks * sp.g2Data;
+        if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= cap * 8) break;
+        ver++;
+      }
+      if (ver > 10) return null;
+      const sp = QR_VER_M[ver];
+      const cap = sp.g1Blks * sp.g1Data + sp.g2Blks * sp.g2Data;
+      const bits = [];
+      const pushBits = (v, l) => { for (let i = l - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+      pushBits(4, 4);
+      pushBits(bytes.length, ver <= 9 ? 8 : 16);
+      for (const b of bytes) pushBits(b, 8);
+      const maxBits = cap * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const pads = [0xec, 0x11]; let pi = 0;
+      while (bits.length < maxBits) pushBits(pads[pi++ % 2], 8);
+      const cw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        cw.push(v);
+      }
+      const dBlks = [], eBlks = []; let off = 0;
+      for (let b = 0; b < sp.g1Blks; b++) { const blk = cw.slice(off, off + sp.g1Data); off += sp.g1Data; dBlks.push(blk); eBlks.push(qrRsEncode(blk, sp.ecPerBlk)); }
+      for (let b = 0; b < sp.g2Blks; b++) { const blk = cw.slice(off, off + sp.g2Data); off += sp.g2Data; dBlks.push(blk); eBlks.push(qrRsEncode(blk, sp.ecPerBlk)); }
+      const inter = [];
+      const maxD = Math.max(sp.g1Data, sp.g2Data);
+      for (let i = 0; i < maxD; i++) for (const blk of dBlks) if (i < blk.length) inter.push(blk[i]);
+      for (let i = 0; i < sp.ecPerBlk; i++) for (const blk of eBlks) inter.push(blk[i]);
+      const size = ver * 4 + 17;
+      const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const isF = Array.from({ length: size }, () => new Uint8Array(size));
+      const setF = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = v ? 1 : 0; isF[r][c] = 1; } };
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= size || c < 0 || c >= size) continue;
+          const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          setF(r, c, inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)) ? 1 : 0);
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0 ? 1 : 0); setF(i, 6, i % 2 === 0 ? 1 : 0); }
+      for (const r of sp.align) for (const c of sp.align) {
+        if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+      }
+      setF(size - 8, 8, 1);
+      for (let i = 0; i <= 8; i++) { if (!isF[8][i]) setF(8, i, 0); if (!isF[i][8]) setF(i, 8, 0); }
+      for (let i = size - 8; i < size; i++) { if (!isF[8][i]) setF(8, i, 0); if (!isF[i][8]) setF(i, 8, 0); }
+      if (ver >= 7) {
+        const vb = qrBchVersion(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vb >> i) & 1, a = Math.floor(i / 3), b = size - 11 + (i % 3);
+          setF(a, b, bit); setF(b, a, bit);
+        }
+      }
+      const allB = [];
+      for (const b of inter) for (let i = 7; i >= 0; i--) allB.push((b >> i) & 1);
+      let bi = 0, up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let i = 0; i < size; i++) {
+          const row = up ? size - 1 - i : i;
+          for (const c of [col, col - 1]) if (!isF[row][c]) mat[row][c] = bi < allB.length ? allB[bi++] : 0;
+        }
+        up = !up;
+      }
+      const mFn = [
+        (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+      ];
+      let best = null, bestP = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = mat.map((row, r) => row.map((v, c) => (!isF[r][c] && mFn[m](r, c)) ? (v ^ 1) : v));
+        const fb = qrBchFormat(m);
+        for (let i = 0; i <= 5; i++) g[8][i] = (fb >> (14 - i)) & 1;
+        g[8][7] = (fb >> 8) & 1; g[8][8] = (fb >> 7) & 1; g[7][8] = (fb >> 6) & 1;
+        for (let i = 0; i <= 5; i++) g[5 - i][8] = (fb >> (5 - i)) & 1;
+        for (let i = 0; i < 7; i++) g[size - 1 - i][8] = (fb >> (14 - i)) & 1;
+        for (let i = 0; i < 8; i++) g[8][size - 8 + i] = (fb >> (7 - i)) & 1;
+        let pen = 0, dark = 0;
+        for (let r = 0; r < size; r++) {
+          let rR = 1, rC = 1;
+          for (let c = 0; c < size; c++) {
+            if (g[r][c]) dark++;
+            if (c > 0) {
+              if (g[r][c] === g[r][c - 1]) { rR++; if (rR === 5) pen += 3; else if (rR > 5) pen++; } else rR = 1;
+              if (g[c][r] === g[c - 1][r]) { rC++; if (rC === 5) pen += 3; else if (rC > 5) pen++; } else rC = 1;
+            }
+            if (r < size - 1 && c < size - 1 && g[r][c] === g[r][c + 1] && g[r][c] === g[r + 1][c] && g[r][c] === g[r + 1][c + 1]) pen += 3;
+          }
+        }
+        pen += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+        if (pen < bestP) { bestP = pen; best = g; }
+      }
+      return best;
+    }
+    function buildQrSvg(text, px = 228) {
+      const mat = generateQrMatrix(text);
+      if (!mat) return '<div style="padding:24px;color:#888;font-size:12px;">链接过长，请直接复制链接访问</div>';
+      const q = 4, n = mat.length, total = n + q * 2;
+      let d = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (mat[r][c]) d += `M${c + q},${r + q}h1v1h-1z`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${d}" fill="#1E2E4F"/></svg>`;
+    }
+"""
+
+
 def build_studio() -> None:
     cfg = json.loads(BLOCKS_PATH.read_text(encoding="utf-8"))
     article_files = sorted(ARTICLES_DIR.glob("*.json"), reverse=True)
@@ -871,6 +1043,123 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     .drop-banner.show {{ display: block; }}
 
+    .qr-tabs {{
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }}
+    .qr-tabs button {{
+      flex: 1;
+      border: 1px solid #D5CFC4;
+      background: #F6F4EF;
+      color: var(--navy);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .qr-tabs button.active {{
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }}
+    .qr-box {{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E5DFD3;
+      border-radius: 10px;
+      margin: 0 auto 12px;
+      width: 262px;
+      box-shadow: 0 4px 16px rgba(30, 46, 79, 0.08);
+    }}
+    .qr-url-box {{
+      font-size: 11.5px;
+      color: #555;
+      background: #F6F4EF;
+      border: 1px solid #E5DFD3;
+      border-radius: 6px;
+      padding: 8px 10px;
+      word-break: break-all;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }}
+    .qr-draft-warn {{
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #FDF0D8;
+      border: 1px solid #E4CD9E;
+      color: #6E5320;
+      font-size: 12px;
+      line-height: 1.55;
+    }}
+    #phone-preview-bar {{
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: rgba(30, 46, 79, 0.94);
+      border: 1px solid rgba(201, 167, 112, 0.7);
+      border-radius: 999px;
+      padding: 5px 8px;
+      gap: 6px;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }}
+    #phone-preview-bar button {{
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }}
+    #phone-preview-bar button.active {{
+      background: var(--gold);
+      color: #1E2E4F;
+    }}
+    body.phone-preview-mode .detail-bar,
+    body.phone-preview-mode #theme-strip,
+    body.phone-preview-mode #fmt-bar,
+    body.phone-preview-mode .side-panel,
+    body.phone-preview-mode #sync-banner,
+    body.phone-preview-mode #save-warning,
+    body.phone-preview-mode .wx-word-bar,
+    body.phone-preview-mode .wx-sub {{
+      display: none !important;
+    }}
+    body.phone-preview-mode .detail-overlay {{
+      background: #FFFFFF;
+    }}
+    body.phone-preview-mode .detail-stage {{
+      padding: 0 0 76px;
+      margin: 0 auto;
+      max-width: 480px;
+    }}
+    body.phone-preview-mode .phone-frame {{
+      width: 100%;
+      max-width: 100%;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 18px 16px 32px;
+    }}
+    body.phone-preview-mode .phone-frame.editorial-pad {{
+      padding: 18px 0px 32px;
+    }}
+    body.phone-preview-mode #phone-preview-bar {{
+      display: flex;
+    }}
+
     .side-panel {{
       width: 260px;
       background: var(--surface);
@@ -1240,6 +1529,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
       <div class="top-actions">
         <input id="search-input" class="search-box" type="search" placeholder="搜标题 / 正文关键词..." />
+        <button class="btn" onclick="openQrModal('home')">📱 扫码手机看</button>
         <button class="btn" onclick="openGalleryModal(null)">免版权实拍图库</button>
         <button class="btn" onclick="openSpec()">原版规范速查</button>
       </div>
@@ -1280,6 +1570,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <div class="detail-right">
         <button class="btn" id="detail-edit-btn" onclick="toggleEdit()">开启直接编辑</button>
         <button class="btn" id="detail-reset-btn" style="display:none;" onclick="resetCurrentEdit()">还原默认稿</button>
+        <button class="btn" onclick="openQrModal('article')">📱 扫码预览</button>
         <button class="btn" onclick="downloadStandalone()">下载单篇 .html</button>
         <button class="btn btn-gold" onclick="copyDetailRich()">一键复制富文本（粘进公众号）</button>
       </div>
@@ -1466,6 +1757,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;" />
           <input type="file" id="cover-only-input" accept="image/*" style="display:none;" />
           <button class="btn btn-light" id="side-toggle-status" onclick="toggleCurrentStatus()">标记为已发布</button>
+          <button class="btn btn-light" onclick="openQrModal('article')">📱 手机扫码预览本篇</button>
           <button class="btn btn-light" onclick="copyDetailTitle()">复制文章标题</button>
           <button class="btn btn-light" onclick="copyCoverUrl()">复制首图链接</button>
           <button class="btn btn-light" onclick="copyDetailSource()">复制纯 HTML 源码</button>
@@ -1529,6 +1821,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
       <h3 style="font-size:14px;color:var(--navy);margin:14px 0 8px;">固定素材永久链接（img.xiumi.us）</h3>
       <table class="spec-table" id="spec-assets-table"></table>
     </div>
+  </div>
+
+  <!-- QR Mobile Preview Modal -->
+  <div class="modal-backdrop" id="qr-modal" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="qr-modal-title">📱 手机扫码预览</h2>
+          <div style="font-size:12px;color:#666;margin-top:3px;">微信「扫一扫」或手机相机扫描，直接看真实手机排版效果</div>
+        </div>
+        <button class="mini-btn" onclick="closeQrModal()">关闭</button>
+      </div>
+      <div class="qr-tabs" id="qr-tabs">
+        <button id="qr-tab-article" class="active" onclick="setQrScope('article')">当前篇 · 手机纯净预览</button>
+        <button id="qr-tab-home" onclick="setQrScope('home')">工作台总览（全部 11 篇）</button>
+      </div>
+      <div class="qr-box" id="qr-svg-wrap"></div>
+      <div class="qr-draft-warn" id="qr-draft-warn">
+        提示：你刚在本机手改或拖入的本地图片仅保存在当前电脑浏览器里，手机扫码看到的是线上已同步版本。
+      </div>
+      <div class="qr-url-box" id="qr-url-text"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="mini-btn primary" style="flex:1;padding:8px 10px;" onclick="copyQrUrl()">复制预览链接</button>
+        <a id="qr-open-link" class="mini-btn" style="flex:1;padding:8px 10px;text-align:center;text-decoration:none;" target="_blank" rel="noopener">新窗口打开 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Clean Preview Bottom Switcher -->
+  <div id="phone-preview-bar">
+    <button id="pp-orig-btn" class="active" onclick="setStyleMode('original'); syncPhoneBar();">多色差异版</button>
+    <button id="pp-ed-btn" onclick="setStyleMode('editorial'); syncPhoneBar();">海荔期刊体</button>
+    <button onclick="exitPhonePreviewMode()">全部 11 篇 ↗</button>
   </div>
 
   <div id="drop-insert-line"></div>
@@ -3995,9 +4320,109 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.getElementById('fmt-bar').addEventListener('mouseenter', syncFmtBarTop);
 
+{QR_ENGINE_JS}
+    const LIVE_STUDIO_BASE = 'https://616699170yg-lgtm.github.io/haili-wechat-studio/';
+    let currentQrScope = 'article';
+    let currentQrUrl = LIVE_STUDIO_BASE;
+
+    function buildPreviewShareUrl(scope) {{
+      const isPublic = /^https?:/i.test(window.location.protocol) && !/^(localhost|127\\.0\\.0\\.1)$/i.test(window.location.hostname);
+      const base = isPublic
+        ? (window.location.origin + window.location.pathname).replace(/index\\.html$/, '')
+        : LIVE_STUDIO_BASE;
+      if (scope !== 'article' || !currentArticle) return base;
+      const params = new URLSearchParams();
+      params.set('a', currentArticle.id);
+      if (currentStyle === 'editorial') params.set('m', 'editorial');
+      params.set('p', '1');
+      if (activePublishDateStr) params.set('d', activePublishDateStr);
+      return base + '?' + params.toString();
+    }}
+
+    function setQrScope(scope) {{
+      currentQrScope = (scope === 'article' && currentArticle) ? 'article' : 'home';
+      const url = buildPreviewShareUrl(currentQrScope);
+      currentQrUrl = url;
+      const tabArt = document.getElementById('qr-tab-article');
+      const tabHome = document.getElementById('qr-tab-home');
+      if (tabArt) tabArt.classList.toggle('active', currentQrScope === 'article');
+      if (tabHome) tabHome.classList.toggle('active', currentQrScope === 'home');
+      const wrap = document.getElementById('qr-svg-wrap');
+      if (wrap) wrap.innerHTML = buildQrSvg(url, 228);
+      const txt = document.getElementById('qr-url-text');
+      if (txt) txt.textContent = url;
+      const link = document.getElementById('qr-open-link');
+      if (link) link.href = url;
+      const titleEl = document.getElementById('qr-modal-title');
+      if (titleEl) titleEl.textContent = currentQrScope === 'article' ? '📱 扫码在手机看本篇' : '📱 扫码在手机看全部 11 篇';
+      const warn = document.getElementById('qr-draft-warn');
+      if (warn) {{
+        const hasLocalEdit = currentQrScope === 'article' && currentArticle && !!getSavedEdit(currentArticle, currentStyle);
+        warn.style.display = hasLocalEdit ? 'block' : 'none';
+      }}
+    }}
+
+    function openQrModal(scope = 'article') {{
+      const tabs = document.getElementById('qr-tabs');
+      if (tabs) tabs.style.display = currentArticle ? 'flex' : 'none';
+      setQrScope(scope);
+      document.getElementById('qr-modal').classList.add('open');
+    }}
+
+    function closeQrModal() {{
+      document.getElementById('qr-modal').classList.remove('open');
+    }}
+
+    function copyQrUrl() {{
+      copyPlainText(currentQrUrl, '手机预览链接已复制');
+    }}
+
+    function syncPhoneBar() {{
+      const b1 = document.getElementById('pp-orig-btn');
+      const b2 = document.getElementById('pp-ed-btn');
+      if (b1) b1.classList.toggle('active', currentStyle === 'original');
+      if (b2) b2.classList.toggle('active', currentStyle === 'editorial');
+    }}
+
+    function exitPhonePreviewMode() {{
+      document.body.classList.remove('phone-preview-mode');
+      if (window.history && window.history.replaceState) {{
+        window.history.replaceState(null, '', window.location.pathname);
+      }}
+      closeDetail();
+    }}
+
+    document.addEventListener('keydown', e => {{
+      if (e.key === 'Escape' && document.getElementById('qr-modal').classList.contains('open')) {{
+        closeQrModal();
+      }}
+    }});
+
     renderKpis();
     renderPills();
     renderGrid();
+
+    // Deep-link support for mobile QR scan (?a=<slug>&m=<mode>&d=<YYYY-MM-DD>&p=1)
+    (() => {{
+      const qs = new URLSearchParams(window.location.search);
+      const aid = qs.get('a') || qs.get('article');
+      const m = qs.get('m') || qs.get('mode');
+      const d = qs.get('d') || qs.get('date');
+      const p = qs.get('p') || qs.get('preview');
+      if (d && parseIsoDay(d)) activePublishDateStr = d;
+      if (aid) {{
+        const art = STUDIO.articles.find(x => x.id === aid);
+        if (art) {{
+          openDetail(aid);
+          if (m === 'editorial' || m === 'original') setStyleMode(m);
+          if (p === '1' || p === 'phone') {{
+            setViewport('mobile');
+            document.body.classList.add('phone-preview-mode');
+            syncPhoneBar();
+          }}
+        }}
+      }}
+    }})();
   </script>
 </body>
 </html>
