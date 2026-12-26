@@ -2599,7 +2599,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!cap) {{
         cap = document.createElement('p');
         cap.setAttribute('data-hl-cap', '1');
-        cap.style.cssText = 'margin:8px 0 0;padding:0;text-align:center;font-size:11.5px;color:#32436F;line-height:1.5;';
+        cap.style.cssText = 'margin:10px 0 0;padding:0;text-align:left;font-size:12px;color:#8A8A8A;letter-spacing:0px;line-height:1.6;font-weight:400;box-sizing:border-box;';
         wrap.appendChild(cap);
       }}
       const lookup = key => (STUDIO.freeGallery || []).find(item => item.url === key)?.caption;

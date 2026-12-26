@@ -771,8 +771,8 @@ def render_image(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
                 f'<img src="{html.escape(src, quote=True)}" data-hl-img="1" '
                 f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
             )
-        inner = f"""    <section style="text-align: center; line-height: 0; box-sizing: border-box;">{img_html}</section>
-    <p data-hl-cap="1" style="margin: 8px 0px 0px; padding: 0px; text-align: center; font-size: 12px; color: {NAVY}; letter-spacing: 0.04em; line-height: 1.5; box-sizing: border-box;">{esc(source_label)}</p>"""
+        inner = f"""    <section style="text-align: center; margin-bottom: 10px; line-height: 0; box-sizing: border-box;">{img_html}</section>
+    <p data-hl-cap="1" style="margin: 0px; padding: 0px; text-align: left; font-size: 12px; color: #8A8A8A; letter-spacing: 0px; line-height: 1.6; font-weight: 400; box-sizing: border-box;">{esc(source_label)}</p>"""
         return f'  <section data-hl-img-wrap="1" style="padding: 6px 22px 20px; box-sizing: border-box;">\n{inner}\n  </section>'
 
     if not src:
@@ -789,13 +789,13 @@ def render_image(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
             f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
         )
     return f"""  <section data-hl-img-wrap="1" style="margin: 12px 0px 16px; box-sizing: border-box;">
-    <section style="text-align: center; margin-bottom: 6px; line-height: 0; position: static; box-sizing: border-box;">
+    <section style="text-align: center; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
       <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
         {inner}
       </section>
     </section>
-    <section style="text-align: center; font-size: 11.5px; color: {NAVY}; letter-spacing: 0.2px; line-height: 1.45; box-sizing: border-box;">
-      <p data-hl-cap="1" style="margin: 0px; padding: 0px; box-sizing: border-box;">{esc(source_label)}</p>
+    <section style="text-align: left; font-size: 12px; color: #8A8A8A; letter-spacing: 0px; line-height: 1.6; font-weight: 400; box-sizing: border-box;">
+      <p data-hl-cap="1" style="margin: 0px; padding: 0px; text-align: left; font-size: 12px; color: #8A8A8A; letter-spacing: 0px; line-height: 1.6; font-weight: 400; box-sizing: border-box;">{esc(source_label)}</p>
     </section>
   </section>"""
 
@@ -1908,7 +1908,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
         if (!cap) {{
           cap = document.createElement('p');
           cap.setAttribute('data-hl-cap', '1');
-          cap.style.cssText = 'margin:6px 0 0;text-align:center;font-size:12px;color:{NAVY};line-height:1.5;';
+          cap.style.cssText = 'margin:10px 0 0;padding:0;text-align:left;font-size:12px;color:#8A8A8A;letter-spacing:0px;line-height:1.6;font-weight:400;box-sizing:border-box;';
           wrap.appendChild(cap);
         }}
         const credit = updatePhotoCredit(cap, target.getAttribute('src'), src, key => previewCaptions[key]);
