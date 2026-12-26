@@ -253,15 +253,34 @@ QR_ENGINE_JS = r"""
       }
       return best;
     }
-    function buildQrSvg(text, px = 228) {
+    function buildQrSvg(text, px = 264) {
       const mat = generateQrMatrix(text);
       if (!mat) return '<div style="padding:24px;color:#888;font-size:12px;">链接过长，请直接复制链接访问</div>';
       const q = 4, n = mat.length, total = n + q * 2;
+      // Render crisp integer-pixel PNG via offscreen canvas (pure #000 on #FFF, zero SVG sub-pixel seams, right-click copyable)
+      try {
+        const modPx = Math.max(8, Math.floor(540 / total));
+        const dim = total * modPx;
+        const cv = document.createElement('canvas');
+        cv.width = dim; cv.height = dim;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, dim, dim);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+          if (mat[r][c]) ctx.fillRect((c + q) * modPx, (r + q) * modPx, modPx, modPx);
+        }
+        const cssScale = Math.max(5, Math.floor(px / total));
+        const cssDim = total * cssScale;
+        return `<img src="${cv.toDataURL('image/png')}" alt="扫码预览二维码" width="${cssDim}" height="${cssDim}" style="display:block;width:${cssDim}px;height:${cssDim}px;image-rendering:pixelated;border-radius:4px;" />`;
+      } catch (e) {}
       let d = '';
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
         if (mat[r][c]) d += `M${c + q},${r + q}h1v1h-1z`;
       }
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${d}" fill="#1E2E4F"/></svg>`;
+      const cssScale = Math.max(5, Math.floor(px / total));
+      const cssDim = total * cssScale;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${cssDim}" height="${cssDim}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${d}" fill="#000000"/></svg>`;
     }
 """
 
@@ -4579,8 +4598,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
         : LIVE_STUDIO_BASE;
       if (scope !== 'article' || !currentArticle) return base;
       const params = new URLSearchParams();
-      params.set('a', currentArticle.id);
-      if (currentStyle === 'editorial') params.set('m', 'editorial');
+      const idx = STUDIO.articles.findIndex(x => x.id === currentArticle.id);
+      if (idx >= 0) params.set('i', String(idx));
+      else params.set('a', currentArticle.id);
+      if (currentStyle === 'editorial') params.set('m', 'e');
       params.set('p', '1');
       if (activePublishDateStr) params.set('d', activePublishDateStr);
       return base + '?' + params.toString();
@@ -4595,7 +4616,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (tabArt) tabArt.classList.toggle('active', currentQrScope === 'article');
       if (tabHome) tabHome.classList.toggle('active', currentQrScope === 'home');
       const wrap = document.getElementById('qr-svg-wrap');
-      if (wrap) wrap.innerHTML = buildQrSvg(url, 228);
+      if (wrap) wrap.innerHTML = buildQrSvg(url, 264);
       const txt = document.getElementById('qr-url-text');
       if (txt) txt.textContent = url;
       const link = document.getElementById('qr-open-link');
@@ -4649,28 +4670,30 @@ def render_studio_html(data: dict[str, Any]) -> str:
     renderPills();
     renderGrid();
 
-    // Deep-link support for mobile QR scan (?a=<slug>&m=<mode>&d=<YYYY-MM-DD>&p=1)
+    // Deep-link support for mobile QR scan (?i=<idx> or ?a=<slug>&m=<mode>&d=<YYYY-MM-DD>&p=1)
     (() => {{
       const qs = new URLSearchParams(window.location.search);
-      const aid = qs.get('a') || qs.get('article');
+      const idxParam = qs.get('i');
+      const aidParam = qs.get('a') || qs.get('article');
       const m = qs.get('m') || qs.get('mode');
       const d = qs.get('d') || qs.get('date');
       const p = qs.get('p') || qs.get('preview');
       if (d && parseIsoDay(d)) activePublishDateStr = d;
-      if (aid) {{
-        const art = STUDIO.articles.find(x => x.id === aid);
-        if (art) {{
-          const isPhonePreview = (p === '1' || p === 'phone');
-          if (isPhonePreview) {{
-            document.body.classList.add('phone-preview-mode');
-            currentViewport = 'mobile';
-          }}
-          openDetail(aid);
-          if (m === 'editorial' || m === 'original') setStyleMode(m);
-          if (isPhonePreview) {{
-            setViewport('mobile');
-            syncPhoneBar();
-          }}
+      let art = null;
+      if (idxParam !== null && /^\\d+$/.test(idxParam)) art = STUDIO.articles[Number(idxParam)] || null;
+      if (!art && aidParam) art = STUDIO.articles.find(x => x.id === aidParam) || null;
+      if (art) {{
+        const isPhonePreview = (p === '1' || p === 'phone');
+        if (isPhonePreview) {{
+          document.body.classList.add('phone-preview-mode');
+          currentViewport = 'mobile';
+        }}
+        openDetail(art.id);
+        if (m === 'e' || m === 'editorial') setStyleMode('editorial');
+        else if (m === 'o' || m === 'original') setStyleMode('original');
+        if (isPhonePreview) {{
+          setViewport('mobile');
+          syncPhoneBar();
         }}
       }}
     }})();

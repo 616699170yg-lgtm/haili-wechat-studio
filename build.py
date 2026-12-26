@@ -440,7 +440,7 @@ def opening_heading(article: dict[str, Any]) -> str:
         return ""
     # The reference uses a half-width opening quote and a Chinese closing quote.
     return f"""
-  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 0px 64px; text-align: center; font-size: 16px; font-weight: 700; line-height: 2; letter-spacing: 0px; line-break: strict; text-wrap: balance; color: {NAVY}; box-sizing: border-box;"><strong style="box-sizing: border-box;">"{esc(title)}”</strong></p>"""
+  <p data-hl-opening-subtitle="1" style="margin: 0px; padding: 0px 0px 64px; text-align: center; font-size: 16px; font-weight: 400; line-height: 2; letter-spacing: 0.5px; line-break: strict; text-wrap: balance; color: {NAVY}; box-sizing: border-box;"><strong style="font-weight: 700; box-sizing: border-box;">"{esc(title)}”</strong></p>"""
 
 
 def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
@@ -566,7 +566,7 @@ def render_bullets(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str
     rows = "\n".join(
         f"""      <section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 8px; box-sizing: border-box;">
         <span data-hl-t="fg" style="flex: 0 0 16px; color: {NAVY}; font-weight: 700; line-height: 1.9;">▸</span>
-        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
+        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
       </section>"""
         for item in items
     )
@@ -677,7 +677,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
         badge_html = f"""    <section style="margin-bottom: 8px; font-size: 24px; color: {NAVY}; box-sizing: border-box;"><strong>{esc(num_raw)}.</strong></section>"""
     return f"""  <section {data_attrs} style="margin-top: 20px; margin-bottom: 8px; padding: 0px 2px; box-sizing: border-box;">
 {badge_html}
-    <p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 1.7; font-size: 20px; letter-spacing: 0.5px; color: {NAVY}; font-weight: 700; box-sizing: border-box;">{title}</p>
+    <p data-hl-sec-title="1" style="white-space: normal; margin: 0px; padding: 0px; line-height: 2; font-size: 20px; letter-spacing: 0.5px; color: {NAVY}; font-weight: 700; box-sizing: border-box;">{title}</p>
   </section>"""
 
 
@@ -710,7 +710,7 @@ def render_quote_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> s
         else ""
     )
     return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; background-color: {tone['bg']}; border: 1px solid {tone['border']}; border-left: 4px solid {tone['accent']}; border-radius: 4px; padding: 14px 16px; box-sizing: border-box;">
-    <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{lead_html}{render_inline_markup(text, ctx, mode)}</p>
+    <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{lead_html}{render_inline_markup(text, ctx, mode)}</p>
   </section>"""
 
 
@@ -731,7 +731,7 @@ def render_label_card(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> 
       <span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid {tone['border']}; color: {NAVY}; font-weight: 700; box-sizing: border-box;">{esc(label_raw)}</span>
     </section>
     <section style="border: 1px solid {tone['border']}; padding: 18px 15px 13px; background-color: {tone['bg']}; border-radius: 6px; box-sizing: border-box;">
-      <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{text}</p>
+      <p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{text}</p>
     </section>
   </section>"""
 
@@ -922,7 +922,7 @@ def render_roadmap(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str
         <section style="margin-bottom: 4px; box-sizing: border-box;">
           <span style="display: inline-block; background-color: {tone['head_bg']}; color: {NAVY}; padding: 2px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; box-sizing: border-box;">{label}</span>
         </section>
-        <p style="margin: 0px; padding: 0px; letter-spacing: 0.4px; line-height: 1.85; font-size: 14.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p>
+        <p style="margin: 0px; padding: 0px; letter-spacing: 0.5px; line-height: 2; font-size: 16px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p>
       </section>
     </section>""")
     body = "\n".join(rows)
@@ -1165,7 +1165,7 @@ def render_qa_list(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str
             f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; font-weight: 700; color: {NAVY}; line-height: 1.55; box-sizing: border-box;">'
             f'<span style="display: inline-block; background-color: #FFFFFF; color: {NAVY}; font-size: 11px; padding: 1px 6px; border-radius: 3px; margin-right: 7px; vertical-align: middle;">Q{idx}</span>{q}</p></section>'
             f'<section style="background-color: {tone["bg"]}; padding: 12px 14px; box-sizing: border-box;">'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.88; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{a}</p></section></section>'
         )
     hdr = (
         f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {NAVY}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
@@ -1216,7 +1216,7 @@ def render_timeline_steps(block: dict[str, Any], ctx: dict[str, Any], mode: str)
             f'<p style="margin: 0px 0px 5px; padding: 0px; line-height: 1.4; box-sizing: border-box;">'
             f'<span style="display: inline-block; background-color: {tone["head_bg"]}; color: {NAVY}; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 3px; letter-spacing: 0.3px;">{t_str}</span></p>'
             f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; line-height: 1.5; color: {NAVY}; box-sizing: border-box;">{title}</p>'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.35px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p></section>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p></section>'
         )
     hdr = (
         f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {NAVY}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
@@ -1267,7 +1267,7 @@ def render_numbered_cards(block: dict[str, Any], ctx: dict[str, Any], mode: str)
             f'<span style="flex: 0 0 28px; font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: {NAVY}; line-height: 1.35;">{num}</span>'
             f'<section style="flex: 1 1 0%; box-sizing: border-box;">'
             f'<p style="margin: 0px 0px 4px; padding: 0px; font-size: 15px; font-weight: 700; color: {NAVY}; line-height: 1.5; box-sizing: border-box;">{title}</p>'
-            f'<p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
+            f'<p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{desc}</p></section></section>'
         )
     hdr = (
         f'<p data-hl-t="fg" style="margin: 0px 0px 10px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {NAVY}; letter-spacing: 0.5px; box-sizing: border-box;">{esc(heading)}</p>'
@@ -1346,7 +1346,7 @@ def render_dark_callout(block: dict[str, Any], ctx: dict[str, Any], mode: str) -
     )
     return f"""  <section data-hl-card="1" style="margin: 16px 2px 18px; background-color: {tn['bg']}; border: 1px solid {tn['border']}; padding: 16px 18px; border-radius: 6px; box-sizing: border-box;">
     <section style="border-left: 3px solid {tn['accent']}; padding-left: 12px; box-sizing: border-box;">
-      {k_html}<p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.9; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(text_raw, ctx, mode)}</p>
+      {k_html}<p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(text_raw, ctx, mode)}</p>
     </section>
   </section>"""
 
@@ -1376,7 +1376,7 @@ def render_checklist_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) 
     rows = "".join(
         f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
         f'<span style="flex: 0 0 15px; color: {NAVY}; font-size: 12px; line-height: 1.9;">■</span>'
-        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.4px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
+        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
         for x in items
     )
     return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; border: 1px solid {tone['border']}; border-radius: 6px; overflow: hidden; box-sizing: border-box;">
