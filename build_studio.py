@@ -335,6 +335,8 @@ def build_studio() -> None:
     records.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     credits_path = OUTPUTS_DIR / "IMAGE_CREDITS.json"
     free_gallery = json.loads(credits_path.read_text(encoding="utf-8")) if credits_path.exists() else []
+    xiumi_mirror_path = OUTPUTS_DIR / "assets" / "xiumi_mirror" / "manifest.json"
+    xiumi_mirror = json.loads(xiumi_mirror_path.read_text(encoding="utf-8")) if xiumi_mirror_path.exists() else {}
     data_payload = {
         "updatedAt": date.today().isoformat(),
         "brand": "海荔留学",
@@ -344,17 +346,18 @@ def build_studio() -> None:
         "themes": article_builder.THEMES,
         "cardTones": article_builder.CARD_TONES,
         "freeGallery": free_gallery,
+        "xiumiMirror": xiumi_mirror,
         "offerHeader": cfg["assets"]["offer_header"]["url"],
         "specRows": [
             ["字体 (font-family)", "29/29 无显式字体（系统默认无衬线，无 Georgia）"],
-            ["根容器", "16px / #000000 / justify / letter-spacing: 0px"],
+            ["根容器", "16px / #3E3E3E (rgb 62,62,62) / justify / letter-spacing: 0px"],
             ["正文排版", "line-height: 2 / letter-spacing: 0.5px / padding: 0px 2px"],
             ["段间距机制", "每段 margin:0; padding:0; 段间 1 个空 <p>（实测 32px）"],
             ["片头小标题", "动图下方独立一行，16px 居中加粗 · 海荔蓝 #32436F"],
-            ["文章字色", "黑色 #000000 / 海荔蓝 #32436F · 主题色只用于底色和装饰"],
+            ["文章字色", "原版炭黑 #3E3E3E / 海荔蓝 #32436F · 主题色只用于底色和装饰"],
             ["章节号 01–05", "原版雪碧图 / 独立 PNG + 20px #32436f 加粗标题"],
             ["重点强调", "#32436f 加粗 + 2px #ffca00 虚线/波浪下划线"],
-            ["结尾固定 8 件套", "2026捷报 + 单行 10 张 Offer 轮播 + SVG 箭头 + 成功案例 + 授权 + 二维码名片 + 免责"],
+            ["结尾固定 8 件套", "2026捷报 + 单行 10 张 Offer 轮播 + PNG 箭头 + 成功案例 + 授权 + 二维码名片 + 免责"],
         ],
         "assets": [
             ["固定片头 GIF", cfg["assets"]["opening_gif"]["url"]],
@@ -1511,6 +1514,31 @@ def render_studio_html(data: dict[str, Any]) -> str:
       #toggle-palette[aria-expanded="false"] + .theme-strip-inner {{ display: none; }}
       #toggle-palette[aria-expanded="true"] {{ margin-bottom: 8px; }}
     }}
+    #block-insert-bar {{
+      position: fixed;
+      z-index: 128;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(30, 46, 79, 0.94);
+      border: 1px solid rgba(201, 167, 112, 0.72);
+      box-shadow: 0 4px 14px rgba(15, 25, 45, 0.24);
+      font-size: 11px;
+    }}
+    #block-insert-bar button {{
+      background: transparent;
+      color: #FDF0D8;
+      border: 0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }}
+    #block-insert-bar button:hover {{ background: rgba(201, 167, 112, 0.28); color: #fff; }}
     @media (max-width: 360px) {{
       .detail-stage .phone-frame {{ padding-left: 10px; padding-right: 10px; }}
       .detail-stage .phone-frame.editorial-pad {{ padding-inline: 0; }}
@@ -1652,7 +1680,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
           <span class="fmt-sep"></span>
           <span class="fmt-label">字色</span>
-          <button class="fmt-swatch" style="background:#000000" data-ink="#000000" title="黑色 #000000" aria-label="黑色" onmousedown="event.preventDefault()" onclick="applyColor(this.dataset.ink)"></button>
+          <button class="fmt-swatch" style="background:#3E3E3E" data-ink="#3E3E3E" title="原版炭黑 #3E3E3E" aria-label="原版炭黑" onmousedown="event.preventDefault()" onclick="applyColor(this.dataset.ink)"></button>
           <button class="fmt-swatch" style="background:#32436F" data-ink="#32436F" title="海荔深蓝 #32436F" aria-label="海荔深蓝" onmousedown="event.preventDefault()" onclick="applyColor(this.dataset.ink)"></button>
 
           <span class="fmt-sep"></span>
@@ -1853,7 +1881,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
   <div id="phone-preview-bar">
     <button id="pp-orig-btn" class="active" onclick="setStyleMode('original'); syncPhoneBar();">多色差异版</button>
     <button id="pp-ed-btn" onclick="setStyleMode('editorial'); syncPhoneBar();">海荔期刊体</button>
+    <button id="pp-retry-img-btn" style="display:none;background:#C9A770;color:#1E2E4F;" onclick="retryBrokenPreviewImages()">重试图片</button>
     <button onclick="exitPhonePreviewMode()">全部 11 篇 ↗</button>
+  </div>
+
+  <!-- Block Quick Insert Bar (Edit mode only, outside editable content) -->
+  <div id="block-insert-bar" aria-label="快速插入空行">
+    <button type="button" onmousedown="event.preventDefault()" onclick="quickInsertAroundBlock('before')">＋ 上方插行</button>
+    <button type="button" onmousedown="event.preventDefault()" onclick="quickInsertAroundBlock('after')">＋ 下方插行</button>
   </div>
 
   <div id="drop-insert-line"></div>
@@ -1918,7 +1953,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     const articleBlue = '#32436F';
-    const articleBlack = '#000000';
+    const articleBlack = '#3E3E3E';
     const blueTitles = '[data-hl-opening-subtitle], [data-hl-sec-title]';
 
     // Preserve the hue of dark custom swatches but make both permitted inks legible.
@@ -1952,7 +1987,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
           if (isTitle || !s.color || (ink !== articleBlue && ink !== articleBlack)) {{
             const neutral = /^#([0-9A-F]{{2}})\\1\\1$/.test(ink);
             const strong = el.matches('a, strong, b, th, [data-hl-t]') || Number(s.fontWeight) >= 600;
-            const next = isTitle || strong || !neutral || ink === '#FFFFFF' ? articleBlue : articleBlack;
+            const next = isTitle ? articleBlue
+              : (ink === '#000000' ? articleBlack : (strong || !neutral || ink === '#FFFFFF' ? articleBlue : articleBlack));
             if (ink !== next || !s.color) s.color = next;
           }}
         }}
@@ -1967,7 +2003,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     // Upgrade old user drafts in memory only. Do not reset text, photos or a manually edited heading.
     function mountArticle(root, art, mode, saved) {{
-      root.innerHTML = saved ? saved.html : currentBaseHtml(art, mode);
+      let html = saved ? saved.html : currentBaseHtml(art, mode);
+      if (document.body.classList.contains('phone-preview-mode') && STUDIO.xiumiMirror) {{
+        html = html.replace(/<img([^>]*?)src="(https:\\/\\/img\\.xiumi\\.us\\/[^"]+)"/gi, (m, pre, orig) => {{
+          const mirror = resolveMirrorUrl(orig);
+          return mirror ? `<img${{pre}}data-hl-orig-src="${{orig}}" src="${{mirror}}"` : m;
+        }});
+      }}
+      root.innerHTML = html;
       if (!saved) return;
       const article = root.firstElementChild;
       // An editable host wraps long URLs by default; standalone HTML and most readers do not.
@@ -2396,10 +2439,94 @@ def render_studio_html(data: dict[str, Any]) -> str:
         .some(el => range.intersectsNode(el));
     }}
 
+    function resolveMirrorUrl(origUrl) {{
+      const map = STUDIO.xiumiMirror || {{}};
+      const rel = map[origUrl];
+      if (!rel) return '';
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {{
+        return new URL(rel, window.location.href).href;
+      }}
+      return LIVE_STUDIO_BASE + rel;
+    }}
+
+    function updateRetryImgBtn() {{
+      const btn = document.getElementById('pp-retry-img-btn');
+      if (!btn) return;
+      const imgs = Array.from(detailContentEl.querySelectorAll('img'));
+      const hasFailed = imgs.some(im => im.dataset.hlImgFailed === '1');
+      btn.style.display = (document.body.classList.contains('phone-preview-mode') && hasFailed) ? 'inline-block' : 'none';
+    }}
+
+    function ensureMobileSafeImages(root) {{
+      const preferMirror = document.body.classList.contains('phone-preview-mode');
+      const imgs = Array.from(root.querySelectorAll('img'));
+      imgs.forEach(im => {{
+        im.setAttribute('referrerpolicy', 'no-referrer');
+        const orig = im.getAttribute('data-hl-orig-src') || im.getAttribute('src') || '';
+        const mirror = resolveMirrorUrl(orig);
+        if (preferMirror && mirror && im.getAttribute('src') !== mirror) {{
+          im.setAttribute('data-hl-orig-src', orig);
+          im.setAttribute('src', mirror);
+        }}
+        im.onload = () => {{
+          delete im.dataset.hlImgFailed;
+          updateRetryImgBtn();
+        }};
+        im.onerror = () => {{
+          const tried = Number(im.dataset.hlRetry || '0');
+          if (mirror && im.getAttribute('src') !== mirror) {{
+            im.setAttribute('data-hl-orig-src', orig);
+            im.dataset.hlRetry = String(tried + 1);
+            im.setAttribute('src', mirror);
+            return;
+          }}
+          if (tried < 2) {{
+            im.dataset.hlRetry = String(tried + 1);
+            const cur = im.getAttribute('src') || orig;
+            const sep = cur.includes('?') ? '&' : '?';
+            setTimeout(() => {{ im.setAttribute('src', cur.replace(/[?&]_r=\\d+/g, '') + sep + '_r=' + Date.now()); }}, 600);
+            return;
+          }}
+          im.dataset.hlImgFailed = '1';
+          updateRetryImgBtn();
+        }};
+      }});
+      updateRetryImgBtn();
+    }}
+
+    function retryBrokenPreviewImages() {{
+      const imgs = Array.from(detailContentEl.querySelectorAll('img'));
+      let count = 0;
+      imgs.forEach(im => {{
+        if (!im.complete || im.naturalWidth === 0 || im.dataset.hlImgFailed === '1') {{
+          count++;
+          delete im.dataset.hlImgFailed;
+          im.dataset.hlRetry = '0';
+          const orig = im.getAttribute('data-hl-orig-src') || im.getAttribute('src') || '';
+          const mirror = resolveMirrorUrl(orig);
+          const target = mirror || orig;
+          const sep = target.includes('?') ? '&' : '?';
+          im.setAttribute('src', target.replace(/[?&]_r=\\d+/g, '') + sep + '_r=' + Date.now());
+        }}
+      }});
+      updateRetryImgBtn();
+      showToast(count ? `正在重试 ${{count}} 张图片...` : '所有图片均已正常显示');
+    }}
+
     function getCleanDetailHtml(opts = {{}}) {{
       const unwrapTime = !!opts.unwrapTime;
       const el = document.getElementById('detail-content');
-      const clone = el.cloneNode(true);
+      const inertDoc = document.implementation.createHTMLDocument('');
+      const clone = inertDoc.importNode(el, true);
+      clone.querySelectorAll('img[data-hl-orig-src]').forEach(im => {{
+        const orig = im.getAttribute('data-hl-orig-src');
+        if (orig) im.setAttribute('src', orig);
+        im.removeAttribute('data-hl-orig-src');
+      }});
+      clone.querySelectorAll('img').forEach(im => {{
+        im.removeAttribute('data-hl-retry');
+        im.removeAttribute('data-hl-img-failed');
+      }});
       clone.querySelectorAll('[data-hl-ui-locked]').forEach(el => {{
         el.removeAttribute('contenteditable');
         el.removeAttribute('data-hl-ui-locked');
@@ -2508,6 +2635,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!currentArticle) return;
       cancelPendingSave();
       hideImgActionBar();
+      hideBlockInsertBar();
       selectedCardEl = null;
       const frame = document.getElementById('phone-frame');
       frame.classList.toggle('desktop', currentViewport === 'desktop');
@@ -2530,6 +2658,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       mountArticle(detailContentEl, currentArticle, currentStyle, saved);
       applyDynamicTime(detailContentEl, getActivePublishDate());
       lockFixedBlocks(detailContentEl);
+      ensureMobileSafeImages(detailContentEl);
       // Start from the normalized mounted DOM, not the older serialized HTML.
       savedSnapshot = getCleanDetailHtml();
       uneditedSnapshot = saved ? null : savedSnapshot;
@@ -2581,13 +2710,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
       btn.classList.toggle('editing-on', !editing);
       fmtBar.classList.toggle('open', !editing);
-      if (editing) setCompactFmt(false);
+      if (editing) {{
+        setCompactFmt(false);
+        hideBlockInsertBar();
+      }}
       if (!editing) {{
         syncFmtBarTop();
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
       }}
-      showToast(editing ? '已完成编辑' : '已开启编辑：字色可选黑色、海荔深蓝，底色可自选');
+      showToast(editing ? '已完成编辑' : '已开启编辑：字色可选原版炭黑、海荔深蓝，悬停段落可点上方/下方插行');
     }}
 
     function cancelPendingSave() {{
@@ -3031,16 +3163,85 @@ def render_studio_html(data: dict[str, Any]) -> str:
       hideBarTimer = setTimeout(hideImgActionBar, 260);
     }});
 
+    const blockInsertBar = document.getElementById('block-insert-bar');
+    let activeInsertBlock = null;
+    let hideBlockBarTimer = null;
+
+    function isEditableInsertBlock(block) {{
+      const article = detailContentEl.firstElementChild;
+      if (!article || !block || block.parentElement !== article) return false;
+      const endStart = firstEnding(article);
+      if (endStart) {{
+        for (let el = endStart; el; el = el.nextElementSibling) {{
+          if (el === block) return false;
+        }}
+      }}
+      // Allow inserting around 01-05 headers, cards, images, quotes, paragraphs (skip opening GIF itself so before doesn't jump above GIF)
+      if (block === article.firstElementChild && block.querySelector('img[data-hl-fixed]')) return false;
+      return true;
+    }}
+
+    function positionBlockInsertBar(block) {{
+      if (!block || detailContentEl.getAttribute('contenteditable') !== 'true') {{
+        blockInsertBar.style.display = 'none';
+        return;
+      }}
+      const r = block.getBoundingClientRect();
+      if (r.bottom < 56 || r.top > window.innerHeight - 16 || r.width < 40) {{
+        blockInsertBar.style.display = 'none';
+        return;
+      }}
+      blockInsertBar.style.display = 'flex';
+      const bw = blockInsertBar.offsetWidth || 156;
+      const left = Math.max(10, Math.min(window.innerWidth - bw - 10, r.right - bw));
+      const top = Math.max(58, Math.min(window.innerHeight - 36, r.top - 12));
+      blockInsertBar.style.left = left + 'px';
+      blockInsertBar.style.top = top + 'px';
+    }}
+
+    function hideBlockInsertBar() {{
+      clearTimeout(hideBlockBarTimer);
+      activeInsertBlock = null;
+      blockInsertBar.style.display = 'none';
+    }}
+
+    function quickInsertAroundBlock(position) {{
+      if (!activeInsertBlock || !isEditableInsertBlock(activeInsertBlock)) return;
+      ensureEditActive();
+      pushFmtHistory();
+      const target = activeInsertBlock;
+      hideBlockInsertBar();
+      insertBodyParagraphAround(target, position, detailContentEl);
+      showToast(position === 'before' ? '已在上方插入新行' : '已在下方插入新行');
+    }}
+
+    blockInsertBar.addEventListener('mouseenter', () => clearTimeout(hideBlockBarTimer));
+    blockInsertBar.addEventListener('mouseleave', () => {{
+      hideBlockBarTimer = setTimeout(hideBlockInsertBar, 240);
+    }});
+
     document.getElementById('detail-content').addEventListener('mouseover', e => {{
       const img = e.target.closest('img');
-      if (!img) return;
-      const valid = getReplaceableImages(document.getElementById('detail-content'));
-      if (valid.includes(img)) showImgActionBar(img);
+      if (img) {{
+        const valid = getReplaceableImages(document.getElementById('detail-content'));
+        if (valid.includes(img)) showImgActionBar(img);
+      }}
+      if (detailContentEl.getAttribute('contenteditable') === 'true') {{
+        const blk = topBlockOf(e.target, detailContentEl);
+        if (isEditableInsertBlock(blk)) {{
+          clearTimeout(hideBlockBarTimer);
+          activeInsertBlock = blk;
+          positionBlockInsertBar(blk);
+        }}
+      }}
     }});
     document.getElementById('detail-content').addEventListener('mouseout', e => {{
       const img = e.target.closest('img');
       if (img && img === activeHoverImg) {{
         hideBarTimer = setTimeout(hideImgActionBar, 320);
+      }}
+      if (activeInsertBlock && !detailContentEl.contains(e.relatedTarget) && !blockInsertBar.contains(e.relatedTarget)) {{
+        hideBlockBarTimer = setTimeout(hideBlockInsertBar, 280);
       }}
     }});
     document.getElementById('detail-content').addEventListener('click', e => {{
@@ -3050,6 +3251,28 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       hideImgActionBar();
+      if (detailContentEl.getAttribute('contenteditable') === 'true') {{
+        const badgeClick = e.target.closest('[data-hl-sec] [data-hl-ui-locked], [data-hl-sec-style] [data-hl-ui-locked]');
+        if (badgeClick) {{
+          const secBlock = badgeClick.closest('[data-hl-sec], [data-hl-sec-style]');
+          const titleP = secBlock?.querySelector('[data-hl-sec-title]');
+          if (titleP) {{
+            const r = document.createRange();
+            const firstNode = titleP.firstChild;
+            if (firstNode && firstNode.nodeType === 3) r.setStart(firstNode, 0);
+            else r.setStart(titleP, 0);
+            r.collapse(true);
+            const s = window.getSelection();
+            if (s) {{ s.removeAllRanges(); s.addRange(r); }}
+            detailContentEl.focus({{ preventScroll: true }});
+          }}
+        }}
+        const blk = topBlockOf(e.target, detailContentEl);
+        if (isEditableInsertBlock(blk)) {{
+          activeInsertBlock = blk;
+          positionBlockInsertBar(blk);
+        }}
+      }}
       const card = e.target.closest('[data-hl-card="1"]');
       document.querySelectorAll('#detail-content .hl-card-selected').forEach(n => n.classList.remove('hl-card-selected'));
       const lbl = document.getElementById('card-tone-label');
@@ -3064,6 +3287,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.getElementById('detail-overlay').addEventListener('scroll', () => {{
       if (activeHoverImg) positionImgBar(activeHoverImg);
+      if (activeInsertBlock) positionBlockInsertBar(activeInsertBlock);
     }});
 
 {article_builder.PHOTO_CREDIT_JS}
@@ -3569,13 +3793,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const sel = window.getSelection();
       // A Backspace or Delete may target an adjacent fixed block even at a collapsed caret.
       const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
-      for (const target of e.getTargetRanges?.() || []) {{
-        const affected = document.createRange();
-        affected.setStart(target.startContainer, target.startOffset);
-        affected.setEnd(target.endContainer, target.endOffset);
-        ranges.push(affected);
+      const isCollapsedEnter = (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') &&
+        ranges.length === 1 && ranges[0].collapsed;
+      if (!isCollapsedEnter) {{
+        for (const target of e.getTargetRanges?.() || []) {{
+          const affected = document.createRange();
+          affected.setStart(target.startContainer, target.startOffset);
+          affected.setEnd(target.endContainer, target.endOffset);
+          ranges.push(affected);
+        }}
       }}
-      if (ranges.some(crossesFixedBlock)) {{
+      if (!isCollapsedEnter && ranges.some(crossesFixedBlock)) {{
         e.preventDefault();
         showToast('选区包含固定片头、角标或片尾，请只选正文');
       }} else {{
@@ -3735,8 +3963,27 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (currentArticle && saveTimer !== null) persistCurrentEdit();
     }});
     document.getElementById('detail-content').addEventListener('keydown', e => {{
-      if (e.isComposing || !currentArticle || !(e.ctrlKey || e.metaKey) || e.altKey ||
+      if (e.isComposing || !currentArticle ||
           e.currentTarget.getAttribute('contenteditable') !== 'true') return;
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {{
+        const sel = window.getSelection();
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        if (range && range.collapsed) {{
+          const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+          const secBlock = curEl?.closest('[data-hl-sec], [data-hl-sec-style]');
+          const inTitle = !!curEl?.closest('[data-hl-sec-title]');
+          if (secBlock && !inTitle) {{
+            e.preventDefault();
+            const top = topBlockOf(secBlock, detailContentEl);
+            if (top) {{
+              pushFmtHistory();
+              insertBodyParagraphAround(top, 'before', detailContentEl);
+            }}
+            return;
+          }}
+        }}
+      }}
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key !== 'z' && key !== 'y') return;
       e.preventDefault();
@@ -3816,10 +4063,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function rgbToHex(rgb) {{
-      if (!rgb) return '#000000';
+      if (!rgb) return '#3e3e3e';
       if (rgb.startsWith('#')) return rgb.toLowerCase();
       const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-      if (!m) return '#000000';
+      if (!m) return '#3e3e3e';
       return '#' + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('');
     }}
 
@@ -4066,8 +4313,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function applySpanStyle(styleMap, opts = {{}}) {{
       if ('color' in styleMap) {{
         const ink = String(styleMap.color).toUpperCase();
-        if (ink !== '#000000' && ink !== '#32436F') {{
-          showToast('字色仅支持黑色和海荔深蓝');
+        if (ink !== '#3E3E3E' && ink !== '#32436F') {{
+          showToast('字色仅支持原版炭黑和海荔深蓝');
           return;
         }}
         styleMap.color = ink;
@@ -4079,8 +4326,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       const root = document.getElementById('detail-content');
-      if (styleMap.color === '#000000' && Array.from(root.querySelectorAll(blueTitles)).some(title => range.intersectsNode(title))) {{
-        showToast('片头和章节标题固定为海荔深蓝，请只选中正文改为黑色');
+      if (styleMap.color === '#3E3E3E' && Array.from(root.querySelectorAll(blueTitles)).some(title => range.intersectsNode(title))) {{
+        showToast('片头和章节标题固定为海荔深蓝，请只选中正文改为炭黑');
         return;
       }}
       if (!opts.skipHistory) pushFmtHistory();
@@ -4413,11 +4660,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (aid) {{
         const art = STUDIO.articles.find(x => x.id === aid);
         if (art) {{
+          const isPhonePreview = (p === '1' || p === 'phone');
+          if (isPhonePreview) {{
+            document.body.classList.add('phone-preview-mode');
+            currentViewport = 'mobile';
+          }}
           openDetail(aid);
           if (m === 'editorial' || m === 'original') setStyleMode(m);
-          if (p === '1' || p === 'phone') {{
+          if (isPhonePreview) {{
             setViewport('mobile');
-            document.body.classList.add('phone-preview-mode');
             syncPhoneBar();
           }}
         }}

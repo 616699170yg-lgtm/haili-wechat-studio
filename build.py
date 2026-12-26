@@ -25,8 +25,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 BLOCKS_PATH = ROOT / "template_blocks.json"
 
-# 文字只使用两种墨色。主题色仅用于卡片、底纹和装饰线。
-INK = "#000000"
+# 文字只使用两种墨色（对齐秀米原版正文色 #3E3E3E + 海荔深蓝 #32436F）。主题色仅用于卡片、底纹和装饰线。
+INK = "#3E3E3E"
 NAVY = "#32436F"
 
 # 海荔期刊体 · Editorial Fixed Style 锁定色板
@@ -451,7 +451,7 @@ def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> s
 
     opening = f"""  <section style="line-height: 0; text-align: center; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; box-sizing: border-box;">
-      <img src="{gif['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{gif['data_ratio']}" data-w="{gif['data_w']}" _width="100%">
+      <img src="{gif['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{gif['data_ratio']}" data-w="{gif['data_w']}" _width="100%">
     </section>
   </section>"""
 
@@ -589,7 +589,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
                 f'<section style="text-align: left; line-height: 0; margin: 0px 0px 8px; box-sizing: border-box;">'
                 f'<section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; '
                 f'width: {num_meta["width_pct"]}; height: auto; box-sizing: border-box;">'
-                f'<img src="{num_meta["url"]}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" '
+                f'<img src="{num_meta["url"]}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" '
                 f'data-ratio="{num_meta["data_ratio"]}" data-w="{num_meta["data_w"]}" _width="100%">'
                 f"</section></section>"
             )
@@ -670,7 +670,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
     if num_meta:
         badge_html = f"""    <section style="text-align: left; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
       <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: {num_meta['width_pct']}; height: auto; box-sizing: border-box;">
-        <img src="{num_meta['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{num_meta['data_ratio']}" data-w="{num_meta['data_w']}" _width="100%">
+        <img src="{num_meta['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{num_meta['data_ratio']}" data-w="{num_meta['data_w']}" _width="100%">
       </section>
     </section>"""
     else:
@@ -847,7 +847,7 @@ def render_image(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
             )
         else:
             img_html = (
-                f'<img src="{html.escape(src, quote=True)}" data-hl-img="1" '
+                f'<img src="{html.escape(src, quote=True)}" referrerpolicy="no-referrer" data-hl-img="1" '
                 f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
             )
         inner = f"""    <section style="text-align: center; margin-bottom: 10px; line-height: 0; box-sizing: border-box;">{img_html}</section>
@@ -864,7 +864,7 @@ def render_image(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
         )
     else:
         inner = (
-            f'<img src="{html.escape(src, quote=True)}" data-hl-img="1" '
+            f'<img src="{html.escape(src, quote=True)}" referrerpolicy="no-referrer" data-hl-img="1" '
             f'style="vertical-align: middle; max-width: 100%; width: 100%; border-radius: 4px; box-sizing: border-box;" _width="100%">'
         )
     return f"""  <section data-hl-img-wrap="1" style="margin: 12px 0px 16px; box-sizing: border-box;">
@@ -1440,14 +1440,14 @@ def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
             f'<section style="display: inline-block; width: 100%; vertical-align: top; border-width: 1px; border-radius: 6px; border-style: solid; border-color: {slide_border}; overflow: hidden; padding: 2px; align-self: flex-start; flex: 0 0 auto; box-sizing: border-box;">'
             f'<section style="text-align: center; margin: 0px; line-height: 0; position: static; box-sizing: border-box;">'
             f'<section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; height: auto; border-width: 0px; border-radius: 4px; overflow: hidden; box-sizing: border-box;">'
-            f'<img src="{url}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{p_meta["data_ratio"]}" data-w="{p_meta["data_w"]}" _width="100%">'
+            f'<img src="{url}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{p_meta["data_ratio"]}" data-w="{p_meta["data_w"]}" _width="100%">'
             f"</section></section></section></section></section></section></section>"
         )
     slides_joined = "".join(slides_html)
 
     return f"""{lead_bridge}  <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{offer_hdr['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{offer_hdr['data_ratio']}" data-w="{offer_hdr['data_w']}" _width="100%">
+      <img src="{offer_hdr['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{offer_hdr['data_ratio']}" data-w="{offer_hdr['data_w']}" _width="100%">
     </section>
   </section>
 {top_hint}  <section style="margin: 10px 0%; position: static; box-sizing: border-box;">
@@ -1457,7 +1457,7 @@ def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
   </section>
   <section style="text-align: center; margin: 6px 0% 10px; justify-content: center; align-items: center; display: flex; flex-flow: row; gap: 10px; position: static; box-sizing: border-box;">
     <section style="display: inline-block; vertical-align: middle; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
-      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_left.png" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
+      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_left.png" referrerpolicy="no-referrer" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
     </section>
     <section style="display: inline-block; vertical-align: middle; flex: 0 0 auto; height: auto; align-self: center; box-sizing: border-box;">
       <section style="color: {NAVY}; font-size: 10px; letter-spacing: 0.5px; line-height: 1.4; box-sizing: border-box;">
@@ -1465,18 +1465,18 @@ def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
       </section>
     </section>
     <section style="display: inline-block; vertical-align: middle; line-height: 0; align-self: center; flex: 0 0 auto; box-sizing: border-box;">
-      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_right.png" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
+      <img src="https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/assets/arrow_right.png" referrerpolicy="no-referrer" data-hl-fixed="1" width="14" height="14" style="display: inline-block; vertical-align: middle; width: 14px; height: 14px; max-width: 14px; box-sizing: border-box;" data-ratio="1" data-w="120" _width="14px">
     </section>
   </section>
   <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{case_hdr['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_hdr['data_ratio']}" data-w="{case_hdr['data_w']}" _width="100%">
+      <img src="{case_hdr['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_hdr['data_ratio']}" data-w="{case_hdr['data_w']}" _width="100%">
     </section>
   </section>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{case_long['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_long['data_ratio']}" data-w="{case_long['data_w']}" _width="100%">
+      <img src="{case_long['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{case_long['data_ratio']}" data-w="{case_long['data_w']}" _width="100%">
     </section>
   </section>
   <section style="text-align: center; font-size: 10px; color: {INK}; letter-spacing: 0.5px; box-sizing: border-box;">
@@ -1484,7 +1484,7 @@ def render_fixed_ending(ctx: dict[str, Any], mode: str) -> str:
   </section>
   <section style="text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 0; position: static; box-sizing: border-box;">
     <section style="max-width: 100%; vertical-align: middle; display: inline-block; line-height: 0; width: 100%; box-sizing: border-box;">
-      <img src="{qr_long['url']}" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{qr_long['data_ratio']}" data-w="{qr_long['data_w']}" _width="100%">
+      <img src="{qr_long['url']}" referrerpolicy="no-referrer" data-hl-fixed="1" style="vertical-align: middle; max-width: 100%; width: 100%; box-sizing: border-box;" data-ratio="{qr_long['data_ratio']}" data-w="{qr_long['data_w']}" _width="100%">
     </section>
   </section>
   <section style="font-size: 12px; color: {INK}; line-height: 1.8; letter-spacing: 0.5px; padding: 0px 2px; box-sizing: border-box;">
@@ -1623,17 +1623,128 @@ ARTICLE_TEXT_JS = r"""
       return (node.nodeType === 1 ? node : node.parentElement)
         ?.closest('[data-hl-opening-subtitle], [data-hl-sec-title], [data-hl-cap]');
     }
+    function editableHostOf(node) {
+      const el = node && (node.nodeType === 1 ? node : node.parentElement);
+      return el?.closest('#detail-content, #article-root') || null;
+    }
+    function topBlockOf(node, host) {
+      const article = host?.firstElementChild;
+      if (!article) return null;
+      let cur = node && (node.nodeType === 1 ? node : node.parentElement);
+      while (cur && cur.parentElement !== article) cur = cur.parentElement;
+      return cur && cur.parentElement === article ? cur : null;
+    }
+    function caretEdgeIn(range, el) {
+      if (!range || !range.collapsed || !el || !el.contains(range.startContainer)) return 'none';
+      const pre = document.createRange();
+      pre.selectNodeContents(el);
+      pre.setEnd(range.startContainer, range.startOffset);
+      const post = document.createRange();
+      post.selectNodeContents(el);
+      post.setStart(range.endContainer, range.endOffset);
+      const beforeEmpty = pre.toString().replace(/\u200B/g, '').length === 0;
+      const afterEmpty = post.toString().replace(/\u200B/g, '').length === 0;
+      if (beforeEmpty && afterEmpty) return 'both';
+      if (beforeEmpty) return 'start';
+      if (afterEmpty) return 'end';
+      return 'middle';
+    }
+    function insertBodyParagraphAround(refBlock, position, host) {
+      const article = host?.firstElementChild;
+      if (!article || !refBlock || refBlock.parentElement !== article) return null;
+      const isEditorial = article.style.padding === '0px' || !!article.querySelector('section[style*="padding: 10px 22px"]');
+      const wrap = document.createElement('section');
+      const p = document.createElement('p');
+      if (isEditorial) {
+        wrap.setAttribute('style', 'padding: 10px 22px 0px; box-sizing: border-box;');
+        p.setAttribute('style', 'white-space: normal; margin: 0px 0px 18px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: justify; box-sizing: border-box;');
+      } else {
+        wrap.setAttribute('style', 'text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;');
+        p.setAttribute('style', 'white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;');
+      }
+      p.innerHTML = '<br>';
+      wrap.appendChild(p);
+      if (position === 'before') article.insertBefore(wrap, refBlock);
+      else article.insertBefore(wrap, refBlock.nextSibling);
+      const r = document.createRange();
+      r.setStart(p, 0);
+      r.collapse(true);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+      host.focus?.({ preventScroll: true });
+      p.scrollIntoView?.({ block: 'nearest' });
+      host.dispatchEvent(new Event('input', { bubbles: true }));
+      return p;
+    }
     function keepArticleLine(e) {
       if (e.isComposing || !e.cancelable ||
           !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
+      const sel = window.getSelection();
+      const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+      const host = editableHostOf(range?.startContainer || e.target);
       const line = activeArticleLine();
-      if (!line) return;
-      if (line.hasAttribute('data-hl-cap')) {
+
+      if (line) {
+        const top = topBlockOf(line, host);
+        const edge = caretEdgeIn(range, line);
+        if (line.hasAttribute('data-hl-cap')) {
+          e.preventDefault();
+          if (e.inputType === 'insertParagraph' && (edge === 'end' || edge === 'both') && top) {
+            insertBodyParagraphAround(top, 'after', host);
+          } else {
+            showToast('图源请保持单行；移到行尾按回车可在图下插新段落');
+          }
+          return;
+        }
+        if (e.inputType === 'insertParagraph') {
+          e.preventDefault();
+          if (line.hasAttribute('data-hl-sec-title') && top) {
+            if (edge === 'start') {
+              insertBodyParagraphAround(top, 'before', host);
+              return;
+            }
+            if (edge === 'end' || edge === 'both') {
+              insertBodyParagraphAround(top, 'after', host);
+              return;
+            }
+          }
+          if (line.hasAttribute('data-hl-opening-subtitle') && top && (edge === 'end' || edge === 'both')) {
+            insertBodyParagraphAround(top, 'after', host);
+            return;
+          }
+          document.execCommand('insertLineBreak', false, null);
+        }
+        return;
+      }
+
+      if (e.inputType !== 'insertParagraph' || !range || !range.collapsed || !host) return;
+      const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      const top = topBlockOf(curEl, host);
+      if (!top) return;
+
+      // Caret landed inside a 01-05 section header block beside the locked badge (outside <p>).
+      const secBlock = curEl?.closest('[data-hl-sec], [data-hl-sec-style]');
+      if (secBlock) {
         e.preventDefault();
-        showToast('图源请保持单行');
-      } else if (e.inputType === 'insertParagraph') {
-        e.preventDefault();
-        document.execCommand('insertLineBreak', false, null);
+        insertBodyParagraphAround(top, 'before', host);
+        return;
+      }
+
+      // Break cleanly out of any styled card / quote / callout / list when pressing Enter on an empty trailing line.
+      const p = curEl?.closest('p');
+      const isStyledBox = top.hasAttribute('data-hl-card') || !!top.querySelector('[data-hl-card]') ||
+        !!top.style.backgroundColor || !!top.style.borderLeft || !!top.style.border ||
+        !!top.querySelector('section[style*="background"], section[style*="border-left"], table');
+      if (p && isStyledBox && top.contains(p)) {
+        const allPs = Array.from(top.querySelectorAll('p')).filter(el => !el.closest('[data-hl-ui-locked]'));
+        const isLastP = allPs.length > 0 && allPs[allPs.length - 1] === p;
+        const isEmptyP = p.textContent.replace(/[\u200B\u00A0\s]/g, '') === '';
+        if (isLastP && isEmptyP) {
+          e.preventDefault();
+          if (allPs.length > 1) p.remove();
+          insertBodyParagraphAround(top, 'after', host);
+          return;
+        }
       }
     }
     function insertArticleText(text) {
@@ -1972,6 +2083,8 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
     function guardPreviewEdit(e) {{
       const sel = window.getSelection();
       const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
+      if ((e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') &&
+          ranges.length === 1 && ranges[0].collapsed) return false;
       // Backspace/Delete can target a neighbouring fixed block even at a collapsed caret.
       for (const target of e.getTargetRanges?.() || []) {{
         const range = document.createRange();
