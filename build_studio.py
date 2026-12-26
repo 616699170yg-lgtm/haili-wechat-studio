@@ -797,9 +797,60 @@ def render_studio_html(data: dict[str, Any]) -> str:
       border-color: #C9A770;
     }}
     #detail-content.drop-active {{
-      outline: 2.5px dashed #2E6FBF;
+      outline: 2.5px dashed var(--gold);
       outline-offset: 4px;
-      background: rgba(46, 111, 191, 0.03);
+      background: rgba(201, 167, 112, 0.04);
+    }}
+    img.hl-img-drop-target {{
+      outline: 3px solid var(--gold) !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 6px rgba(201, 167, 112, 0.25);
+    }}
+    .card.hl-card-drop-target {{
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+      box-shadow: 0 10px 28px rgba(201, 167, 112, 0.35);
+    }}
+    #drop-insert-line {{
+      display: none;
+      position: fixed;
+      z-index: 96;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 3px;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(201, 167, 112, 0.75);
+    }}
+    #drop-insert-line::before {{
+      content: '在此处插入图片';
+      position: absolute;
+      right: 0;
+      top: -22px;
+      background: #1E2E4F;
+      color: #FDF0D8;
+      border: 1px solid var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .side-drop-zone {{
+      margin-top: 8px;
+      padding: 10px 8px;
+      border: 1.5px dashed #C9A770;
+      border-radius: 6px;
+      background: #FBF8F2;
+      color: #32436F;
+      font-size: 11.5px;
+      line-height: 1.5;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }}
+    .side-drop-zone.active {{
+      background: #FDF0D8;
+      border-color: #1E2E4F;
     }}
     .drop-banner {{
       display: none;
@@ -1405,10 +1456,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
             <button class="mini-btn primary" style="flex:1;" onclick="triggerAddNewImage('local')">+ 传本地图</button>
             <button class="mini-btn" style="flex:1;" onclick="triggerAddNewImage('gallery')">+ 选免版权库</button>
           </div>
+          <div class="side-drop-zone" id="side-drop-zone" onclick="triggerAddNewImage('local')">
+            <strong>支持直接拖图到正文任意一行</strong><br />
+            拖到文字行间 = 精准插图 · 拖到配图中间 = 直接换图
+          </div>
         </div>
 
         <div class="side-actions">
-          <input type="file" id="img-file-input" accept="image/*" style="display:none;" />
+          <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;" />
           <input type="file" id="cover-only-input" accept="image/*" style="display:none;" />
           <button class="btn btn-light" id="side-toggle-status" onclick="toggleCurrentStatus()">标记为已发布</button>
           <button class="btn btn-light" onclick="copyDetailTitle()">复制文章标题</button>
@@ -1476,7 +1531,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
   </div>
 
-  <div class="drop-banner" id="drop-banner">松开即可插入图片（拖到现有图片上直接替换）</div>
+  <div id="drop-insert-line"></div>
+  <div class="drop-banner" id="drop-banner">松开即可在金线位置插入图片（拖到配图中间直接替换）</div>
   <div id="toast">已复制</div>
 
   <script type="application/json" id="studio-data">{data_json}</script>
@@ -2026,8 +2082,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       applyDynamicTime(clone, getActivePublishDate());
       if (unwrapTime) unwrapDynamicTime(clone);
       normalizeArticleInk(clone);
-      clone.querySelectorAll('.hl-img-hover, .hl-card-selected, [class=""]').forEach(n => {{
-        n.classList.remove('hl-img-hover', 'hl-card-selected');
+      clone.querySelectorAll('.hl-img-hover, .hl-img-drop-target, .hl-card-selected, [class=""]').forEach(n => {{
+        n.classList.remove('hl-img-hover', 'hl-img-drop-target', 'hl-card-selected');
         if (!n.classList.length) n.removeAttribute('class');
       }});
       return clone.innerHTML;
@@ -2709,18 +2765,32 @@ def render_studio_html(data: dict[str, Any]) -> str:
       updatePhotoCredit(cap, before, src, lookup, caption);
     }}
 
-    function insertBodyPhoto(article, block, target) {{
-      // Always insert at the article level, never inside a card, chapter badge or fixed ending.
+    function insertBodyPhoto(article, block, target, position = 'after') {{
       const ending = firstEnding(article);
-      let anchor = target;
-      while (anchor && anchor !== article && anchor.parentElement !== article) anchor = anchor.parentElement;
-      if (!anchor || anchor === article || anchor === article.firstElementChild ||
-          anchor.hasAttribute('data-hl-opening-subtitle') ||
-          (ending && !(anchor.compareDocumentPosition(ending) & Node.DOCUMENT_POSITION_FOLLOWING))) {{
+      if (!target || target === article || !article.contains(target)) {{
         article.insertBefore(block, ending || null);
-      }} else {{
-        anchor.after(block);
+        return;
       }}
+      let anchor = target.nodeType === 1 ? target : target.parentElement;
+      if (anchor && anchor.closest('tr, thead, tbody, tfoot')) {{
+        anchor = anchor.closest('table');
+      }} else if (anchor && anchor.tagName === 'IMG') {{
+        anchor = anchor.closest('[data-hl-img-wrap]') || anchor.parentElement;
+      }} else if (anchor && !anchor.matches('p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, [data-hl-img-wrap], table, section')) {{
+        anchor = anchor.closest('p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, [data-hl-img-wrap], table, section') || anchor;
+      }}
+      const lockedBox = anchor?.closest('[data-hl-ui-locked]');
+      if (lockedBox && lockedBox !== article) anchor = lockedBox;
+      if (!anchor || anchor === article || !anchor.parentNode) {{
+        article.insertBefore(block, ending || null);
+        return;
+      }}
+      if (anchor.parentElement && anchor.parentElement !== article && block.style) {{
+        block.style.margin = '10px 0px 12px';
+        block.style.padding = '0px';
+      }}
+      if (position === 'before') anchor.before(block);
+      else anchor.after(block);
     }}
 
     // The gallery has one cancellable session. Each body photo has its own
@@ -2951,23 +3021,68 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return wrap;
     }}
 
-    async function handleImageFiles(files, targetEl, explicitMode) {{
+    function isImageFileObj(f) {{
+      if (!f) return false;
+      if (f.type && f.type.startsWith('image/')) return true;
+      return /\\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || '');
+    }}
+    function extractDroppedFiles(dt) {{
+      if (!dt) return [];
+      const out = [];
+      if (dt.files && dt.files.length) {{
+        for (const f of Array.from(dt.files)) if (isImageFileObj(f)) out.push(f);
+      }}
+      if (!out.length && dt.items && dt.items.length) {{
+        for (const it of Array.from(dt.items)) {{
+          if (it.kind === 'file') {{
+            const f = it.getAsFile();
+            if (isImageFileObj(f)) out.push(f);
+          }}
+        }}
+      }}
+      return out;
+    }}
+    function extractDroppedImageUrl(dt) {{
+      if (!dt) return '';
+      const htmlStr = dt.getData ? (dt.getData('text/html') || '') : '';
+      const m = htmlStr.match(/<img[^>]+src=["'](https:\\/\\/[^"']+)["']/i);
+      if (m && m[1]) return m[1];
+      const uri = (dt.getData ? (dt.getData('text/uri-list') || dt.getData('text/plain') || '') : '').trim().split(/\\r?\\n/)[0]?.trim() || '';
+      if (/^https:\\/\\/\\S+/i.test(uri) && (/\\.(jpe?g|png|webp|gif|avif)(\\?|$)/i.test(uri) || /images|photo|img|unsplash|pexels|pixabay|wikimedia|xiumi/i.test(uri))) {{
+        return uri;
+      }}
+      return '';
+    }}
+    function hasDraggableImagePayload(dt) {{
+      if (!dt) return false;
+      const types = Array.from(dt.types || []);
+      return types.includes('Files') || types.includes('text/uri-list') || types.includes('text/html');
+    }}
+
+    async function handleImageFiles(files, targetEl, explicitMode, insertPos = 'after') {{
       if (!currentArticle) return;
-      const imgFiles = Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      const imgFiles = Array.from(files || []).filter(isImageFileObj);
       if (!imgFiles.length) {{
-        showToast('请选择图片文件（JPG / PNG / WebP）');
+        showToast('请选择图片文件（JPG / PNG / WebP / GIF）');
         return;
       }}
       const root = document.getElementById('detail-content');
       const rootSec = root.firstElementChild;
       if (!rootSec) return;
       const validImgs = getReplaceableImages(root);
-      const isValidImg = targetEl && targetEl.tagName === 'IMG' && validImgs.includes(targetEl);
-      const replaceTarget = (explicitMode === 'replace' || (!explicitMode && isValidImg)) && isValidImg ? targetEl : null;
+      let candidateImg = null;
+      if (targetEl && targetEl.tagName === 'IMG' && validImgs.includes(targetEl)) candidateImg = targetEl;
+      else if (targetEl && targetEl.closest) {{
+        const w = targetEl.closest('[data-hl-img-wrap]');
+        const wi = w && w.querySelector('img');
+        if (wi && validImgs.includes(wi)) candidateImg = wi;
+      }}
+      const replaceTarget = (explicitMode === 'replace' || (!explicitMode && candidateImg)) && candidateImg ? candidateImg : null;
 
       if (explicitMode === 'replace' && !replaceTarget) return;
       const art = currentArticle;
       let anchor = targetEl && root.contains(targetEl) ? targetEl : null;
+      let nextPos = insertPos === 'before' ? 'before' : 'after';
       const latest = beginPhotoReplacement(replaceTarget);
       hideImgActionBar();
       for (let i = 0; i < imgFiles.length; i++) {{
@@ -2984,11 +3099,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
             showToast('已替换配图，请补充图源');
           }} else {{
             const block = buildInsertedImageBlock(info);
-            insertBodyPhoto(rootSec, block, anchor);
+            insertBodyPhoto(rootSec, block, anchor, nextPos);
             anchor = block;
-            showToast('已插入配图，请补充图源');
+            nextPos = 'after';
+            showToast(imgFiles.length > 1 ? `已插入第 ${{i + 1}}/${{imgFiles.length}} 张配图` : '已在此位置插入配图，请补充图源');
           }}
           persistCurrentEdit();
+          refreshSideImageList();
           refreshLiveWordCount();
         }} catch (err) {{
           if (i === 0 && !latest()) return;
@@ -3000,6 +3117,128 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const detailOverlay = document.getElementById('detail-overlay');
     const detailContentEl = document.getElementById('detail-content');
     const dropBanner = document.getElementById('drop-banner');
+    const dropInsertLine = document.getElementById('drop-insert-line');
+    const sideDropZone = document.getElementById('side-drop-zone');
+    let lastDropPlan = null;
+
+    function clearDropVisuals() {{
+      detailContentEl.classList.remove('drop-active');
+      dropBanner.classList.remove('show');
+      dropInsertLine.style.display = 'none';
+      if (sideDropZone) sideDropZone.classList.remove('active');
+      document.querySelectorAll('.hl-img-drop-target').forEach(n => n.classList.remove('hl-img-drop-target'));
+      document.querySelectorAll('.hl-card-drop-target').forEach(n => n.classList.remove('hl-card-drop-target'));
+      lastDropPlan = null;
+    }}
+
+    function resolveDropPlacement(clientX, clientY, rawTarget) {{
+      const rootSec = detailContentEl.firstElementChild;
+      if (!rootSec) return null;
+      const validImgs = getReplaceableImages(detailContentEl);
+      let el = rawTarget;
+      if ((!el || !detailContentEl.contains(el)) && typeof clientX === 'number' && typeof clientY === 'number') {{
+        const hit = document.elementFromPoint(clientX, clientY);
+        if (hit && detailContentEl.contains(hit)) el = hit;
+      }}
+      // If dropped onto the floating image action bar, target the active hovered photo
+      if (rawTarget && rawTarget.closest && rawTarget.closest('#img-action-bar') && activeHoverImg && validImgs.includes(activeHoverImg)) {{
+        return {{ mode: 'replace', target: activeHoverImg, pos: 'after', rect: activeHoverImg.getBoundingClientRect() }};
+      }}
+      if (el && detailContentEl.contains(el)) {{
+        const wrap = el.closest('[data-hl-img-wrap]');
+        const img = (el.tagName === 'IMG' ? el : wrap?.querySelector('img'));
+        if (img && validImgs.includes(img)) {{
+          const r = img.getBoundingClientRect();
+          const ratio = r.height > 0 ? (clientY - r.top) / r.height : 0.5;
+          if (ratio >= 0.15 && ratio <= 0.85) {{
+            return {{ mode: 'replace', target: img, pos: 'after', rect: r }};
+          }}
+          const wEl = wrap || img;
+          const wr = wEl.getBoundingClientRect();
+          return {{ mode: 'insert', target: wEl, pos: ratio < 0.15 ? 'before' : 'after', rect: wr }};
+        }}
+        let lineEl = el.closest('p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, [data-hl-img-wrap], table');
+        if (!lineEl || !detailContentEl.contains(lineEl)) {{
+          // Pick vertically closest line/block inside #detail-content so dropping on margins/gaps still lands cleanly
+          const cands = Array.from(rootSec.querySelectorAll('p, li, [data-hl-img-wrap], table')).filter(n => n.offsetHeight > 0);
+          let best = null, bestDist = Infinity;
+          for (const n of cands) {{
+            const r = n.getBoundingClientRect();
+            const dist = clientY < r.top ? (r.top - clientY) : (clientY > r.bottom ? (clientY - r.bottom) : 0);
+            if (dist < bestDist) {{ bestDist = dist; best = n; }}
+          }}
+          lineEl = best;
+        }}
+        if (lineEl) {{
+          const r = lineEl.getBoundingClientRect();
+          const pos = clientY < (r.top + r.height * 0.35) ? 'before' : 'after';
+          return {{ mode: 'insert', target: lineEl, pos, rect: r }};
+        }}
+      }}
+      // Fallback: active caret line if user was editing, otherwise append before ending
+      const sel = window.getSelection();
+      const caretNode = (sel && sel.rangeCount && detailContentEl.contains(sel.getRangeAt(0).commonAncestorContainer))
+        ? sel.getRangeAt(0).commonAncestorContainer
+        : (lastRange && detailContentEl.contains(lastRange.commonAncestorContainer) ? lastRange.commonAncestorContainer : null);
+      const caretEl = caretNode ? (caretNode.nodeType === 1 ? caretNode : caretNode.parentElement)?.closest('p, li, [data-hl-img-wrap], table') : null;
+      if (caretEl && detailContentEl.contains(caretEl)) {{
+        return {{ mode: 'insert', target: caretEl, pos: 'after', rect: caretEl.getBoundingClientRect() }};
+      }}
+      return {{ mode: 'append', target: null, pos: 'after', rect: detailContentEl.getBoundingClientRect() }};
+    }}
+
+    function showDropVisuals(plan, overSideZone = false) {{
+      document.querySelectorAll('.hl-img-drop-target').forEach(n => n.classList.remove('hl-img-drop-target'));
+      detailContentEl.classList.add('drop-active');
+      if (sideDropZone) sideDropZone.classList.toggle('active', !!overSideZone);
+      if (plan && plan.mode === 'replace' && plan.target) {{
+        plan.target.classList.add('hl-img-drop-target');
+        dropInsertLine.style.display = 'none';
+        dropBanner.textContent = '松开直接替换这张配图（拖到上下边缘可紧邻插新图）';
+      }} else if (plan && plan.mode === 'insert' && plan.rect) {{
+        const frameRect = detailContentEl.getBoundingClientRect();
+        const lineY = plan.pos === 'before' ? plan.rect.top : plan.rect.bottom;
+        const left = Math.max(frameRect.left + 8, plan.rect.left);
+        const width = Math.max(120, Math.min(frameRect.right - left - 8, plan.rect.width));
+        dropInsertLine.style.left = left + 'px';
+        dropInsertLine.style.top = Math.max(60, Math.min(window.innerHeight - 16, lineY - 1)) + 'px';
+        dropInsertLine.style.width = width + 'px';
+        dropInsertLine.style.display = 'block';
+        dropBanner.textContent = '松开即可在金线位置插入新配图（任意行均可插）';
+      }} else {{
+        dropInsertLine.style.display = 'none';
+        dropBanner.textContent = '松开即可插入新配图（拖到正文任意一行可精准定位）';
+      }}
+      dropBanner.classList.add('show');
+    }}
+
+    function applyDroppedUrl(url, plan) {{
+      if (!url || !currentArticle) return;
+      const rootSec = detailContentEl.firstElementChild;
+      if (!rootSec) return;
+      const lookup = key => (STUDIO.freeGallery || []).find(item => item.url === key)?.caption;
+      const credit = lookup(url) || null;
+      if (plan && plan.mode === 'replace' && plan.target) {{
+        loadPhotoUrl(url, validUrl => {{
+          pushFmtHistory();
+          replacePhoto(plan.target, validUrl, credit);
+          persistCurrentEdit();
+          refreshSideImageList();
+          showToast(credit ? '已拖入替换配图和图源' : '已拖入替换配图，请补充图源');
+        }}, plan.target);
+      }} else {{
+        loadPhotoUrl(url, validUrl => {{
+          pushFmtHistory();
+          const block = buildInsertedImageBlock({{ dataUrl: validUrl }}, credit);
+          insertBodyPhoto(rootSec, block, plan?.target || null, plan?.pos || 'after');
+          persistCurrentEdit();
+          refreshSideImageList();
+          refreshLiveWordCount();
+          showToast(credit ? '已拖入插图并匹配图源' : '已在此位置拖入插图，请补充图源');
+        }}, null);
+      }}
+    }}
+
 {article_builder.ARTICLE_TEXT_JS}
     detailContentEl.addEventListener('beforeinput', e => {{
       const sel = window.getSelection();
@@ -3018,25 +3257,81 @@ def render_studio_html(data: dict[str, Any]) -> str:
         keepArticleLine(e);
       }}
     }});
-    detailOverlay.addEventListener('dragover', e => {{
-      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {{
-        e.preventDefault();
-        detailContentEl.classList.add('drop-active');
-        dropBanner.classList.add('show');
+
+    // Global guard: prevent browser from accidentally navigating away when dropping any file
+    window.addEventListener('dragover', e => {{
+      if (!hasDraggableImagePayload(e.dataTransfer)) return;
+      e.preventDefault();
+      if (!detailOverlay.classList.contains('open')) {{
+        const card = e.target && e.target.closest ? e.target.closest('.card[data-id]') : null;
+        document.querySelectorAll('.hl-card-drop-target').forEach(n => {{ if (n !== card) n.classList.remove('hl-card-drop-target'); }});
+        if (card) {{
+          card.classList.add('hl-card-drop-target');
+          dropBanner.textContent = '松开直接替换这篇的封面图';
+          dropBanner.classList.add('show');
+        }} else {{
+          dropBanner.classList.remove('show');
+        }}
       }}
+    }});
+    window.addEventListener('dragleave', e => {{
+      if (!e.relatedTarget) clearDropVisuals();
+    }});
+    window.addEventListener('drop', async e => {{
+      if (!hasDraggableImagePayload(e.dataTransfer)) return;
+      if (detailOverlay.classList.contains('open')) return; // handled by detailOverlay
+      e.preventDefault();
+      const card = e.target && e.target.closest ? e.target.closest('.card[data-id]') : null;
+      clearDropVisuals();
+      if (!card) return;
+      const files = extractDroppedFiles(e.dataTransfer);
+      const artId = card.getAttribute('data-id');
+      if (files.length && artId) {{
+        try {{
+          pendingGridArtId = artId;
+          const info = await compressImageFile(files[0]);
+          if (applyGridCoverSwap(info.dataUrl)) showToast('已拖入替换文章封面图');
+        }} catch (_) {{
+          showToast('封面图片读取失败');
+        }}
+      }}
+    }});
+
+    detailOverlay.addEventListener('dragover', e => {{
+      if (!hasDraggableImagePayload(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      const overSide = !!(e.target && e.target.closest && e.target.closest('#side-drop-zone'));
+      lastDropPlan = resolveDropPlacement(e.clientX, e.clientY, e.target);
+      showDropVisuals(lastDropPlan, overSide);
     }});
     detailOverlay.addEventListener('dragleave', e => {{
       if (e.target === detailOverlay || !detailOverlay.contains(e.relatedTarget)) {{
-        detailContentEl.classList.remove('drop-active');
-        dropBanner.classList.remove('show');
+        clearDropVisuals();
       }}
     }});
     detailOverlay.addEventListener('drop', e => {{
-      if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+      if (!hasDraggableImagePayload(e.dataTransfer)) return;
       e.preventDefault();
-      detailContentEl.classList.remove('drop-active');
-      dropBanner.classList.remove('show');
-      handleImageFiles(e.dataTransfer.files, e.target);
+      e.stopPropagation();
+      const plan = resolveDropPlacement(e.clientX, e.clientY, e.target) || lastDropPlan;
+      clearDropVisuals();
+      const files = extractDroppedFiles(e.dataTransfer);
+      if (files.length) {{
+        if (plan && plan.mode === 'replace' && plan.target) {{
+          handleImageFiles(files, plan.target, 'replace', 'after');
+        }} else {{
+          handleImageFiles(files, plan?.target || null, 'insert', plan?.pos || 'after');
+        }}
+        return;
+      }}
+      const extUrl = extractDroppedImageUrl(e.dataTransfer);
+      if (extUrl) {{
+        applyDroppedUrl(extUrl, plan);
+        return;
+      }}
+      showToast('未识别到图片文件，请从桌面/文件夹直接拖入 JPG/PNG/WebP 图片');
     }});
     document.getElementById('img-file-input').addEventListener('change', e => {{
       if (e.target.files && e.target.files.length) {{
@@ -3084,8 +3379,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const file = imgItem.getAsFile();
       if (!file) return;
       e.preventDefault();
-      const target = imgActionBar.style.display === 'flex' ? activeHoverImg : null;
-      handleImageFiles([file], target, target ? 'replace' : 'append');
+      if (imgActionBar.style.display === 'flex' && activeHoverImg) {{
+        handleImageFiles([file], activeHoverImg, 'replace');
+      }} else {{
+        const sel = window.getSelection();
+        const caretNode = (sel && sel.rangeCount && detailContentEl.contains(sel.getRangeAt(0).commonAncestorContainer))
+          ? sel.getRangeAt(0).commonAncestorContainer : null;
+        const caretEl = caretNode ? (caretNode.nodeType === 1 ? caretNode : caretNode.parentElement)?.closest('p, li, [data-hl-img-wrap], table') : null;
+        handleImageFiles([file], caretEl, caretEl ? 'insert' : 'append', 'after');
+      }}
     }});
     document.getElementById('detail-content').addEventListener('input', () => {{
       if (!currentArticle || document.getElementById('detail-content').getAttribute('contenteditable') !== 'true') return;

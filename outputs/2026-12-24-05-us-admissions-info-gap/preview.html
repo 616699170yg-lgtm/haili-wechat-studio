@@ -703,6 +703,78 @@
       if (f && activeImg) changePreviewImage(activeImg, URL.createObjectURL(f), true);
       e.target.value = '';
     });
+    function pvInsertDroppedImage(fileOrUrl, isFile, anchorEl, pos) {
+      const rootSec = previewRoot.firstElementChild;
+      if (!rootSec) return;
+      const im = new Image();
+      const src = isFile ? URL.createObjectURL(fileOrUrl) : fileOrUrl;
+      im.onload = () => {
+        if (isFile) URL.revokeObjectURL(src);
+        let out = src, w = im.naturalWidth, h = im.naturalHeight;
+        if (isFile) {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 1200 / Math.max(w, 1));
+          c.width = Math.max(1, Math.round(w * scale));
+          c.height = Math.max(1, Math.round(h * scale));
+          const ctx = c.getContext('2d');
+          if (!ctx) return showToast('图片处理失败');
+          ctx.drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', 0.84);
+          w = c.width; h = c.height;
+        }
+        const wrap = document.createElement('section');
+        wrap.setAttribute('data-hl-img-wrap', '1');
+        wrap.style.cssText = 'margin:10px 0px 12px;box-sizing:border-box;';
+        wrap.innerHTML = `<section style="text-align:center;margin-bottom:10px;line-height:0;box-sizing:border-box;"><img data-hl-img="1" src="${out}" data-w="${w}" data-ratio="${(h / Math.max(w, 1)).toFixed(4)}" style="vertical-align:middle;max-width:100%;width:100%;border-radius:4px;box-sizing:border-box;" _width="100%"></section><p data-hl-cap="1" style="margin:0px;padding:0px;text-align:left;font-size:12px;color:#8A8A8A;letter-spacing:0px;line-height:1.6;font-weight:400;box-sizing:border-box;">图源：待补充</p>`;
+        let anchor = anchorEl && previewRoot.contains(anchorEl) ? anchorEl : null;
+        if (anchor && anchor.closest('tr, thead, tbody, tfoot')) anchor = anchor.closest('table');
+        if (anchor && anchor.parentNode && anchor !== rootSec) {
+          if (pos === 'before') anchor.before(wrap);
+          else anchor.after(wrap);
+        } else {
+          rootSec.appendChild(wrap);
+        }
+        countBodyWords();
+        showToast('已在此位置插入配图，请补充图源');
+      };
+      im.onerror = () => { if (isFile) URL.revokeObjectURL(src); showToast('图片读取失败'); };
+      im.src = src;
+    }
+    window.addEventListener('dragover', e => {
+      const types = Array.from(e.dataTransfer?.types || []);
+      if (types.includes('Files') || types.includes('text/uri-list') || types.includes('text/html')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+    window.addEventListener('drop', e => {
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      const files = Array.from(dt.files || []).filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || ''));
+      const htmlStr = dt.getData('text/html') || '';
+      const hm = htmlStr.match(/<img[^>]+src=["'](https:\/\/[^"']+)["']/i);
+      const extUrl = hm ? hm[1] : ((dt.getData('text/uri-list') || '').trim().split(/\r?\n/)[0] || '');
+      if (!files.length && !/^https:\/\//i.test(extUrl)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const wrap = hit?.closest?.('[data-hl-img-wrap]');
+      const img = hit?.tagName === 'IMG' ? hit : wrap?.querySelector('img[data-hl-img="1"]');
+      if (img && img.getAttribute('data-hl-img') === '1') {
+        const r = img.getBoundingClientRect();
+        const ratio = r.height > 0 ? (e.clientY - r.top) / r.height : 0.5;
+        if (ratio >= 0.15 && ratio <= 0.85) {
+          if (files.length) changePreviewImage(img, URL.createObjectURL(files[0]), true);
+          else changePreviewImage(img, extUrl, false);
+          return;
+        }
+      }
+      const line = hit?.closest?.('p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, [data-hl-img-wrap], table');
+      const r = line ? line.getBoundingClientRect() : null;
+      const pos = r && e.clientY < (r.top + r.height * 0.35) ? 'before' : 'after';
+      if (files.length) files.forEach(f => pvInsertDroppedImage(f, true, line, pos));
+      else pvInsertDroppedImage(extUrl, false, line, pos);
+    });
     function pasteUrlImg() {
       if (!activeImg) return;
       const u = prompt('粘贴免版权图片或秀米图片链接（https://...）：',
