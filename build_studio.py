@@ -209,6 +209,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="data:," />
   <title>海荔留学 · 公众号图文工作台</title>
   <style>
     :root {{
@@ -1514,7 +1515,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
           el.removeAttribute('bgcolor');
         }}
         if (s.webkitTextFillColor) s.removeProperty('-webkit-text-fill-color');
-        if (s.color || el.matches('a, mark') || el.matches(blueTitles)) {{
+        const isImgCap = el.matches('[data-hl-cap], [data-hl-cap] *') || !!el.querySelector(':scope > [data-hl-cap]');
+        if (isImgCap) {{
+          if (rgbToHex(s.color).toUpperCase() !== '#8A8A8A') s.color = '#8A8A8A';
+        }} else if (s.color || el.matches('a, mark') || el.matches(blueTitles)) {{
           const ink = rgbToHex(s.color).toUpperCase();
           const isTitle = el.closest(blueTitles);
           if (isTitle || !s.color || (ink !== articleBlue && ink !== articleBlack)) {{

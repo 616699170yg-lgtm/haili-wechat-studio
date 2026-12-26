@@ -1628,6 +1628,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="data:," />
   <title>{escaped_title} · 预览 [{mode_label}]</title>
   <style>
     * {{ box-sizing: border-box; }}
