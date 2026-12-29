@@ -460,7 +460,7 @@ def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> s
     if mode == "editorial":
         hook_html = render_inline_markup(hook, ctx, mode, use_serif_nums=False)
         return f"""{opening}
-  <section style="margin-top: 14px; padding: 0px 22px 6px; box-sizing: border-box;">
+  <section style="margin-top: 14px; padding: 0px 22px 16px; box-sizing: border-box;">
     <section style="border-left: 3px solid {ED['navy']}; background-color: {ED['parchment']}; padding: 16px 18px; box-sizing: border-box;">
       <p style="margin: 0px 0px 8px; padding: 0px; font-size: 11px; letter-spacing: 0.16em; color: {NAVY}; font-family: {FONT_SERIF}; line-height: 1.4; box-sizing: border-box;">{esc(eyebrow)}</p>
       <p style="margin: 0px; padding: 0px; font-size: 17px; font-weight: 700; color: {NAVY}; line-height: 1.65; letter-spacing: 0.03em; text-align: left; box-sizing: border-box;">{hook_html}</p>
@@ -508,10 +508,9 @@ def render_opening(article: dict[str, Any], ctx: dict[str, Any], mode: str) -> s
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 15.5px; font-weight: 700; color: {NAVY}; line-height: 1.85; letter-spacing: 0.4px; text-align: left; box-sizing: border-box;">{hook_inner}</p>
   </section>"""
     else:
-        lead_box = f"""  <section data-hl-card="1" style="text-align: center; color: {NAVY}; letter-spacing: 0.5px; line-height: 2; margin: 14px 2px 0px; background-color: {t['soft']}; padding: 16px; border-radius: 6px; box-sizing: border-box;">
+        lead_box = f"""  <section data-hl-card="1" style="text-align: center; color: {NAVY}; letter-spacing: 0.5px; line-height: 2; margin: 14px 2px 18px; background-color: {t['soft']}; padding: 16px; border-radius: 6px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: {NAVY}; box-sizing: border-box;"><strong style="box-sizing: border-box;">{hook_html}</strong></p>
-  </section>
-  <p style="white-space: normal; margin: 0px; padding: 0px; line-height: 2; font-size: 16px; box-sizing: border-box;">&nbsp;</p>"""
+  </section>"""
 
     return f"{opening}\n{lead_box}"
 
@@ -530,33 +529,31 @@ def render_paragraph(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> s
     align = raw_align if raw_align in ALLOWED_ALIGNS else "justify"
 
     if mode == "editorial":
-        ps = "\n".join(
-            f'    <p style="white-space: normal; margin: 0px 0px 18px; padding: 0px; '
+        return "\n".join(
+            f'  <section data-hl-p="1" style="padding: 0px 22px; margin: 0px 0px 18px; box-sizing: border-box;">\n'
+            f'    <p style="white-space: normal; margin: 0px; padding: 0px; '
             f'font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; '
             f'color: {INK}; text-align: {align}; box-sizing: border-box;">'
-            f"{render_inline_markup(line, ctx, mode)}</p>"
+            f"{render_inline_markup(line, ctx, mode)}</p>\n"
+            f"  </section>"
             for line in lines
         )
-        return _wrap_ed_pad(ps, pad_top="10px")
 
-    spacer = '    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>'
-    rendered_lines = [
-        f'    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{render_inline_markup(line, ctx, mode)}</p>'
+    return "\n".join(
+        f'  <section data-hl-p="1" style="margin: 0px 0px 20px; text-align: {align}; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">\n'
+        f'    <p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">{render_inline_markup(line, ctx, mode)}</p>\n'
+        f"  </section>"
         for line in lines
-    ]
-    ps = f"\n{spacer}\n".join(rendered_lines) + f"\n{spacer}"
-    return f"""  <section style="text-align: {align}; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;">
-{ps}
-  </section>"""
+    )
 
 
 def render_bullets(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str:
     items = block.get("items", [])
     if mode == "editorial":
         rows = "\n".join(
-            f"""    <section style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
+            f"""    <section data-hl-list-row="1" style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
       <span style="flex: 0 0 18px; color: {NAVY}; font-size: 14px; line-height: 1.85; box-sizing: border-box;">▸</span>
-      <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {INK}; text-align: left; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
+      <section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {INK}; text-align: left; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p></section>
     </section>"""
             for item in items
         )
@@ -564,9 +561,9 @@ def render_bullets(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> str
 
     tone = resolve_tone(block.get("tone"), ctx, fallback="cream")
     rows = "\n".join(
-        f"""      <section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 8px; box-sizing: border-box;">
+        f"""      <section data-hl-list-row="1" style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 8px; box-sizing: border-box;">
         <span data-hl-t="fg" style="flex: 0 0 16px; color: {NAVY}; font-weight: 700; line-height: 1.9;">▸</span>
-        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p>
+        <section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(item, ctx, mode)}</p></section>
       </section>"""
         for item in items
     )
@@ -611,7 +608,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
       <section style="width: 28px; height: 2px; background-color: {ED['gold']}; margin-top: 10px; box-sizing: border-box;"></section>
     </section>"""
         return (
-            f'  <section data-hl-sec="{esc(num_raw)}" data-hl-sec-style="editorial" style="padding: 22px 22px 14px; box-sizing: border-box;">\n'
+            f'  <section data-hl-sec="{esc(num_raw)}" data-hl-sec-style="editorial" style="padding: 22px 22px 16px; box-sizing: border-box;">\n'
             f"{inner}\n"
             f"  </section>"
         )
@@ -659,7 +656,7 @@ def render_section_header(block: dict[str, Any], ctx: dict[str, Any], mode: str)
     if hstyle == "side_bracket":
         return f"""  <section {data_attrs} style="margin: 26px 2px 12px; background-color: {t['warm']}; border: 1px solid {t['border']}; border-left: 4px solid {primary}; border-radius: 4px; padding: 10px 14px; display: flex; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box;">
     <span style="flex: 0 0 auto; font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: {NAVY}; padding: 2px 7px; border: 1px solid {t['border']}; background-color: #ffffff; border-radius: 3px; box-sizing: border-box;">{esc(num_raw)}</span>
-    <p data-hl-sec-title="1" data-hl-t="fg" style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: {NAVY}; box-sizing: border-box;">{title}</p>
+    <section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p data-hl-sec-title="1" data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: 0.5px; color: {NAVY}; box-sizing: border-box;">{title}</p></section>
   </section>"""
 
     if hstyle == "top_rule_center":
@@ -941,9 +938,9 @@ def render_summary_card(block: dict[str, Any], ctx: dict[str, Any], mode: str) -
     items = block.get("items", [])
     if mode == "editorial":
         rows = "\n".join(
-            f"""      <section style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
+            f"""      <section data-hl-list-row="1" style="display: flex; flex-flow: row; align-items: flex-start; margin: 0px 0px 10px; box-sizing: border-box;">
         <span style="flex: 0 0 18px; color: {NAVY}; font-size: 14px; line-height: 1.8; box-sizing: border-box;">▸</span>
-        <p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(it, ctx, mode)}</p>
+        <section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; font-size: 15px; line-height: 1.8; letter-spacing: 0.025em; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(it, ctx, mode)}</p></section>
       </section>"""
             for it in items
         )
@@ -973,19 +970,19 @@ def render_cta_line(block: dict[str, Any], ctx: dict[str, Any], mode: str) -> st
         inner = f"""    <section style="text-align: center; border-top: 1px solid {ED['border']}; padding-top: 16px; box-sizing: border-box;">
       <p style="margin: 0px; padding: 0px; font-size: 14px; color: {NAVY}; letter-spacing: 0.08em; line-height: 1.7; text-align: center; box-sizing: border-box;">{esc(text)}</p>
     </section>"""
-        return _wrap_ed_pad(inner, pad_top="12px", pad_bottom="8px")
+        return _wrap_ed_pad(inner, pad_top="12px", pad_bottom="8px").replace("<section ", '<section data-hl-cta="1" ', 1)
 
     t = ctx["theme"]
     cstyle = block.get("style") or ctx.get("cta_style", "wavy_line")
     if cstyle == "warm_pill":
-        return f"""  <section style="text-align: center; margin: 18px 2px 16px; box-sizing: border-box;">
+        return f"""  <section data-hl-cta="1" style="text-align: center; margin: 18px 2px 16px; box-sizing: border-box;">
     <span data-hl-card="1" style="display: inline-block; padding: 7px 20px; border-radius: 999px; background-color: {t['warm']}; border: 1px solid {t['border']}; color: {NAVY}; font-size: 15.5px; font-weight: 700; letter-spacing: 0.5px; box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</span>
   </section>"""
     if cstyle == "framed_card":
-        return f"""  <section data-hl-card="1" style="text-align: center; margin: 18px 2px 16px; padding: 10px 14px; background-color: {t['soft']}; border-top: 2px solid {t['primary']}; border-bottom: 1px solid {t['border']}; box-sizing: border-box;">
+        return f"""  <section data-hl-cta="1" data-hl-card="1" style="text-align: center; margin: 18px 2px 16px; padding: 10px 14px; background-color: {t['soft']}; border-top: 2px solid {t['primary']}; border-bottom: 1px solid {t['border']}; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; font-size: 16px; font-weight: 700; color: {NAVY}; letter-spacing: 0.5px; box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</p>
   </section>"""
-    return f"""  <section style="text-align: center; font-size: 17px; color: {NAVY}; margin: 20px 0px 16px; box-sizing: border-box;">
+    return f"""  <section data-hl-cta="1" style="text-align: center; font-size: 17px; color: {NAVY}; margin: 20px 0px 16px; box-sizing: border-box;">
     <p data-hl-t="fg" style="margin: 0px; padding: 0px; color: {NAVY}; box-sizing: border-box;"><span style="border-bottom: 2px solid {t['accent']}; padding-bottom: 2px; box-sizing: border-box;"><strong style="box-sizing: border-box;">{render_inline_markup(text, ctx, mode)}</strong></span></p>
   </section>"""
 
@@ -1363,9 +1360,9 @@ def render_checklist_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) 
 
     if mode == "editorial":
         rows = "".join(
-            f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
+            f'<section data-hl-list-row="1" style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
             f'<span style="flex: 0 0 14px; color: {NAVY}; font-size: 12px; line-height: 1.85;">■</span>'
-            f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
+            f'<section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; font-size: 14.5px; line-height: 1.8; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section></section>'
             for x in items
         )
         inner = (
@@ -1378,9 +1375,9 @@ def render_checklist_box(block: dict[str, Any], ctx: dict[str, Any], mode: str) 
 
     tone = resolve_tone(block.get("tone"), ctx, fallback="amber")
     rows = "".join(
-        f'<section style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
+        f'<section data-hl-list-row="1" style="display: flex; flex-flow: row; align-items: flex-start; gap: 8px; margin: 0px 0px 9px; box-sizing: border-box;">'
         f'<span style="flex: 0 0 15px; color: {NAVY}; font-size: 12px; line-height: 1.9;">■</span>'
-        f'<p style="flex: 1 1 0%; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section>'
+        f'<section style="flex: 1 1 0%; min-width: 0; box-sizing: border-box;"><p style="margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: {INK}; text-align: justify; box-sizing: border-box;">{render_inline_markup(x, ctx, mode)}</p></section></section>'
         for x in items
     )
     return f"""  <section data-hl-card="1" style="margin: 14px 2px 18px; border: 1px solid {tone['border']}; border-radius: 6px; overflow: hidden; box-sizing: border-box;">
@@ -1620,6 +1617,26 @@ WORD_STATS_JS = rf"""
 
 # A paragraph break inside a labelled element would clone the label and its padding.
 ARTICLE_TEXT_JS = r"""
+    function isUiLocked(el) {
+      return !window.__hlUnlockAll && !!el?.closest?.('[data-hl-ui-locked]');
+    }
+    function isEditorialArticle(article) {
+      return !!article && (!!article.style.fontFamily || article.style.padding === '0px' || !!article.querySelector('section[style*=" 22px"]'));
+    }
+    function isEmptyTextNodeOrEl(el) {
+      return !el || (el.textContent.replace(/[\u200B\u00A0\s]/g, '') === '' && !el.querySelector?.('img, table, hr, svg, video, iframe'));
+    }
+    function isPlainBodySection(sec) {
+      if (!sec || sec.tagName !== 'SECTION') return false;
+      if (sec.hasAttribute('data-hl-card') || sec.hasAttribute('data-hl-img-wrap') ||
+          sec.hasAttribute('data-hl-sec') || sec.hasAttribute('data-hl-sec-style') ||
+          sec.hasAttribute('data-hl-ending') || sec.hasAttribute('data-hl-source-note') ||
+          sec.hasAttribute('data-hl-cta') || sec.hasAttribute('data-hl-ui-locked')) return false;
+      const bw = [sec.style.borderLeftWidth, sec.style.borderTopWidth, sec.style.borderBottomWidth, sec.style.borderWidth].some(v => v && v !== '0px');
+      if (sec.style.backgroundColor || bw) return false;
+      if (sec.querySelector('[data-hl-card], [data-hl-ui-locked], [data-hl-opening-subtitle], [data-hl-sec-title], [data-hl-cap], [data-hl-list-row], [data-hl-t], img, table, hr, section')) return false;
+      return !!sec.querySelector('p');
+    }
     function activeArticleLine() {
       const sel = window.getSelection();
       if (!sel?.rangeCount) return null;
@@ -1653,15 +1670,84 @@ ARTICLE_TEXT_JS = r"""
       if (afterEmpty) return 'end';
       return 'middle';
     }
+    function placeCaretInEl(el, atEnd, host) {
+      if (!el) return null;
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      r.collapse(!atEnd);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+      host?.focus?.({ preventScroll: true });
+      el.scrollIntoView?.({ block: 'nearest' });
+      return el;
+    }
+    function createCleanBodyParagraphSection(article, align) {
+      const isEd = isEditorialArticle(article);
+      const a = (align === 'center' || align === 'right' || align === 'left') ? align : 'justify';
+      const wrap = document.createElement('section');
+      wrap.setAttribute('data-hl-p', '1');
+      const p = document.createElement('p');
+      if (isEd) {
+        wrap.setAttribute('style', 'padding: 0px 22px; margin: 0px 0px 18px; box-sizing: border-box;');
+        p.setAttribute('style', `white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: ${a}; box-sizing: border-box;`);
+      } else {
+        wrap.setAttribute('style', `margin: 0px 0px 20px; text-align: ${a}; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;`);
+        p.setAttribute('style', 'white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;');
+      }
+      p.innerHTML = '<br>';
+      wrap.appendChild(p);
+      return wrap;
+    }
     function repairChapterMarkers(host) {
       const article = host?.firstElementChild;
       if (!article) return;
+      const isEd = isEditorialArticle(article);
       let inEnding = false;
       Array.from(article.children).forEach(blk => {
         if (blk.hasAttribute('data-hl-ending') || blk.querySelector('img[src*="arrow_left.png"], img[src*="49c24279"]')) {
           inEnding = true;
         }
-        if (inEnding || blk.hasAttribute('data-hl-sec')) return;
+        if (inEnding) return;
+        // Remove legacy bare top-level <p>&nbsp;</p> right after opening quote_center box
+        if (blk.tagName === 'P' && isEmptyTextNodeOrEl(blk)) {
+          const prev = blk.previousElementSibling;
+          if (prev && prev.hasAttribute('data-hl-card') && (!prev.style.marginBottom || prev.style.marginBottom === '0px')) {
+            prev.style.marginBottom = '18px';
+            blk.remove();
+            return;
+          }
+        }
+        // Upgrade legacy multi-<p> + &nbsp; plain body sections into independent <section data-hl-p="1"> paragraphs
+        if (isPlainBodySection(blk) && !blk.hasAttribute('data-hl-p')) {
+          const kids = Array.from(blk.children);
+          if (kids.length > 0 && kids.every(k => k.tagName === 'P')) {
+            const align = blk.style.textAlign || 'justify';
+            const frag = document.createDocumentFragment();
+            let prevWasText = false;
+            kids.forEach(p => {
+              const empty = isEmptyTextNodeOrEl(p);
+              if (empty && prevWasText) {
+                prevWasText = false; // drop build-time spacer <p>&nbsp;</p>
+                return;
+              }
+              prevWasText = !empty;
+              const sec = createCleanBodyParagraphSection(article, p.style.textAlign || align);
+              const np = sec.querySelector('p');
+              if (empty) {
+                np.innerHTML = '<br>';
+              } else {
+                np.innerHTML = p.innerHTML;
+                if (p.style.textIndent) np.style.textIndent = p.style.textIndent;
+              }
+              frag.appendChild(sec);
+            });
+            if (frag.childNodes.length) {
+              blk.replaceWith(frag);
+              return;
+            }
+          }
+        }
+        if (blk.hasAttribute('data-hl-sec')) return;
         const titleP = blk.querySelector('[data-hl-sec-title]');
         if (titleP) {
           blk.setAttribute('data-hl-sec', blk.getAttribute('data-hl-sec') || '1');
@@ -1680,51 +1766,27 @@ ARTICLE_TEXT_JS = r"""
         }
       });
     }
-    function insertBodyParagraphAround(refBlock, position, host) {
+    function insertBodyParagraphAround(refBlock, position, host, align) {
       const article = host?.firstElementChild;
       if (!article || !refBlock || refBlock.parentElement !== article) return null;
-      const isEditorial = article.style.padding === '0px' || !!article.querySelector('section[style*="padding: 10px 22px"]');
-      const wrap = document.createElement('section');
-      const p = document.createElement('p');
-      if (isEditorial) {
-        wrap.setAttribute('style', 'padding: 10px 22px 0px; box-sizing: border-box;');
-        p.setAttribute('style', 'white-space: normal; margin: 0px 0px 18px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: justify; box-sizing: border-box;');
-      } else {
-        wrap.setAttribute('style', 'text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;');
-        p.setAttribute('style', 'white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;');
-      }
-      p.innerHTML = '<br>';
-      wrap.appendChild(p);
+      const wrap = createCleanBodyParagraphSection(article, align);
+      const p = wrap.querySelector('p');
       if (position === 'before') article.insertBefore(wrap, refBlock);
       else article.insertBefore(wrap, refBlock.nextSibling);
-      const r = document.createRange();
-      r.setStart(p, 0);
-      r.collapse(true);
-      const sel = window.getSelection();
-      if (sel) { sel.removeAllRanges(); sel.addRange(r); }
-      host.focus?.({ preventScroll: true });
-      p.scrollIntoView?.({ block: 'nearest' });
+      placeCaretInEl(p, false, host);
       host.dispatchEvent(new Event('input', { bubbles: true }));
       return p;
     }
     function focusOrInsertLineBefore(refBlock, host) {
       const prev = refBlock?.previousElementSibling;
-      const prevIsStyled = !prev || prev.hasAttribute('data-hl-card') || prev.hasAttribute('data-hl-img-wrap') ||
-        prev.hasAttribute('data-hl-sec') || prev.hasAttribute('data-hl-ui-locked') ||
-        !!prev.querySelector('[data-hl-card], [data-hl-ui-locked], img, table, section[style*="background"], section[style*="border-left"]');
-      if (prev && !prevIsStyled) {
+      if (prev && isPlainBodySection(prev)) {
         const ps = Array.from(prev.querySelectorAll('p'));
         const lastP = ps[ps.length - 1];
-        if (lastP && lastP.textContent.replace(/[\u200B\u00A0\s]/g, '') === '') {
-          const r = document.createRange();
-          r.setStart(lastP, 0);
-          r.collapse(true);
-          const sel = window.getSelection();
-          if (sel) { sel.removeAllRanges(); sel.addRange(r); }
-          host.focus?.({ preventScroll: true });
-          return lastP;
+        if (lastP && isEmptyTextNodeOrEl(lastP)) {
+          return placeCaretInEl(lastP, false, host);
         }
       }
+      window.__hlBeforeSmartEdit?.();
       return insertBodyParagraphAround(refBlock, 'before', host);
     }
     function handleChapterGapMousedown(e, host) {
@@ -1733,7 +1795,7 @@ ARTICLE_TEXT_JS = r"""
       if (!article) return false;
       // Case 1: Clicked directly on or beside a locked 01-05 chapter badge
       const secHit = e.target?.closest?.('[data-hl-sec], [data-hl-sec-style]');
-      if (secHit) {
+      if (secHit && !window.__hlUnlockAll) {
         const titleP = secHit.querySelector('[data-hl-sec-title]');
         const inTitle = titleP && titleP.contains(e.target);
         if (!inTitle) {
@@ -1745,7 +1807,7 @@ ARTICLE_TEXT_JS = r"""
           }
         }
       }
-      // Case 2: Clicked in the white vertical margin/gap directly above any 01-05 chapter block (e.g. between a card/image and 01-05)
+      // Case 2: Clicked in the white vertical margin/gap directly above any 01-05 chapter block
       if (e.target === host || e.target === article) {
         const y = e.clientY;
         const secs = Array.from(article.children).filter(el => el.hasAttribute('data-hl-sec') || !!el.querySelector('[data-hl-sec-title]'));
@@ -1762,133 +1824,506 @@ ARTICLE_TEXT_JS = r"""
       }
       return false;
     }
-    let lastSmartEnterAt = 0;
+    function findListRowOf(p) {
+      if (!p) return null;
+      const marked = p.closest('[data-hl-list-row]');
+      if (marked) return marked;
+      const cand = p.parentElement?.tagName === 'SECTION' && p.parentElement.style.display === 'flex'
+        ? p.parentElement
+        : (p.parentElement?.parentElement?.tagName === 'SECTION' && p.parentElement.parentElement.style.display === 'flex'
+            ? p.parentElement.parentElement : null);
+      if (!cand) return null;
+      const first = cand.firstElementChild;
+      return (first && first.tagName === 'SPAN' && first.textContent.trim().length <= 3) ? cand : null;
+    }
+    function ensureFlexWrappedP(row) {
+      if (!row) return null;
+      const p = row.querySelector('p');
+      if (p && p.parentElement === row && row.style.display === 'flex') {
+        const box = document.createElement('section');
+        box.setAttribute('style', 'flex: 1 1 0%; min-width: 0; box-sizing: border-box;');
+        p.style.flex = '';
+        row.insertBefore(box, p);
+        box.appendChild(p);
+      }
+      row.setAttribute('data-hl-list-row', '1');
+      return row.querySelector('p');
+    }
+    let enterHandledInTick = false;
+    function markEnterHandled() {
+      enterHandledInTick = true;
+      queueMicrotask(() => { enterHandledInTick = false; });
+    }
+    function insertSoftLineBreak(host) {
+      document.execCommand('insertLineBreak', false, null);
+    }
     function runSmartEnter(e, host, isLineBreak) {
       const sel = window.getSelection();
-      const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+      let range = sel?.rangeCount ? sel.getRangeAt(0) : null;
       if (!host) host = editableHostOf(range?.startContainer || e.target);
-      const line = activeArticleLine();
+      const article = host?.firstElementChild;
+      if (!range || !host || !article) return false;
 
+      if (!range.collapsed) {
+        const locked = window.__hlUnlockAll ? [] : Array.from(host.querySelectorAll('[data-hl-ui-locked]'));
+        if (locked.some(el => range.intersectsNode(el))) return false;
+        window.__hlBeforeSmartEdit?.();
+        range.deleteContents();
+        range = sel?.rangeCount ? sel.getRangeAt(0) : range;
+      }
+
+      const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+      if (isUiLocked(curEl)) return false;
+
+      // Table cells: Enter & Shift+Enter always insert a soft <br> inside the cell
+      const cell = curEl?.closest?.('td, th');
+      if (cell && host.contains(cell)) {
+        e.preventDefault();
+        markEnterHandled();
+        insertSoftLineBreak(host);
+        return true;
+      }
+
+      const line = activeArticleLine();
       if (line) {
         const top = topBlockOf(line, host);
         const edge = caretEdgeIn(range, line);
         if (line.hasAttribute('data-hl-cap')) {
           e.preventDefault();
-          if (!isLineBreak && (edge === 'end' || edge === 'both') && top) {
-            lastSmartEnterAt = Date.now();
-            insertBodyParagraphAround(top, 'after', host);
+          markEnterHandled();
+          if (!isLineBreak && top) {
+            if (edge === 'start') {
+              window.__hlBeforeSmartEdit?.();
+              insertBodyParagraphAround(top, 'before', host);
+            } else if (edge === 'end' || edge === 'both') {
+              window.__hlBeforeSmartEdit?.();
+              insertBodyParagraphAround(top, 'after', host);
+            } else {
+              showToast('图源建议保持单行；移到行首或行尾按回车可新增正文段落');
+            }
           } else {
-            showToast('图源请保持单行；移到行尾按回车可在图下插新段落');
+            showToast('图源建议保持单行；按回车可在图片下方新增正文段落');
           }
           return true;
         }
-        if (!isLineBreak) {
-          e.preventDefault();
-          lastSmartEnterAt = Date.now();
-          if (line.hasAttribute('data-hl-sec-title') && top) {
-            if (edge === 'start') {
-              insertBodyParagraphAround(top, 'before', host);
-              return true;
-            }
-            if (edge === 'end' || edge === 'both') {
-              insertBodyParagraphAround(top, 'after', host);
-              return true;
-            }
+        e.preventDefault();
+        markEnterHandled();
+        if (isLineBreak) {
+          insertSoftLineBreak(host);
+          return true;
+        }
+        if (line.hasAttribute('data-hl-sec-title') && top) {
+          if (edge === 'start') {
+            window.__hlBeforeSmartEdit?.();
+            insertBodyParagraphAround(top, 'before', host);
+            return true;
           }
-          if (line.hasAttribute('data-hl-opening-subtitle') && top && (edge === 'end' || edge === 'both')) {
+          if (edge === 'end' || edge === 'both') {
+            window.__hlBeforeSmartEdit?.();
             insertBodyParagraphAround(top, 'after', host);
             return true;
           }
-          document.execCommand('insertLineBreak', false, null);
+          insertSoftLineBreak(host);
           return true;
         }
-        return false;
+        if (line.hasAttribute('data-hl-opening-subtitle') && top) {
+          if (edge === 'start' && window.__hlUnlockAll) {
+            window.__hlBeforeSmartEdit?.();
+            insertBodyParagraphAround(top, 'before', host);
+            return true;
+          }
+          if (edge === 'end' || edge === 'both') {
+            window.__hlBeforeSmartEdit?.();
+            insertBodyParagraphAround(top, 'after', host);
+            return true;
+          }
+          insertSoftLineBreak(host);
+          return true;
+        }
       }
 
-      if (isLineBreak || !range || !range.collapsed || !host) return false;
-      const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
       const top = topBlockOf(curEl, host);
       if (!top) return false;
 
-      // Caret landed inside a 01-05 section header block beside the locked badge (outside <p>).
-      const secBlock = curEl?.closest('[data-hl-sec], [data-hl-sec-style]') || (top.querySelector('[data-hl-sec-title]') ? top : null);
-      if (secBlock) {
+      // Caret landed inside a 01-05 section header block beside the badge (outside <p>).
+      const secBlock = curEl?.closest?.('[data-hl-sec], [data-hl-sec-style]') || (top.querySelector('[data-hl-sec-title]') ? top : null);
+      if (secBlock && !curEl?.closest?.('p')) {
         e.preventDefault();
-        lastSmartEnterAt = Date.now();
+        markEnterHandled();
+        window.__hlBeforeSmartEdit?.();
         insertBodyParagraphAround(top, 'before', host);
         return true;
       }
 
-      // Break cleanly out of any styled card / quote / callout / list when pressing Enter on an empty trailing line.
-      const p = curEl?.closest('p');
+      const p = curEl?.closest?.('p');
+      if (!p || !top.contains(p)) return false;
+      const edge = caretEdgeIn(range, p);
+
+      // Bullet / summary / checklist flex rows: vertical item split instead of flex horizontal split!
+      const listRow = findListRowOf(p);
+      if (listRow && top.contains(listRow)) {
+        e.preventDefault();
+        markEnterHandled();
+        if (isLineBreak) {
+          ensureFlexWrappedP(listRow);
+          insertSoftLineBreak(host);
+          return true;
+        }
+        window.__hlBeforeSmartEdit?.();
+        ensureFlexWrappedP(listRow);
+        const siblingRows = Array.from(listRow.parentElement.children).filter(c => findListRowOf(c.querySelector?.('p') || null) === c || c.hasAttribute?.('data-hl-list-row'));
+        if (isEmptyTextNodeOrEl(p)) {
+          if (siblingRows.length > 1) listRow.remove();
+          insertBodyParagraphAround(top, 'after', host);
+          return true;
+        }
+        const newRow = listRow.cloneNode(true);
+        const newP = ensureFlexWrappedP(newRow);
+        if (edge === 'end') {
+          newP.innerHTML = '<br>';
+          listRow.after(newRow);
+          placeCaretInEl(newP, false, host);
+        } else if (edge === 'start') {
+          newP.innerHTML = '<br>';
+          listRow.before(newRow);
+          placeCaretInEl(p, false, host);
+        } else {
+          const tail = document.createRange();
+          tail.selectNodeContents(p);
+          tail.setStart(range.endContainer, range.endOffset);
+          const frag = tail.extractContents();
+          newP.innerHTML = '';
+          newP.appendChild(frag);
+          if (isEmptyTextNodeOrEl(newP)) newP.innerHTML = '<br>';
+          if (isEmptyTextNodeOrEl(p)) p.innerHTML = '<br>';
+          listRow.after(newRow);
+          placeCaretInEl(newP, false, host);
+        }
+        host.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
+
+      // Plain body paragraph (<section data-hl-p="1"><p>...</p></section>)
+      if (isPlainBodySection(top)) {
+        e.preventDefault();
+        markEnterHandled();
+        if (isLineBreak) {
+          insertSoftLineBreak(host);
+          return true;
+        }
+        window.__hlBeforeSmartEdit?.();
+        const align = p.style.textAlign || top.style.textAlign || 'justify';
+        if (edge === 'end' || edge === 'both') {
+          insertBodyParagraphAround(top, 'after', host, align);
+          return true;
+        }
+        if (edge === 'start') {
+          const newSec = createCleanBodyParagraphSection(article, align);
+          article.insertBefore(newSec, top);
+          placeCaretInEl(p, false, host);
+          host.dispatchEvent(new Event('input', { bubbles: true }));
+          return true;
+        }
+        const tail = document.createRange();
+        tail.selectNodeContents(p);
+        tail.setStart(range.endContainer, range.endOffset);
+        const frag = tail.extractContents();
+        const newSec = createCleanBodyParagraphSection(article, align);
+        const newP = newSec.querySelector('p');
+        newP.innerHTML = '';
+        newP.appendChild(frag);
+        if (p.style.textIndent) newP.style.textIndent = p.style.textIndent;
+        if (isEmptyTextNodeOrEl(newP)) newP.innerHTML = '<br>';
+        if (isEmptyTextNodeOrEl(p)) p.innerHTML = '<br>';
+        article.insertBefore(newSec, top.nextSibling);
+        placeCaretInEl(newP, false, host);
+        host.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
+
+      // CTA line or other styled card / quote / callout:
+      if (top.hasAttribute('data-hl-cta')) {
+        e.preventDefault();
+        markEnterHandled();
+        if (isLineBreak) { insertSoftLineBreak(host); return true; }
+        window.__hlBeforeSmartEdit?.();
+        if (edge === 'start') insertBodyParagraphAround(top, 'before', host);
+        else insertBodyParagraphAround(top, 'after', host);
+        return true;
+      }
+
       const isStyledBox = top.hasAttribute('data-hl-card') || !!top.querySelector('[data-hl-card]') ||
-        !!top.style.backgroundColor || !!top.style.borderLeft || !!top.style.border ||
+        !!top.style.backgroundColor || !!top.style.borderLeftWidth || !!top.style.borderWidth ||
         !!top.querySelector('section[style*="background"], section[style*="border-left"], table');
-      if (p && isStyledBox && top.contains(p)) {
-        const allPs = Array.from(top.querySelectorAll('p')).filter(el => !el.closest('[data-hl-ui-locked]'));
-        const isLastP = allPs.length > 0 && allPs[allPs.length - 1] === p;
-        const isEmptyP = p.textContent.replace(/[\u200B\u00A0\s]/g, '') === '';
-        if (isLastP && isEmptyP) {
+      if (isStyledBox) {
+        if (isLineBreak) {
           e.preventDefault();
-          lastSmartEnterAt = Date.now();
+          markEnterHandled();
+          insertSoftLineBreak(host);
+          return true;
+        }
+        const allPs = Array.from(top.querySelectorAll('p')).filter(el => !isUiLocked(el));
+        const isLastP = allPs.length > 0 && allPs[allPs.length - 1] === p;
+        if (isLastP && isEmptyTextNodeOrEl(p)) {
+          e.preventDefault();
+          markEnterHandled();
+          window.__hlBeforeSmartEdit?.();
           if (allPs.length > 1) p.remove();
           insertBodyParagraphAround(top, 'after', host);
           return true;
         }
+        // Split / add clean <p> inside the styled card (second Enter on empty <p> exits card!)
+        e.preventDefault();
+        markEnterHandled();
+        window.__hlBeforeSmartEdit?.();
+        const newP = document.createElement('p');
+        if (p.getAttribute('style')) newP.setAttribute('style', p.getAttribute('style'));
+        newP.style.marginTop = newP.style.marginTop || '6px';
+        if (edge === 'end' || edge === 'both') {
+          newP.innerHTML = '<br>';
+          p.after(newP);
+          placeCaretInEl(newP, false, host);
+        } else if (edge === 'start') {
+          newP.innerHTML = '<br>';
+          p.before(newP);
+          placeCaretInEl(p, false, host);
+        } else {
+          const tail = document.createRange();
+          tail.selectNodeContents(p);
+          tail.setStart(range.endContainer, range.endOffset);
+          newP.appendChild(tail.extractContents());
+          if (isEmptyTextNodeOrEl(newP)) newP.innerHTML = '<br>';
+          if (isEmptyTextNodeOrEl(p)) p.innerHTML = '<br>';
+          p.after(newP);
+          placeCaretInEl(newP, false, host);
+        }
+        host.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
       }
       return false;
     }
+    function mergeParagraphInto(targetP, sourceP, sourceContainerToRemove, host) {
+      if (!host || !targetP || !sourceP || targetP === sourceP ||
+          !host.contains(targetP) || !host.contains(sourceP) ||
+          !sourceContainerToRemove || !host.contains(sourceContainerToRemove) ||
+          sourceContainerToRemove.contains(targetP)) return;
+      if (targetP.lastChild?.nodeName === 'BR' && targetP.textContent.replace(/[\u200B\u00A0\s]/g, '').length > 0) {
+        targetP.lastChild.remove();
+      }
+      if (isEmptyTextNodeOrEl(targetP)) targetP.innerHTML = '';
+      const marker = document.createTextNode('');
+      targetP.appendChild(marker);
+      if (!isEmptyTextNodeOrEl(sourceP)) {
+        while (sourceP.firstChild) targetP.appendChild(sourceP.firstChild);
+      }
+      sourceContainerToRemove.remove();
+      if (isEmptyTextNodeOrEl(targetP)) {
+        targetP.innerHTML = '<br>';
+        placeCaretInEl(targetP, false, host);
+      } else {
+        const r = document.createRange();
+        r.setStartBefore(marker);
+        r.collapse(true);
+        marker.remove();
+        const sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+        host?.focus?.({ preventScroll: true });
+      }
+      host?.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     function handleSmartEnterKey(e, host) {
       if (e.isComposing || !host || host.getAttribute('contenteditable') !== 'true') return false;
-      // Cmd/Ctrl + Enter: instantly break out of ANY block (card/quote/title/caption) into a new body paragraph below
+      const article = host.firstElementChild;
+      if (!article) return false;
+
+      // Cmd/Ctrl + Enter: instantly break out of ANY block into a new body paragraph below
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) {
         const sel = window.getSelection();
         const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
         const top = topBlockOf(range?.startContainer || e.target, host);
-        if (top && !top.hasAttribute('data-hl-ui-locked')) {
+        if (top && !isUiLocked(top)) {
           e.preventDefault();
-          lastSmartEnterAt = Date.now();
+          markEnterHandled();
+          window.__hlBeforeSmartEdit?.();
           insertBodyParagraphAround(top, 'after', host);
           return true;
         }
       }
-      // Backspace on a standalone empty body paragraph block: delete the empty block cleanly and move caret to previous editable block
+
+      // Smart Backspace protection: never suck body text into 12px captions, cards, or headings
       if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const sel = window.getSelection();
         const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
         if (range && range.collapsed) {
           const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-          const top = topBlockOf(curEl, host);
-          if (top && !top.hasAttribute('data-hl-sec') && !top.hasAttribute('data-hl-card') &&
-              !top.hasAttribute('data-hl-img-wrap') && !top.hasAttribute('data-hl-ui-locked') &&
-              !top.querySelector('img, table, [data-hl-ui-locked]') &&
-              top.textContent.replace(/[\u200B\u00A0\s]/g, '') === '') {
-            const prev = top.previousElementSibling;
-            if (prev && !prev.hasAttribute('data-hl-ui-locked')) {
+          if (isUiLocked(curEl)) { e.preventDefault(); return true; }
+          const cell = curEl?.closest?.('td, th');
+          if (cell && host.contains(cell)) {
+            if (caretEdgeIn(range, cell) === 'start' || caretEdgeIn(range, cell) === 'both') {
               e.preventDefault();
-              top.remove();
-              const ps = Array.from(prev.querySelectorAll('p')).filter(p => !p.closest('[data-hl-ui-locked]'));
-              const target = ps[ps.length - 1];
-              if (target) {
-                const r = document.createRange();
-                r.selectNodeContents(target);
-                r.collapse(false);
-                sel.removeAllRanges();
-                sel.addRange(r);
-              }
-              host.dispatchEvent(new Event('input', { bubbles: true }));
               return true;
+            }
+            return false;
+          }
+          const p = curEl?.closest?.('p');
+          const top = topBlockOf(curEl, host);
+          if (top && p && top.contains(p)) {
+            const edge = caretEdgeIn(range, p);
+            if (edge === 'start' || edge === 'both') {
+              // List row item Backspace
+              const listRow = findListRowOf(p);
+              if (listRow && top.contains(listRow)) {
+                e.preventDefault();
+                const parent = listRow.parentElement;
+                const rows = Array.from(parent.children).filter(c => findListRowOf(c.querySelector?.('p') || null) === c || c.hasAttribute?.('data-hl-list-row'));
+                const idx = rows.indexOf(listRow);
+                if (edge === 'both') {
+                  window.__hlBeforeSmartEdit?.();
+                  if (rows.length <= 1) {
+                    const nextP = insertBodyParagraphAround(top, 'after', host);
+                    top.remove();
+                    if (nextP) placeCaretInEl(nextP, false, host);
+                  } else {
+                    const focusTarget = idx > 0 ? rows[idx - 1].querySelector('p') : rows[idx + 1]?.querySelector('p');
+                    listRow.remove();
+                    placeCaretInEl(focusTarget, idx > 0, host);
+                    host.dispatchEvent(new Event('input', { bubbles: true }));
+                  }
+                  return true;
+                }
+                if (idx > 0) {
+                  const prevP = ensureFlexWrappedP(rows[idx - 1]);
+                  if (prevP) {
+                    window.__hlBeforeSmartEdit?.();
+                    mergeParagraphInto(prevP, p, listRow, host);
+                  }
+                }
+                return true;
+              }
+
+              // Caption / section title / opening subtitle / CTA: block Backspace at start
+              if (p.hasAttribute('data-hl-cap') || p.hasAttribute('data-hl-sec-title') ||
+                  p.hasAttribute('data-hl-opening-subtitle') || top.hasAttribute('data-hl-cta')) {
+                e.preventDefault();
+                return true;
+              }
+
+              // Plain body paragraph at start/empty
+              if (isPlainBodySection(top)) {
+                const allPs = Array.from(top.querySelectorAll('p'));
+                const isFirstP = allPs[0] === p;
+                const brCount = p.querySelectorAll('br').length;
+                if (edge === 'both' && allPs.length <= 1 && brCount <= 1 && isEmptyTextNodeOrEl(top)) {
+                  const prev = top.previousElementSibling;
+                  const next = top.nextElementSibling;
+                  const prevPs = (prev && !isUiLocked(prev))
+                    ? Array.from(prev.querySelectorAll('p')).filter(el => !isUiLocked(el))
+                    : [];
+                  const nextPs = (next && !isUiLocked(next))
+                    ? Array.from(next.querySelectorAll('p')).filter(el => !isUiLocked(el))
+                    : [];
+                  if (prevPs.length || nextPs.length) {
+                    e.preventDefault();
+                    window.__hlBeforeSmartEdit?.();
+                    top.remove();
+                    if (prevPs.length) placeCaretInEl(prevPs[prevPs.length - 1], true, host);
+                    else placeCaretInEl(nextPs[0], false, host);
+                    host.dispatchEvent(new Event('input', { bubbles: true }));
+                    return true;
+                  }
+                  e.preventDefault();
+                  return true;
+                }
+                if (edge === 'start' && isFirstP) {
+                  const prev = top.previousElementSibling;
+                  if (prev && isPlainBodySection(prev) && !isUiLocked(prev)) {
+                    e.preventDefault();
+                    window.__hlBeforeSmartEdit?.();
+                    const prevPs = Array.from(prev.querySelectorAll('p'));
+                    const prevP = prevPs[prevPs.length - 1];
+                    if (prevP && isEmptyTextNodeOrEl(prevP) && prevPs.length <= 1 && prevP.querySelectorAll('br').length <= 1) {
+                      prev.remove();
+                      placeCaretInEl(p, false, host);
+                      host.dispatchEvent(new Event('input', { bubbles: true }));
+                    } else if (prevP) {
+                      mergeParagraphInto(prevP, p, allPs.length <= 1 ? top : p, host);
+                    }
+                    return true;
+                  }
+                  // Previous block is an image caption, colored card, section title, table, or locked block: block destructive merge!
+                  e.preventDefault();
+                  return true;
+                }
+              }
+
+              // Styled card <p> at start: merge/remove only within same card, block cross-card merge on first <p>
+              const cardPs = Array.from(top.querySelectorAll('p')).filter(el => !isUiLocked(el));
+              const cIdx = cardPs.indexOf(p);
+              if (cIdx === 0) {
+                e.preventDefault();
+                return true;
+              }
+              if (cIdx > 0 && cardPs[cIdx - 1].parentElement === p.parentElement) {
+                e.preventDefault();
+                window.__hlBeforeSmartEdit?.();
+                if (edge === 'both' && p.querySelectorAll('br').length <= 1) {
+                  const prevCardP = cardPs[cIdx - 1];
+                  p.remove();
+                  placeCaretInEl(prevCardP, true, host);
+                  host.dispatchEvent(new Event('input', { bubbles: true }));
+                } else {
+                  mergeParagraphInto(cardPs[cIdx - 1], p, p, host);
+                }
+                return true;
+              }
             }
           }
         }
       }
+
+      // Smart Forward-Delete protection: never suck following block into caption, heading, or card
+      if (e.key === 'Delete' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const sel = window.getSelection();
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        if (range && range.collapsed) {
+          const curEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+          const p = curEl?.closest?.('p');
+          const top = topBlockOf(curEl, host);
+          if (top && p && top.contains(p)) {
+            const edge = caretEdgeIn(range, p);
+            if (edge === 'end' || edge === 'both') {
+              const next = top.nextElementSibling;
+              if (isPlainBodySection(top) && next && isPlainBodySection(next) && !isUiLocked(next)) {
+                const nextP = next.querySelector('p');
+                if (nextP) {
+                  e.preventDefault();
+                  window.__hlBeforeSmartEdit?.();
+                  if (isEmptyTextNodeOrEl(nextP) && nextP.querySelectorAll('br').length <= 1) {
+                    next.remove();
+                    host.dispatchEvent(new Event('input', { bubbles: true }));
+                  } else {
+                    mergeParagraphInto(p, nextP, next, host);
+                  }
+                  return true;
+                }
+              }
+              const allPs = Array.from(top.querySelectorAll('p')).filter(el => !isUiLocked(el));
+              if (allPs[allPs.length - 1] === p) {
+                e.preventDefault();
+                return true;
+              }
+            }
+          }
+        }
+      }
+
       if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey) return false;
       return runSmartEnter(e, host, !!e.shiftKey);
     }
     function keepArticleLine(e) {
       if (e.isComposing || !e.cancelable ||
           !['insertParagraph', 'insertLineBreak'].includes(e.inputType)) return;
-      if (Date.now() - lastSmartEnterAt < 60) {
+      if (enterHandledInTick) {
         e.preventDefault();
         return;
       }
@@ -1898,8 +2333,6 @@ ARTICLE_TEXT_JS = r"""
     function insertArticleText(text) {
       text = text.replace(/\r\n?/g, '\n');
       if (activeArticleLine()?.hasAttribute('data-hl-cap')) text = text.replace(/\n+/g, ' ');
-      // Native line breaks keep the caret and the next line in the same styled element.
-      // insertHTML can push the last line outside the heading when pasting at its end.
       const lines = text.split('\n');
       for (let i = 0; i < lines.length; i++) {
         if (i && !document.execCommand('insertLineBreak', false, null)) return false;
@@ -2229,6 +2662,7 @@ def build_preview_page(title: str, mode: str, article_html: str) -> str:
       return clone;
     }}
     function guardPreviewEdit(e) {{
+      if (window.__hlUnlockAll) return false;
       const sel = window.getSelection();
       const ranges = sel?.rangeCount ? [sel.getRangeAt(0)] : [];
       if ((e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') &&

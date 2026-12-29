@@ -356,6 +356,76 @@ def build_studio() -> None:
     free_gallery = json.loads(credits_path.read_text(encoding="utf-8")) if credits_path.exists() else []
     xiumi_mirror_path = OUTPUTS_DIR / "assets" / "xiumi_mirror" / "manifest.json"
     xiumi_mirror = json.loads(xiumi_mirror_path.read_text(encoding="utf-8")) if xiumi_mirror_path.exists() else {}
+    starter_cover = (
+        free_gallery[0]["url"]
+        if free_gallery
+        else "https://616699170yg-lgtm.github.io/haili-wechat-studio/outputs/2026-12-22-study-abroad-roi/images/fig1.jpg"
+    )
+    starter_cap = free_gallery[0]["caption"] if free_gallery else "图源：Ajay Suresh · CC BY 2.0"
+    starter_art = {
+        "title": "在这里输入新推文主标题（开启编辑后点击标题即可直接修改）",
+        "category": "三大点",
+        "theme": "navy",
+        "header_style": "xiumi_sprite",
+        "opening_style": "left_bar_note",
+        "emphasis_style": "dashed_accent",
+        "cta_style": "warm_pill",
+        "eyebrow": "海荔留学深度观察 · 选校与规划",
+        "opening_subtitle": "在这里写十二到十六字小标题",
+        "hook": "“在这里输入二十五到二十八字的核心结论导语，一眼讲清重点。”",
+        "cover": starter_cover,
+        "blocks": [
+            {
+                "type": "paragraph",
+                "lines": [
+                    "在这里输入开篇第一段：先从家长或同学最关心的具体场景切入，把大家担心的痛点说透。",
+                    "紧接着在第二段把视野打开，点出海外升学在学制、选课弹性、科研实践或求职通道上的实在利好。"
+                ],
+            },
+            {"type": "section_header", "number": "01", "title": "第一部分章节标题：直接亮出核心判断"},
+            {"type": "image", "src": starter_cover, "caption": starter_cap},
+            {
+                "type": "paragraph",
+                "lines": [
+                    "在这里展开第一部分的分析。需要插新图可以直接从桌面拖进任意两行之间，也可以点击上方工具栏插入强调卡、标签卡、表格或新章节。"
+                ],
+            },
+            {
+                "type": "quote_box",
+                "lead": "重点提醒一句：",
+                "text": "把最关键的申请条件、时间节点或选校建议放在卡片里，手机扫读一眼就能抓住重点。",
+                "tone": "cream",
+            },
+            {"type": "section_header", "number": "02", "title": "第二部分章节标题：给出可落地的对比或方案"},
+            {
+                "type": "paragraph",
+                "lines": ["在这里展开第二部分内容，结合真实政策口径与适用人群讲清怎么选。"],
+            },
+            {"type": "section_header", "number": "03", "title": "第三部分章节标题：下一步现在就能动手做的事"},
+            {
+                "type": "paragraph",
+                "lines": ["在这里写收尾建议，引导家长或同学带着具体成绩单与目标方向进一步沟通。"],
+            },
+            {"type": "cta_line", "text": "欢迎大家咨询海荔高端留学"},
+        ],
+    }
+    starter_orig, _ = article_builder.build_article_html(starter_art, cfg, "original")
+    starter_ed, _ = article_builder.build_article_html(starter_art, cfg, "editorial")
+    starter_ctx = article_builder.get_ctx(starter_art, cfg)
+    sec_headers = {
+        "original": {
+            f"{i:02d}": article_builder.render_section_header(
+                {"number": f"{i:02d}", "title": "在这里输入新章节标题"}, starter_ctx, "original"
+            )
+            for i in range(1, 6)
+        },
+        "editorial": {
+            f"{i:02d}": article_builder.render_section_header(
+                {"number": f"{i:02d}", "title": "在这里输入新章节标题"}, starter_ctx, "editorial"
+            )
+            for i in range(1, 6)
+        },
+    }
     data_payload = {
         "updatedAt": date.today().isoformat(),
         "brand": "海荔留学",
@@ -367,6 +437,19 @@ def build_studio() -> None:
         "freeGallery": free_gallery,
         "xiumiMirror": xiumi_mirror,
         "offerHeader": cfg["assets"]["offer_header"]["url"],
+        "starterTemplate": {
+            "title": starter_art["title"],
+            "category": starter_art["category"],
+            "hook": starter_art["hook"],
+            "openingSubtitle": starter_art["opening_subtitle"],
+            "cover": starter_cover,
+            "theme": "navy",
+            "themeName": article_builder.THEMES["navy"]["name"],
+            "themePrimary": article_builder.THEMES["navy"]["primary"],
+            "htmlOriginal": starter_orig,
+            "htmlEditorial": starter_ed,
+        },
+        "sectionHeaders": sec_headers,
         "specRows": [
             ["字体 (font-family)", "29/29 无显式字体（系统默认无衬线，无 Georgia）"],
             ["根容器", "16px / #3E3E3E (rgb 62,62,62) / justify / letter-spacing: 0px"],
@@ -702,6 +785,62 @@ def render_studio_html(data: dict[str, Any]) -> str:
       padding: 28px 20px;
       color: var(--muted);
       min-height: 290px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }}
+    .add-slot:hover {{
+      border-color: var(--gold);
+      background: #FDF9F0;
+      transform: translateY(-2px);
+    }}
+    #detail-title[contenteditable="true"] {{
+      outline: 1.5px dashed #C9A770;
+      outline-offset: 4px;
+      border-radius: 4px;
+      cursor: text;
+    }}
+    #detail-title[contenteditable="true"]:focus {{
+      background: #FFFDF7;
+      outline-color: #32436F;
+    }}
+    .src-tabs {{
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }}
+    .src-tabs button {{
+      border: 1px solid var(--border);
+      background: #FAF9F6;
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .src-tabs button.active {{
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }}
+    .src-ta {{
+      width: 100%;
+      min-height: 260px;
+      padding: 10px 12px;
+      border: 1px solid #D5CFC4;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #22262E;
+      background: #FCFBF9;
+      resize: vertical;
+    }}
+    .fmt-btn.unlocked-on {{
+      background: #FCE8EB !important;
+      border-color: #D95F3B !important;
+      color: #9E2A1C !important;
+      font-weight: 700;
     }}
     .add-slot strong {{ color: var(--navy); font-size: 15px; margin-bottom: 6px; }}
     .add-slot p {{ font-size: 12px; line-height: 1.7; margin: 0; max-width: 240px; }}
@@ -1540,7 +1679,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     #block-insert-bar {{
       position: fixed;
-      z-index: 128;
+      z-index: 65;
       display: none;
       align-items: center;
       gap: 2px;
@@ -1585,8 +1724,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
       <div class="top-actions">
         <input id="search-input" class="search-box" type="search" placeholder="搜标题 / 正文关键词..." />
+        <button class="btn btn-gold" onclick="createNewCustomArticle()">＋ 新建图文</button>
         <button class="btn" onclick="openQrModal('home')">📱 扫码手机看</button>
         <button class="btn" onclick="openGalleryModal(null)">免版权实拍图库</button>
+        <button class="btn" onclick="openBackupModal()">💾 备份/导入</button>
         <button class="btn" onclick="openSpec()">原版规范速查</button>
       </div>
     </div>
@@ -1643,7 +1784,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
             <span>自选色</span>
           </label>
           <span class="fmt-sep"></span>
-          <span class="theme-row-label">章节角标 01–05 · 海荔原版已锁定</span>
+          <span class="theme-row-label" id="badge-lock-hint">章节角标 01–05 · 海荔原版已锁定</span>
         </div>
         <div class="theme-row">
           <span class="theme-row-label" id="card-tone-label">卡片换底色（先点正文某张卡片，或直接混搭）：</span>
@@ -1761,10 +1902,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <span class="fmt-sep"></span>
           <span class="fmt-label">插块</span>
           <button class="fmt-btn" title="在当前块下方插入正文段落" onmousedown="event.preventDefault()" onclick="insertXiumiModule('para')">＋段落</button>
+          <button class="fmt-btn" title="在当前块下方插入海荔原版 01–05 章节角标与标题" onmousedown="event.preventDefault()" onclick="insertXiumiModule('section')">＋章节</button>
           <button class="fmt-btn" title="在当前块下方插入海荔强调引述卡" onmousedown="event.preventDefault()" onclick="insertXiumiModule('quote')">＋强调卡</button>
           <button class="fmt-btn" title="在当前块下方插入标签说明卡" onmousedown="event.preventDefault()" onclick="insertXiumiModule('label')">＋标签卡</button>
+          <button class="fmt-btn" title="在当前块下方插入三列对比表格（支持增删行）" onmousedown="event.preventDefault()" onclick="insertXiumiModule('table')">＋表格</button>
           <button class="fmt-btn" title="在当前块下方插入本地图片" onmousedown="event.preventDefault()" onclick="insertXiumiModule('img')">＋图片</button>
           <button class="fmt-btn" title="在当前块下方插入极简分割线" onmousedown="event.preventDefault()" onclick="insertXiumiModule('divider')">＋分割线</button>
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" id="btn-unlock-all" title="默认保护片头动图、01–05角标和片尾8件套防误删；切换为全篇解锁后可自由修改或替换任意头尾图片与文字" onmousedown="event.preventDefault()" onclick="toggleUnlockAll()">🔒 头尾保护</button>
+          <button class="fmt-btn" id="btn-open-source" title="粘贴外部秀米/AI HTML 排版块，或直接编辑整篇源码" onmousedown="event.preventDefault()" onclick="openSourceModal('snippet')">&lt;/&gt; 源码/贴块</button>
         </div>
 
         <div class="fmt-readout" id="fmt-readout">
@@ -1830,6 +1976,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <button class="btn btn-light" onclick="copyDetailTitle()">复制文章标题</button>
           <button class="btn btn-light" onclick="copyCoverUrl()">复制首图链接</button>
           <button class="btn btn-light" onclick="copyDetailSource()">复制纯 HTML 源码</button>
+          <button class="btn btn-light" onclick="openSourceModal('full')">&lt;/&gt; 编辑源码 / 贴秀米块</button>
         </div>
 
         <div class="side-tip">
@@ -1892,6 +2039,61 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
   </div>
 
+  <!-- Source Editor & External Xiumi Snippet Modal -->
+  <div class="modal-backdrop" id="source-modal" onclick="if(event.target===this) closeSourceModal()">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-head">
+        <div>
+          <h2>&lt;/&gt; 贴秀米外部排版块 / 编辑 HTML 源码</h2>
+          <div style="font-size:12px;color:#666;margin-top:3px;">自动过滤危险脚本、完整保留微信公众号内联排版样式，支持 Cmd+Z 一键撤销</div>
+        </div>
+        <button class="mini-btn" onclick="closeSourceModal()">关闭</button>
+      </div>
+      <div class="src-tabs">
+        <button type="button" id="src-tab-snippet" class="active" onclick="switchSourceTab('snippet')">① 贴秀米 / 外部 HTML 块（插入当前位置）</button>
+        <button type="button" id="src-tab-full" onclick="switchSourceTab('full')">② 整篇 HTML 源码直改</button>
+      </div>
+      <div id="src-pane-snippet">
+        <p style="margin:0 0 8px;font-size:12.5px;color:#555;line-height:1.6;">将秀米、135 或 AI 生成的任意一段 HTML 代码粘进下方，点「插入到正文」即可插到当前选中区块下方（未选中区块则插在结尾上方）：</p>
+        <textarea id="src-snippet-ta" class="src-ta" placeholder="粘贴 <section style=&quot;...&quot;>...</section> 或任意微信公众号 HTML 片段..."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button class="mini-btn" onclick="document.getElementById('src-snippet-ta').value=''">清空</button>
+          <button class="mini-btn primary" style="padding:7px 16px;" onclick="insertSanitizedSnippet()">插入到正文</button>
+        </div>
+      </div>
+      <div id="src-pane-full" style="display:none;">
+        <p style="margin:0 0 8px;font-size:12.5px;color:#555;line-height:1.6;">下方为当前篇的完整干净 HTML 源码，可直接修改任意文字、色值、边距或图片链接后点「应用源码修改」：</p>
+        <textarea id="src-full-ta" class="src-ta" style="min-height:340px;"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+          <button class="mini-btn" onclick="copyDetailSource()">复制纯 HTML 源码</button>
+          <div style="display:flex;gap:8px;">
+            <button class="mini-btn" onclick="closeSourceModal()">取消</button>
+            <button class="mini-btn primary" style="padding:7px 16px;" onclick="applyFullSourceEdit()">应用源码修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Edits & Custom Articles JSON Backup / Restore Modal -->
+  <div class="modal-backdrop" id="backup-modal" onclick="if(event.target===this) closeBackupModal()">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <h2>💾 工作台本地修改 & 新建图文备份迁移</h2>
+          <div style="font-size:12px;color:#666;margin-top:3px;">一键导出你在浏览器里修改过的草稿、发布状态与新建图文，换电脑也能随时导入接着改</div>
+        </div>
+        <button class="mini-btn" onclick="closeBackupModal()">关闭</button>
+      </div>
+      <div id="backup-summary" style="padding:12px 14px;background:#FAF7F0;border:1px solid #E6DEC8;border-radius:6px;font-size:13px;line-height:1.7;color:#32436F;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <button class="btn btn-gold" style="flex:1;justify-content:center;" onclick="exportStudioBackupJson()">⬇ 导出全部修改 (.json)</button>
+        <button class="btn" style="flex:1;justify-content:center;background:#1E2E4F;border-color:#1E2E4F;" onclick="document.getElementById('backup-file-input').click()">⬆ 导入备份文件 (.json)</button>
+        <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none;" onchange="importStudioBackupFile(this)" />
+      </div>
+    </div>
+  </div>
+
   <!-- QR Mobile Preview Modal -->
   <div class="modal-backdrop" id="qr-modal" onclick="if(event.target===this) closeQrModal()">
     <div class="modal" style="max-width:420px;">
@@ -1931,6 +2133,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
     <button type="button" title="在此区块上方插入空行" onmousedown="event.preventDefault()" onclick="quickInsertAroundBlock('before')">前空行</button>
     <button type="button" title="在此区块下方插入空行" onmousedown="event.preventDefault()" onclick="quickInsertAroundBlock('after')">后空行</button>
     <button type="button" title="在此区块下方插入本地图片" onmousedown="event.preventDefault()" onclick="insertImageBelowBlock()">＋插图</button>
+    <span class="blk-sep" id="blk-tbl-sep" style="display:none;"></span>
+    <button type="button" id="blk-row-add" style="display:none;color:#A8F0C6;" title="在当前表格行下方新增一行" onmousedown="event.preventDefault()" onclick="addTableRowBelow()">＋加行</button>
+    <button type="button" id="blk-row-del" style="display:none;color:#FFD0A8;" title="删除当前表格行" onmousedown="event.preventDefault()" onclick="deleteActiveTableRow()">－删行</button>
     <span class="blk-sep"></span>
     <button type="button" title="上移此区块" onmousedown="event.preventDefault()" onclick="moveActiveBlock(-1)">↑</button>
     <button type="button" title="下移此区块" onmousedown="event.preventDefault()" onclick="moveActiveBlock(1)">↓</button>
@@ -1947,7 +2152,63 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const STUDIO = JSON.parse(document.getElementById('studio-data').textContent);
     const STATUS_KEY = 'haili_wechat_studio_status_v1';
     const EDITS_KEY = 'haili_wechat_studio_edits_v1';
+    const CUSTOM_ARTICLES_KEY = 'haili_wechat_custom_articles_v1';
     const FILTERS = ['全部', '三大点', '四大点', '五大点', '待发布', '已发布'];
+    window.__hlUnlockAll = false;
+
+    function sanitizeWeChatHtml(rawHtml) {{
+      const doc = new DOMParser().parseFromString(String(rawHtml || ''), 'text/html');
+      doc.querySelectorAll('script, style, iframe, frame, frameset, object, embed, applet, form, input, button, textarea, select, option, meta, link, base, noscript, template, foreignobject, animate, set, animatetransform, animatemotion, use, math').forEach(n => n.remove());
+      doc.body.querySelectorAll('*').forEach(el => {{
+        Array.from(el.attributes).forEach(attr => {{
+          const name = attr.name.toLowerCase();
+          const val = String(attr.value || '');
+          const cleanVal = val.replace(/[\\u0000-\\u0020\\u007f]+/g, '').toLowerCase();
+          if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction' || name === 'srcset' || name === 'contenteditable' || name === 'data-hl-ui-locked') {{
+            el.removeAttribute(attr.name);
+            return;
+          }}
+          if (['href', 'src', 'xlink:href', 'action', 'poster', 'background'].includes(name)) {{
+            const okDataImg = /^data:image\\/(png|jpe?g|gif|webp|bmp|avif);base64,/i.test(cleanVal);
+            if (cleanVal.startsWith('javascript:') || cleanVal.startsWith('vbscript:') ||
+                (cleanVal.startsWith('data:') && !okDataImg)) {{
+              el.removeAttribute(attr.name);
+              return;
+            }}
+          }}
+          if (name === 'style') {{
+            if (/expression\\s*\\(|javascript\\s*:|vbscript\\s*:|-moz-binding|behavior\\s*:/i.test(val)) {{
+              el.setAttribute('style', val.replace(/expression\\s*\\([^)]*\\)|javascript\\s*:[^;]*|vbscript\\s*:[^;]*|-moz-binding\\s*:[^;]*|behavior\\s*:[^;]*/gi, ''));
+            }}
+          }}
+        }});
+      }});
+      return doc.body.innerHTML;
+    }}
+
+    function loadCustomArticles() {{
+      try {{
+        const arr = JSON.parse(localStorage.getItem(CUSTOM_ARTICLES_KEY) ?? '[]');
+        return Array.isArray(arr) ? arr.filter(x => x && typeof x.id === 'string' && typeof x.htmlOriginal === 'string') : [];
+      }} catch (_) {{
+        return [];
+      }}
+    }}
+    function saveCustomArticles(list) {{
+      try {{
+        localStorage.setItem(CUSTOM_ARTICLES_KEY, JSON.stringify(list));
+        return true;
+      }} catch (_) {{
+        showToast('新建图文未能保存，请检查浏览器存储空间');
+        return false;
+      }}
+    }}
+    function hydrateCustomArticles() {{
+      const builtIns = STUDIO.articles.filter(a => !a.isCustom);
+      const customs = loadCustomArticles().map(c => ({{ ...c, isCustom: true }}));
+      STUDIO.articles = [...customs, ...builtIns];
+    }}
+    hydrateCustomArticles();
 
     let activeFilter = '全部';
     let searchQuery = '';
@@ -1991,6 +2252,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function editKey(id, mode) {{ return `${{id}}::${{mode}}`; }}
     function getSavedEdit(art, mode) {{
       return loadEdits()[editKey(art.id, mode)] || null;
+    }}
+    function effectiveTitle(art, editsMap) {{
+      if (!art) return '';
+      const map = editsMap || loadEdits();
+      const origT = map[editKey(art.id, 'original')]?.title;
+      const edT = map[editKey(art.id, 'editorial')]?.title;
+      const chosen = (currentArticle && currentArticle.id === art.id)
+        ? (map[editKey(art.id, currentStyle)]?.title || origT || edT)
+        : (origT || edT);
+      return (typeof chosen === 'string' && chosen.trim()) ? chosen.trim() : art.title;
     }}
     function currentRev(art, mode) {{
       return mode === 'original' ? art.revOriginal : art.revEditorial;
@@ -2145,12 +2416,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function getFiltered() {{
       const q = searchQuery.trim().toLowerCase();
+      const edits = q ? loadEdits() : null;
       return STUDIO.articles.filter(a => {{
         const st = getStatus(a);
         if (activeFilter === '待发布' && st !== 'todo') return false;
         if (activeFilter === '已发布' && st !== 'done') return false;
         if (['三大点','四大点','五大点'].includes(activeFilter) && a.category !== activeFilter) return false;
-        if (q && !(a.searchText.toLowerCase().includes(q) || a.title.toLowerCase().includes(q))) return false;
+        if (q) {{
+          const t = effectiveTitle(a, edits).toLowerCase();
+          if (!((a.searchText || '').toLowerCase().includes(q) || t.includes(q))) return false;
+        }}
         return true;
       }});
     }}
@@ -2206,6 +2481,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const theme = saved && !orig ? {{name: '海荔期刊体', primary: '#32436F'}} : saved?.theme;
         const tColor = theme?.primary || a.themePrimary || '#32436F';
         const tName = theme?.name || a.themeName || '海荔经典蓝';
+        const dispTitle = effectiveTitle(a, wordEdits);
         return `
           <article class="card" data-action="open" data-id="${{escapeHtml(a.id)}}">
             <div class="thumb-wrap">
@@ -2218,14 +2494,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
             </div>
             <div class="card-body">
               <div class="card-meta">
-                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{saved ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : ''}}</span>
+                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{a.isCustom ? ` · <strong style="color:#246347">自建稿</strong>` : (saved ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : '')}}</span>
                 <span class="word-pill">共 ${{gridWordCount(a, wordEdits)}} 字 · ${{imgCnt}} 图</span>
               </div>
-              <h2 class="card-title">${{escapeHtml(a.title)}}</h2>
+              <h2 class="card-title">${{escapeHtml(dispTitle)}}</h2>
               <p class="card-hook">${{escapeHtml(a.hook)}}</p>
               <div class="card-foot">
                 <span class="card-link">查看全文 / 换色换图 →</span>
                 <div class="card-actions">
+                  ${{a.isCustom ? `<button class="mini-btn" style="color:#A63228;" data-action="delete-custom" data-id="${{escapeHtml(a.id)}}" title="删除这篇新建草稿">删除</button>` : ''}}
                   <button class="mini-btn" data-action="toggle-status" data-id="${{escapeHtml(a.id)}}">${{st === 'done' ? '改待发' : '标已发'}}</button>
                   <button class="mini-btn primary" data-action="copy-rich" data-id="${{escapeHtml(a.id)}}">复制正文</button>
                 </div>
@@ -2235,9 +2512,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
         `;
       }}).join('');
       const slot = `
-        <div class="add-slot">
-          <strong>每天新稿自动上线这里</strong>
-          <p>每篇默认独立主题配色 + 多底色卡片 + 100% 免版权实拍图，点进任意一篇都能自己换图、换底色，章节角标保留海荔原版。</p>
+        <div class="add-slot" onclick="createNewCustomArticle()" role="button" tabindex="0" title="点击新建一篇带海荔原版头尾与角标的空白图文">
+          <div style="width:42px;height:42px;border-radius:50%;background:#1E2E4F;color:#FDF0D8;font-size:24px;line-height:42px;font-weight:700;margin-bottom:10px;">＋</div>
+          <strong>＋ 新建一篇海荔图文</strong>
+          <p>自带原版开头动图、01–05 海荔角标与结尾 10 张 Offer 轮播，点此一键新建并自由写稿、拖图、贴秀米块。</p>
         </div>
       `;
       grid.innerHTML = cards + (activeFilter === '全部' && !searchQuery.trim() ? slot : '');
@@ -2334,9 +2612,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!art) return;
       if (currentArticle && !canLeaveDraft()) return;
       currentArticle = art;
+      window.__hlUnlockAll = false;
+      syncUnlockUi();
       const edits = loadEdits();
       currentStyle = !edits[editKey(id, 'original')] && edits[editKey(id, 'editorial')] ? 'editorial' : 'original';
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
+      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('btn-gold', 'editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
@@ -2351,6 +2632,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!canLeaveDraft()) return;
       ++photoRequest;
       hideImgActionBar();
+      hideBlockInsertBar();
+      window.__hlUnlockAll = false;
+      syncUnlockUi();
+      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
       lastRange = null;
       fmtHistory = [];
       fmtHistIdx = -1;
@@ -2448,6 +2733,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
 
+    function getActionableImages(root) {{
+      if (!root) return [];
+      if (window.__hlUnlockAll) {{
+        return Array.from(root.querySelectorAll('img')).filter(im => !im.closest('svg'));
+      }}
+      return getReplaceableImages(root);
+    }}
+
     function firstEnding(article) {{
       if (!article) return null;
       const marker = article.querySelector(':scope > [data-hl-ending]');
@@ -2459,6 +2752,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function lockFixedBlocks(root) {{
+      if (!root) return;
+      if (window.__hlUnlockAll) {{
+        root.querySelectorAll('[data-hl-ui-locked]').forEach(el => {{
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('data-hl-ui-locked');
+        }});
+        return;
+      }}
       const lock = el => {{
         if (!el) return;
         el.setAttribute('contenteditable', 'false');
@@ -2473,8 +2774,34 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }});
     }}
     function crossesFixedBlock(range) {{
+      if (window.__hlUnlockAll) return false;
       return range && Array.from(detailContentEl.querySelectorAll('[data-hl-ui-locked]'))
         .some(el => range.intersectsNode(el));
+    }}
+    function syncUnlockUi() {{
+      const btn = document.getElementById('btn-unlock-all');
+      const hint = document.getElementById('badge-lock-hint');
+      const unlocked = !!window.__hlUnlockAll;
+      if (btn) {{
+        btn.textContent = unlocked ? '🔓 全篇已解锁' : '🔒 头尾保护';
+        btn.classList.toggle('unlocked-on', unlocked);
+      }}
+      if (hint) {{
+        hint.textContent = unlocked
+          ? '已开启全篇解锁 · 片头动图、01–05角标、Offer轮播与名片均可修改替换'
+          : '章节角标 01–05 · 海荔原版已锁定';
+      }}
+    }}
+    function toggleUnlockAll() {{
+      ensureEditActive();
+      window.__hlUnlockAll = !window.__hlUnlockAll;
+      syncUnlockUi();
+      lockFixedBlocks(detailContentEl);
+      hideBlockInsertBar();
+      hideImgActionBar();
+      showToast(window.__hlUnlockAll
+        ? '已解锁全篇头尾：现在可点击修改片头动图、01–05角标、10张Offer轮播图及底部名片文字'
+        : '已恢复头尾保护：片头动图、01–05角标与结尾8件套防误删已开启');
     }}
 
     function resolveMirrorUrl(origUrl) {{
@@ -2693,7 +3020,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       storedDraftSnapshot = JSON.stringify(saved);
       const rev = currentRev(currentArticle, currentStyle);
 
-      document.getElementById('detail-title').textContent = currentArticle.title;
+      const titleEl = document.getElementById('detail-title');
+      titleEl.textContent = effectiveTitle(currentArticle);
+      titleEl.title = '开启编辑或双击标题即可直接修改主标题';
       document.getElementById('detail-sub').textContent =
         `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点正文配图可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
       mountArticle(detailContentEl, currentArticle, currentStyle, saved);
@@ -2729,6 +3058,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       ++photoRequest;
       currentStyle = mode;
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
+      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
@@ -2744,11 +3074,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function toggleEdit() {{
       const el = document.getElementById('detail-content');
+      const titleEl = document.getElementById('detail-title');
       const btn = document.getElementById('detail-edit-btn');
       const fmtBar = document.getElementById('fmt-bar');
       const editing = el.getAttribute('contenteditable') === 'true';
       if (editing && !persistCurrentEdit()) return;
       el.setAttribute('contenteditable', editing ? 'false' : 'true');
+      if (titleEl) titleEl.setAttribute('contenteditable', editing ? 'false' : 'true');
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
       btn.classList.toggle('editing-on', !editing);
       fmtBar.classList.toggle('open', !editing);
@@ -2761,7 +3093,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         try {{ document.execCommand('styleWithCSS', false, true); }} catch (e) {{}}
         syncFmtInspector();
       }}
-      showToast(editing ? '已完成编辑' : '秀米式编辑已开启：点任意块可前/后空行、上下移、复制、删除，Cmd+Z 可撤销');
+      showToast(editing ? '已完成编辑' : '编辑已开启：主标题与正文均可直接点击修改，Cmd+Z 可撤销');
     }}
 
     function cancelPendingSave() {{
@@ -2804,29 +3136,43 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return true;
     }}
 
+    function flushPendingSave() {{
+      if (saveTimer !== null || (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true')) {{
+        persistCurrentEdit();
+      }}
+    }}
+
     function persistCurrentEdit() {{
       cancelPendingSave();
       if (!currentArticle) return true;
       const root = document.getElementById('detail-content');
+      const titleEl = document.getElementById('detail-title');
+      const liveTitle = (titleEl?.textContent || '').replace(/\\s+/g, ' ').trim() || currentArticle.title;
       const html = getCleanDetailHtml();
       pushFmtHistory(html);
-      if (html === savedSnapshot) {{
+      const map = loadEdits(true);
+      const key = editKey(currentArticle.id, currentStyle);
+      const prevTitle = map && map[key]?.title ? map[key].title : currentArticle.title;
+      if (html === savedSnapshot && liveTitle === prevTitle) {{
         if (saveFailed || document.getElementById('detail-sub').textContent.includes('正在保存')) updateDraftStatus(false);
         return true;
       }}
       const imgs = getReplaceableImages(root);
-      const map = loadEdits(true);
-      // Undoing the first edit back to an untouched base should not shadow a draft in the other style.
-      const key = editKey(currentArticle.id, currentStyle);
       if (map && hasDraftConflict(map, key)) return false;
-      const backToBase = html === uneditedSnapshot;
+      if (currentArticle.isCustom && liveTitle !== currentArticle.title) {{
+        currentArticle.title = liveTitle;
+        const customs = loadCustomArticles();
+        const hit = customs.find(c => c.id === currentArticle.id);
+        if (hit) {{ hit.title = liveTitle; saveCustomArticles(customs); }}
+      }}
+      const backToBase = !currentArticle.isCustom && html === uneditedSnapshot && liveTitle === currentArticle.title;
       if (map && backToBase) delete map[key];
       else if (map) map[key] = {{
         html,
+        title: liveTitle !== currentArticle.title ? liveTitle : undefined,
         theme: currentThemeObj && {{name: currentThemeObj.name, primary: currentThemeObj.primary}},
         coverUrl: imgs.length ? imgs[0].src : currentArticle.cover,
         imgCount: imgs.length,
-        // Saving changes is not an acceptance of a newer default article.
         baseRev: map[key] ? (map[key].baseRev ?? '') : currentRev(currentArticle, currentStyle),
         updatedAt: new Date().toISOString(),
       }};
@@ -2856,8 +3202,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!saveEdits(map)) return;
       cancelPendingSave();
       hideImgActionBar();
+      hideBlockInsertBar();
+      window.__hlUnlockAll = false;
+      syncUnlockUi();
       const el = document.getElementById('detail-content');
       el.setAttribute('contenteditable', 'false');
+      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
@@ -2878,9 +3228,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function copyDetailRich() {{
       hideImgActionBar();
-      if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
-        persistCurrentEdit();
-      }}
+      hideBlockInsertBar();
+      flushPendingSave();
       const el = document.getElementById('detail-content');
       applyDynamicTime(el, getActivePublishDate());
       copyHtmlPayload(getCleanDetailHtml({{ unwrapTime: true }}), el.innerText);
@@ -2888,15 +3237,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function copyDetailSource() {{
       hideImgActionBar();
-      if (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
-        persistCurrentEdit();
-      }}
+      hideBlockInsertBar();
+      flushPendingSave();
       copyPlainText(getCleanDetailHtml({{ unwrapTime: true }}).trim(), 'HTML 源码已复制');
     }}
 
     function copyDetailTitle() {{
       if (!currentArticle) return;
-      copyPlainText(currentArticle.title, '标题已复制');
+      flushPendingSave();
+      copyPlainText(effectiveTitle(currentArticle), '标题已复制');
     }}
 
     function copyCoverUrl() {{
@@ -2909,15 +3258,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function downloadStandalone() {{
       if (!currentArticle) return;
       hideImgActionBar();
-      if (document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
-        persistCurrentEdit();
-      }}
+      hideBlockInsertBar();
+      flushPendingSave();
       const bodyHtml = getCleanDetailHtml({{ unwrapTime: true }});
       const modeLabel = currentStyle === 'original' ? '多色差异版式' : '海荔期刊体';
       const frameW = currentViewport === 'desktop' ? '718px' : '390px';
       const pad = currentStyle === 'editorial' ? '24px 0px 36px' : '24px 16px 36px';
       const hdrPad = currentStyle === 'editorial' ? '0 22px 14px' : '0 2px 12px';
-      const safeTitle = escapeHtml(currentArticle.title).replace(/<\//g, '<\\/');
+      const safeTitle = escapeHtml(effectiveTitle(currentArticle)).replace(/<\//g, '<\\/');
       const liveStats = computeBodyWordStats(document.getElementById('detail-content'));
       const fileContent = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>${{safeTitle}}</title></head><body style="margin:0;padding:0 0 48px;background:#ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;"><div style="position:sticky;top:0;z-index:999;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;background:#1E2E4F;color:#fff;font-size:13px;"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;"><span>海荔留学 · ${{modeLabel}}</span><span style="padding:2px 9px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid rgba(201,167,112,0.65);color:#FDF0D8;font-weight:700;font-size:12px;">正文 ${{liveStats.total}} 字 · 约 ${{liveStats.mins}} 分钟</span></div><button onclick="copyArt()" style="background:#C9A770;color:#1E2E4F;border:0;border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer;">一键复制富文本（粘进公众号）</button></div><div style="box-sizing:border-box;width:100%;max-width:${{frameW}};margin:0 auto;background:#fff;padding:${{pad}};border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,0.08);"><div style="padding:${{hdrPad}};border-bottom:1px solid #f0ece5;margin-bottom:10px;"><h1 style="font-size:20px;margin:0 0 8px;color:#000000;">${{safeTitle}}</h1><div style="padding:5px 9px;margin:0 0 6px;background:#F6F4EF;border:1px solid #E5DFD3;border-radius:4px;font-size:12px;color:#1E2E4F;"><strong>正文字数：${{liveStats.total}} 字</strong>（中文 ${{liveStats.cjk}} 字 · 含标点 ${{liveStats.chars}} 字符） · 结构：${{escapeHtml(currentArticle.category)}}</div><p style="font-size:12px;color:#8a8a8a;margin:0;">复制时不含本标题栏与字数统计条</p></div><div id="art">${{bodyHtml}}</div></div><script>async function copyArt(){{const n=document.getElementById('art');try{{await navigator.clipboard.write([new ClipboardItem({{'text/html':new Blob([n.innerHTML],{{type:'text/html'}}),'text/plain':new Blob([n.innerText],{{type:'text/plain'}})}})]);alert('富文本已复制，可直接 Ctrl+V / Cmd+V 粘进公众号后台');}}catch(e){{const r=document.createRange();r.selectNodeContents(n);const s=window.getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{{ok=document.execCommand('copy');}}catch(_){{}}s.removeAllRanges();alert(ok?'已复制富文本':'复制失败，请检查剪贴板权限');}}}}<\\/script></body></html>`;
       const blob = new Blob([fileContent], {{ type: 'text/html;charset=utf-8' }});
@@ -3074,6 +3422,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function openSpec() {{
+      hideImgActionBar();
+      hideBlockInsertBar();
       document.getElementById('spec-params-table').innerHTML = STUDIO.specRows.map(r =>
         `<tr><th>${{escapeHtml(r[0])}}</th><td>${{escapeHtml(r[1])}}</td></tr>`
       ).join('');
@@ -3155,6 +3505,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         if (btn.dataset.action === 'toggle-status') quickToggleStatus(id);
         else if (btn.dataset.action === 'copy-rich') quickCopyRich(id);
         else if (btn.dataset.action === 'swap-cover') swapCoverFromGrid(id);
+        else if (btn.dataset.action === 'delete-custom') deleteCustomArticle(id);
         return;
       }}
       const card = e.target.closest('article.card[data-id]');
@@ -3206,10 +3557,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     const blockInsertBar = document.getElementById('block-insert-bar');
     let activeInsertBlock = null;
+    let activeTableCell = null;
 
     function isEditableInsertBlock(block) {{
       const article = detailContentEl.firstElementChild;
       if (!article || !block || block.parentElement !== article) return false;
+      if (window.__hlUnlockAll) return true;
       const endStart = firstEnding(article);
       if (endStart) {{
         for (let el = endStart; el; el = el.nextElementSibling) {{
@@ -3220,15 +3573,29 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return true;
     }}
 
+    function syncTableRowButtons(block) {{
+      const tbl = block ? (block.tagName === 'TABLE' ? block : block.querySelector('table')) : null;
+      const show = !!tbl;
+      const sep = document.getElementById('blk-tbl-sep');
+      const addB = document.getElementById('blk-row-add');
+      const delB = document.getElementById('blk-row-del');
+      if (sep) sep.style.display = show ? 'inline-block' : 'none';
+      if (addB) addB.style.display = show ? 'inline-block' : 'none';
+      if (delB) delB.style.display = show ? 'inline-block' : 'none';
+    }}
+
     function setActiveEditBlock(block) {{
       detailContentEl.querySelectorAll('.hl-blk-active').forEach(n => n.classList.remove('hl-blk-active'));
       if (!block || detailContentEl.getAttribute('contenteditable') !== 'true' || !isEditableInsertBlock(block)) {{
         activeInsertBlock = null;
+        activeTableCell = null;
+        syncTableRowButtons(null);
         blockInsertBar.style.display = 'none';
         return;
       }}
       activeInsertBlock = block;
       block.classList.add('hl-blk-active');
+      syncTableRowButtons(block);
       positionBlockInsertBar(block);
     }}
 
@@ -3344,6 +3711,65 @@ def render_studio_html(data: dict[str, Any]) -> str:
       commitBlockChange(nextFocus, '已删除当前区块（Cmd+Z 可撤销）');
     }}
 
+    function addTableRowBelow() {{
+      if (!activeInsertBlock) return;
+      ensureEditActive();
+      const tbl = activeInsertBlock.tagName === 'TABLE' ? activeInsertBlock : activeInsertBlock.querySelector('table');
+      if (!tbl) return;
+      const activeRow = (activeTableCell && tbl.contains(activeTableCell)) ? activeTableCell.closest('tr') : null;
+      const allRows = Array.from(tbl.querySelectorAll('tr'));
+      const refRow = activeRow || allRows[allRows.length - 1];
+      if (!refRow) return;
+      pushFmtHistory();
+      const clone = refRow.cloneNode(true);
+      clone.removeAttribute('data-hl-t');
+      Array.from(clone.children).forEach(cell => {{
+        if (cell.tagName === 'TH') {{
+          const td = document.createElement('td');
+          td.setAttribute('style', cell.getAttribute('style') || 'padding: 9px 10px; border: 1px solid #E2D9CC; font-size: 13.5px; line-height: 1.65; color: #3E3E3E; box-sizing: border-box;');
+          td.style.backgroundColor = '#FFFFFF';
+          td.style.color = '#3E3E3E';
+          td.style.fontWeight = '400';
+          td.innerHTML = '新行内容';
+          cell.replaceWith(td);
+        }} else {{
+          cell.innerHTML = '新行内容';
+        }}
+      }});
+      clone.style.backgroundColor = '#FFFFFF';
+      refRow.after(clone);
+      const firstCell = clone.querySelector('td, th');
+      if (firstCell) {{
+        activeTableCell = firstCell;
+        const r = document.createRange();
+        r.selectNodeContents(firstCell);
+        const sel = window.getSelection();
+        if (sel) {{ sel.removeAllRanges(); sel.addRange(r); }}
+        detailContentEl.focus({{ preventScroll: true }});
+      }}
+      commitBlockChange(activeInsertBlock, '已在下方新增一行表格');
+    }}
+
+    function deleteActiveTableRow() {{
+      if (!activeInsertBlock) return;
+      ensureEditActive();
+      const tbl = activeInsertBlock.tagName === 'TABLE' ? activeInsertBlock : activeInsertBlock.querySelector('table');
+      if (!tbl) return;
+      const allRows = Array.from(tbl.querySelectorAll('tr'));
+      if (allRows.length <= 2) {{
+        showToast('表格至少保留表头与 1 行数据；如需删整表请点右侧「删除」');
+        return;
+      }}
+      let targetRow = (activeTableCell && tbl.contains(activeTableCell)) ? activeTableCell.closest('tr') : allRows[allRows.length - 1];
+      if (targetRow === allRows[0] && targetRow.querySelector('th')) {{
+        targetRow = allRows[allRows.length - 1];
+      }}
+      pushFmtHistory();
+      targetRow.remove();
+      activeTableCell = null;
+      commitBlockChange(activeInsertBlock, '已删除表格行（Cmd+Z 可撤销）');
+    }}
+
     function insertXiumiModule(kind) {{
       ensureEditActive();
       const article = detailContentEl.firstElementChild;
@@ -3355,37 +3781,64 @@ def render_studio_html(data: dict[str, Any]) -> str:
       let ref = (activeInsertBlock && isEditableInsertBlock(activeInsertBlock)) ? activeInsertBlock : null;
       const endStart = firstEnding(article);
       const isEditorial = currentStyle === 'editorial';
-      const theme = STUDIO.themes[currentArticle?.themeKey || 'navy'] || Object.values(STUDIO.themes)[0];
+      const theme = STUDIO.themes[currentArticle?.theme || currentArticle?.themeKey || 'navy'] || Object.values(STUDIO.themes)[0];
       pushFmtHistory();
 
       let el;
       let focusEl = null;
       if (kind === 'para') {{
-        el = document.createElement('section');
-        if (isEditorial) {{
-          el.setAttribute('style', 'padding: 10px 22px 0px; box-sizing: border-box;');
-          el.innerHTML = '<p style="white-space: normal; margin: 0px 0px 18px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: justify; box-sizing: border-box;">在这里输入正文内容...</p>';
-        }} else {{
-          el.setAttribute('style', 'text-align: justify; letter-spacing: 0.5px; line-height: 2; padding: 0px 2px; box-sizing: border-box;');
-          el.innerHTML = '<p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">在这里输入正文内容...</p><p style="white-space: normal; margin: 0px; padding: 0px; box-sizing: border-box;">&nbsp;</p>';
-        }}
+        el = createCleanBodyParagraphSection(article, 'justify');
         focusEl = el.querySelector('p');
+        if (focusEl) focusEl.textContent = '在这里输入正文内容...';
+      }} else if (kind === 'section') {{
+        const usedNums = Array.from(article.querySelectorAll('[data-hl-sec]')).map(s => parseInt(s.getAttribute('data-hl-sec') || '0', 10)).filter(n => n >= 1 && n <= 5);
+        const nextNum = Math.min(5, (usedNums.length ? Math.max(...usedNums) + 1 : 1));
+        const key = String(nextNum).padStart(2, '0');
+        const tplHtml = STUDIO.sectionHeaders?.[isEditorial ? 'editorial' : 'original']?.[key];
+        const tmp = document.createElement('div');
+        tmp.innerHTML = tplHtml || `<section data-hl-sec="${{key}}" style="margin:24px 2px 12px;"><p data-hl-sec-title="1" style="margin:0;font-size:20px;font-weight:700;color:#32436F;">在这里输入新章节标题</p></section>`;
+        el = tmp.firstElementChild;
+        focusEl = el?.querySelector('[data-hl-sec-title]') || el?.querySelector('p');
+      }} else if (kind === 'table') {{
+        el = document.createElement('section');
+        const pad = isEditorial ? 'padding: 6px 22px 18px;' : 'margin: 14px 2px 18px;';
+        el.setAttribute('data-hl-card', '1');
+        el.setAttribute('style', `${{pad}} box-sizing: border-box;`);
+        el.innerHTML = `<table style="width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.65; color: #3E3E3E; box-sizing: border-box;"><tr data-hl-t="bg" style="background-color: ${{theme.hl || '#EFECE6'}};"><th style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}}; color: #32436F; font-weight: 700; text-align: left;">对比维度</th><th style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}}; color: #32436F; font-weight: 700; text-align: left;">路径 A</th><th style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}}; color: #32436F; font-weight: 700; text-align: left;">路径 B</th></tr><tr style="background-color: #FFFFFF;"><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}}; font-weight: 700; color: #32436F;">时间与费用</td><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}};">点击直接填写</td><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}};">点击直接填写</td></tr><tr style="background-color: ${{theme.warm || '#FAF7F0'}};"><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}}; font-weight: 700; color: #32436F;">适合人群</td><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}};">点击直接填写</td><td style="padding: 9px 10px; border: 1px solid ${{theme.border || '#DDD6C8'}};">点击直接填写</td></tr></table>`;
+        focusEl = el.querySelector('td');
       }} else if (kind === 'quote') {{
         el = document.createElement('section');
-        el.setAttribute('data-hl-card', '1');
-        el.setAttribute('style', `margin: 14px 2px 18px; background-color: ${{theme.warm}}; border: 1px solid ${{theme.border}}; border-left: 4px solid ${{theme.primary}}; border-radius: 4px; padding: 14px 16px; box-sizing: border-box;`);
-        el.innerHTML = '<p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: #3E3E3E; text-align: justify; box-sizing: border-box;"><strong style="color: #32436F; box-sizing: border-box;">重点提示：</strong>在这里写核心观点或数据结论...</p>';
+        if (isEditorial) {{
+          el.setAttribute('style', 'padding: 4px 22px 18px; box-sizing: border-box;');
+          el.innerHTML = `<section data-hl-card="1" style="border-left: 3px solid #C9A770; background-color: #F8F4EE; padding: 14px 16px; box-sizing: border-box;"><p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: justify; box-sizing: border-box;"><strong style="color: #32436F; box-sizing: border-box;">重点提示：</strong>在这里写核心观点或数据结论...</p></section>`;
+        }} else {{
+          el.setAttribute('data-hl-card', '1');
+          el.setAttribute('style', `margin: 14px 2px 18px; background-color: ${{theme.warm}}; border: 1px solid ${{theme.border}}; border-left: 4px solid ${{theme.primary}}; border-radius: 4px; padding: 14px 16px; box-sizing: border-box;`);
+          el.innerHTML = '<p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: #3E3E3E; text-align: justify; box-sizing: border-box;"><strong style="color: #32436F; box-sizing: border-box;">重点提示：</strong>在这里写核心观点或数据结论...</p>';
+        }}
         focusEl = el.querySelector('p');
       }} else if (kind === 'label') {{
         el = document.createElement('section');
-        el.setAttribute('data-hl-card', '1');
-        el.setAttribute('style', 'margin: 16px 2px 18px; box-sizing: border-box;');
-        el.innerHTML = `<section style="padding: 0px 14px; margin-bottom: -11px; position: relative; z-index: 1; box-sizing: border-box;"><span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid ${{theme.border}}; color: #32436F; font-weight: 700; box-sizing: border-box;">小贴士</span></section><section style="border: 1px solid ${{theme.border}}; padding: 18px 15px 13px; background-color: ${{theme.soft}}; border-radius: 6px; box-sizing: border-box;"><p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: #3E3E3E; text-align: justify; box-sizing: border-box;">在这里补充实操建议或避坑提醒...</p></section>`;
-        focusEl = el.querySelector('p');
+        if (isEditorial) {{
+          el.setAttribute('style', 'padding: 6px 22px 18px; box-sizing: border-box;');
+          el.innerHTML = `<section data-hl-card="1" style="border: 1px solid #E2D9CC; border-top: 3px solid #32436F; background-color: #FFFFFF; border-radius: 4px; padding: 16px 18px; box-sizing: border-box;"><p style="margin: 0px 0px 8px; padding: 0px; font-size: 12px; letter-spacing: 0.12em; color: #32436F; font-weight: 700; box-sizing: border-box;">小贴士</p><p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 1.85; letter-spacing: 0.025em; color: #3E3E3E; text-align: justify; box-sizing: border-box;">在这里补充实操建议或避坑提醒...</p></section>`;
+          const ps = el.querySelectorAll('p');
+          focusEl = ps[ps.length - 1];
+        }} else {{
+          el.setAttribute('data-hl-card', '1');
+          el.setAttribute('style', 'margin: 16px 2px 18px; box-sizing: border-box;');
+          el.innerHTML = `<section style="padding: 0px 14px; margin-bottom: -11px; position: relative; z-index: 1; box-sizing: border-box;"><span style="display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 13px; background-color: #ffffff; border: 1px solid ${{theme.border}}; color: #32436F; font-weight: 700; box-sizing: border-box;">小贴士</span></section><section style="border: 1px solid ${{theme.border}}; padding: 18px 15px 13px; background-color: ${{theme.soft}}; border-radius: 6px; box-sizing: border-box;"><p style="white-space: normal; margin: 0px; padding: 0px; font-size: 16px; line-height: 2; letter-spacing: 0.5px; color: #3E3E3E; text-align: justify; box-sizing: border-box;">在这里补充实操建议或避坑提醒...</p></section>`;
+          focusEl = el.querySelector('p');
+        }}
       }} else if (kind === 'divider') {{
         el = document.createElement('section');
-        el.setAttribute('style', 'margin: 22px 2px; text-align: center; box-sizing: border-box;');
-        el.innerHTML = `<section style="height: 1px; background-color: ${{theme.border}}; width: 100%; box-sizing: border-box;"></section>`;
+        if (isEditorial) {{
+          el.setAttribute('style', 'margin: 14px 0px; padding: 8px 22px; text-align: center; box-sizing: border-box;');
+          el.innerHTML = '<section style="height: 1px; background-color: #E2D9CC; width: 100%; box-sizing: border-box;"></section>';
+        }} else {{
+          el.setAttribute('style', 'margin: 14px 0px; padding: 8px 2px; text-align: center; box-sizing: border-box;');
+          el.innerHTML = `<section style="height: 1px; background-color: ${{theme.border}}; width: 100%; box-sizing: border-box;"></section>`;
+        }}
       }}
       if (!el) return;
       if (ref) article.insertBefore(el, ref.nextSibling);
@@ -3405,7 +3858,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.getElementById('detail-content').addEventListener('mouseover', e => {{
       const img = e.target.closest('img');
       if (img) {{
-        const valid = getReplaceableImages(document.getElementById('detail-content'));
+        const valid = getActionableImages(document.getElementById('detail-content'));
         if (valid.includes(img)) showImgActionBar(img);
       }}
     }});
@@ -3414,6 +3867,30 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (img && img === activeHoverImg) {{
         hideBarTimer = setTimeout(hideImgActionBar, 320);
       }}
+    }});
+    document.getElementById('detail-title').addEventListener('dblclick', () => {{
+      if (document.body.classList.contains('phone-preview-mode')) return;
+      if (detailContentEl.getAttribute('contenteditable') !== 'true') toggleEdit();
+      document.getElementById('detail-title').focus();
+    }});
+    document.getElementById('detail-title').addEventListener('keydown', e => {{
+      if (e.key === 'Enter') {{
+        e.preventDefault();
+        detailContentEl.focus();
+      }}
+    }});
+    document.getElementById('detail-title').addEventListener('paste', e => {{
+      e.preventDefault();
+      const txt = (e.clipboardData?.getData('text/plain') || '').replace(/\\s+/g, ' ').trim();
+      if (txt) document.execCommand('insertText', false, txt);
+    }});
+    document.getElementById('detail-title').addEventListener('input', () => {{
+      if (!currentArticle) return;
+      cancelPendingSave();
+      const pending = setTimeout(() => {{
+        if (saveTimer === pending) persistCurrentEdit();
+      }}, 350);
+      saveTimer = pending;
     }});
     document.getElementById('detail-content').addEventListener('dblclick', e => {{
       if (document.body.classList.contains('phone-preview-mode')) return;
@@ -3432,8 +3909,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }}
     }});
     document.getElementById('detail-content').addEventListener('click', e => {{
+      activeTableCell = e.target.closest?.('td, th') || null;
       const img = e.target.closest('img');
-      if (img && getReplaceableImages(document.getElementById('detail-content')).includes(img)) {{
+      if (img && getActionableImages(document.getElementById('detail-content')).includes(img)) {{
         showImgActionBar(img);
         if (detailContentEl.getAttribute('contenteditable') === 'true') {{
           const blk = topBlockOf(img, detailContentEl);
@@ -3462,7 +3940,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (detailContentEl.getAttribute('contenteditable') !== 'true') return;
       const sel = window.getSelection();
       if (!sel?.rangeCount) return;
-      const blk = topBlockOf(sel.getRangeAt(0).startContainer, detailContentEl);
+      const node = sel.getRangeAt(0).startContainer;
+      activeTableCell = (node.nodeType === 1 ? node : node.parentElement)?.closest?.('td, th') || null;
+      const blk = topBlockOf(node, detailContentEl);
       if (isEditableInsertBlock(blk) && blk !== activeInsertBlock) setActiveEditBlock(blk);
     }});
     document.getElementById('detail-overlay').addEventListener('scroll', () => {{
@@ -3474,6 +3954,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function replacePhoto(img, src, caption, info) {{
       const wrap = img.closest('[data-hl-img-wrap]');
       const before = img.getAttribute('src');
+      img.removeAttribute('data-hl-orig-src');
       img.src = src;
       // An old picture's dimensions must not be copied into WeChat with a different one.
       img.removeAttribute('data-w');
@@ -3593,6 +4074,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function openGalleryModal(targetEl, mode = 'replace') {{
       ++photoRequest;
       hideImgActionBar();
+      hideBlockInsertBar();
       if (mode !== 'gridCover') {{
         pendingImgTarget = targetEl;
         pendingImgMode = targetEl ? mode : (currentArticle ? 'append' : 'browse');
@@ -3864,10 +4346,25 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const rootSec = detailContentEl.firstElementChild;
       if (!rootSec) return null;
       const validImgs = getReplaceableImages(detailContentEl);
+      const endStart = firstEnding(rootSec);
+      const isInLockedEnding = node => {{
+        if (!node) return false;
+        if (node.closest?.('[data-hl-ui-locked]') && (!node.closest('[data-hl-sec]') || node.closest('[data-hl-ending]'))) return true;
+        if (!endStart) return false;
+        for (let e = endStart; e; e = e.nextElementSibling) {{
+          if (e === node || e.contains(node)) return true;
+        }}
+        return false;
+      }};
       let el = rawTarget;
       if ((!el || !detailContentEl.contains(el)) && typeof clientX === 'number' && typeof clientY === 'number') {{
         const hit = document.elementFromPoint(clientX, clientY);
         if (hit && detailContentEl.contains(hit)) el = hit;
+      }}
+      // Never target inside the fixed 8-piece ending; clamp cleanly right BEFORE it.
+      if (el && isInLockedEnding(el)) {{
+        const er = endStart ? endStart.getBoundingClientRect() : detailContentEl.getBoundingClientRect();
+        return {{ mode: 'append', target: null, pos: 'after', rect: er }};
       }}
       // If dropped onto the floating image action bar, target the active hovered photo
       if (rawTarget && rawTarget.closest && rawTarget.closest('#img-action-bar') && activeHoverImg && validImgs.includes(activeHoverImg)) {{
@@ -3887,9 +4384,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
           return {{ mode: 'insert', target: wEl, pos: ratio < 0.15 ? 'before' : 'after', rect: wr }};
         }}
         let lineEl = el.closest('p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, [data-hl-img-wrap], table');
+        if (lineEl && (lineEl.closest('[data-hl-ui-locked]') || isInLockedEnding(lineEl))) lineEl = null;
         if (!lineEl || !detailContentEl.contains(lineEl)) {{
-          // Pick vertically closest line/block inside #detail-content so dropping on margins/gaps still lands cleanly
-          const cands = Array.from(rootSec.querySelectorAll('p, li, [data-hl-img-wrap], table')).filter(n => n.offsetHeight > 0);
+          // Pick vertically closest editable line/block inside #detail-content (excluding locked badges/ending)
+          const cands = Array.from(rootSec.querySelectorAll('p, li, [data-hl-img-wrap], table'))
+            .filter(n => n.offsetHeight > 0 && !n.closest('[data-hl-ui-locked]') && !isInLockedEnding(n));
           let best = null, bestDist = Infinity;
           for (const n of cands) {{
             const r = n.getBoundingClientRect();
@@ -3910,7 +4409,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         ? sel.getRangeAt(0).commonAncestorContainer
         : (lastRange && detailContentEl.contains(lastRange.commonAncestorContainer) ? lastRange.commonAncestorContainer : null);
       const caretEl = caretNode ? (caretNode.nodeType === 1 ? caretNode : caretNode.parentElement)?.closest('p, li, [data-hl-img-wrap], table') : null;
-      if (caretEl && detailContentEl.contains(caretEl)) {{
+      if (caretEl && detailContentEl.contains(caretEl) && !caretEl.closest('[data-hl-ui-locked]') && !isInLockedEnding(caretEl)) {{
         return {{ mode: 'insert', target: caretEl, pos: 'after', rect: caretEl.getBoundingClientRect() }};
       }}
       return {{ mode: 'append', target: null, pos: 'after', rect: detailContentEl.getBoundingClientRect() }};
@@ -4165,6 +4664,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (e.key === 'Escape') {{
         if (document.getElementById('gallery-modal').classList.contains('open')) closeGalleryModal();
         else if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
+        else if (document.getElementById('source-modal').classList.contains('open')) closeSourceModal();
+        else if (document.getElementById('backup-modal').classList.contains('open')) closeBackupModal();
+        else if (document.getElementById('qr-modal').classList.contains('open')) closeQrModal();
         else if (document.getElementById('fmt-bar').classList.contains('open') &&
             document.getElementById('fmt-toggle').offsetWidth &&
             document.getElementById('fmt-toggle').getAttribute('aria-expanded') === 'true') {{
@@ -4179,6 +4681,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     let lastRange = null;
     let fmtHistory = [];
     let fmtHistIdx = -1;
+    window.__hlBeforeSmartEdit = () => {{ pushFmtHistory(); }};
     function resetFmtHistory(initialHtml) {{
       lastRange = null;
       fmtHistory = [initialHtml];
@@ -4298,7 +4801,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const fmtBar = document.getElementById('fmt-bar');
       if (!fmtBar || !fmtBar.classList.contains('open')) return;
       saveSelectionIfInside();
-      const el = getActiveElement();
+      const root = document.getElementById('detail-content');
+      let el = getActiveElement();
+      if (!el || el === root || !root.contains(el)) {{
+        el = activeInsertBlock?.querySelector('p:not([data-hl-cap])')
+          || root?.querySelector('[data-hl-p] p, p:not([data-hl-cap])')
+          || null;
+      }}
       if (!el) return;
       const cs = window.getComputedStyle(el);
       const block = findClosestBlock(el) || el;
@@ -4313,7 +4822,6 @@ def render_studio_html(data: dict[str, Any]) -> str:
       let hasStrike = false;
       let decoStyle = '';
       let walk = el;
-      const root = document.getElementById('detail-content');
       while (walk && walk !== root) {{
         const wcs = window.getComputedStyle(walk);
         const wdeco = (wcs.textDecorationLine || wcs.textDecoration || '').toLowerCase();
@@ -4765,9 +5273,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const base = isPublic
         ? (window.location.origin + window.location.pathname).replace(/index\\.html$/, '')
         : LIVE_STUDIO_BASE;
-      if (scope !== 'article' || !currentArticle) return base;
+      if (scope !== 'article' || !currentArticle || currentArticle.isCustom) return base;
       const params = new URLSearchParams();
-      const idx = STUDIO.articles.findIndex(x => x.id === currentArticle.id);
+      const builtIns = STUDIO.articles.filter(x => !x.isCustom);
+      const idx = builtIns.findIndex(x => x.id === currentArticle.id);
       if (idx >= 0) params.set('i', String(idx));
       else params.set('a', currentArticle.id);
       if (currentStyle === 'editorial') params.set('m', 'e');
@@ -4791,15 +5300,24 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const link = document.getElementById('qr-open-link');
       if (link) link.href = url;
       const titleEl = document.getElementById('qr-modal-title');
-      if (titleEl) titleEl.textContent = currentQrScope === 'article' ? '📱 扫码在手机看本篇' : '📱 扫码在手机看全部 11 篇';
+      if (titleEl) titleEl.textContent = currentQrScope === 'article' ? '📱 扫码在手机看本篇' : '📱 扫码在手机看全部图文';
       const warn = document.getElementById('qr-draft-warn');
       if (warn) {{
-        const hasLocalEdit = currentQrScope === 'article' && currentArticle && !!getSavedEdit(currentArticle, currentStyle);
-        warn.style.display = hasLocalEdit ? 'block' : 'none';
+        if (currentQrScope === 'article' && currentArticle?.isCustom) {{
+          warn.textContent = '提示：这是一篇保存在当前电脑浏览器里的本地新建图文，扫码将打开线上工作台总览；如需发给他人看，可点「下载单篇 .html」或直接「复制富文本」。';
+          warn.style.display = 'block';
+        }} else {{
+          warn.textContent = '提示：你刚在本机手改或拖入的本地图片仅保存在当前电脑浏览器里，手机扫码看到的是线上已同步版本。';
+          const hasLocalEdit = currentQrScope === 'article' && currentArticle && !!getSavedEdit(currentArticle, currentStyle);
+          warn.style.display = hasLocalEdit ? 'block' : 'none';
+        }}
       }}
     }}
 
     function openQrModal(scope = 'article') {{
+      hideImgActionBar();
+      hideBlockInsertBar();
+      flushPendingSave();
       const tabs = document.getElementById('qr-tabs');
       if (tabs) tabs.style.display = currentArticle ? 'flex' : 'none';
       setQrScope(scope);
@@ -4812,6 +5330,252 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function copyQrUrl() {{
       copyPlainText(currentQrUrl, '手机预览链接已复制');
+    }}
+
+    // ===== Source / External Xiumi Block Modal, Custom New Article & JSON Backup =====
+    let savedInsertTargetForModal = null;
+    function switchSourceTab(tab) {{
+      const isSnippet = tab !== 'full';
+      document.getElementById('src-tab-snippet').classList.toggle('active', isSnippet);
+      document.getElementById('src-tab-full').classList.toggle('active', !isSnippet);
+      document.getElementById('src-pane-snippet').style.display = isSnippet ? 'block' : 'none';
+      document.getElementById('src-pane-full').style.display = isSnippet ? 'none' : 'block';
+      if (!isSnippet && currentArticle) {{
+        document.getElementById('src-full-ta').value = getCleanDetailHtml().trim();
+      }}
+    }}
+    function openSourceModal(defaultTab = 'snippet') {{
+      if (!currentArticle) return;
+      savedInsertTargetForModal = (activeInsertBlock && isEditableInsertBlock(activeInsertBlock)) ? activeInsertBlock : null;
+      hideImgActionBar();
+      hideBlockInsertBar();
+      flushPendingSave();
+      document.getElementById('src-full-ta').value = getCleanDetailHtml().trim();
+      switchSourceTab(defaultTab);
+      document.getElementById('source-modal').classList.add('open');
+    }}
+    function closeSourceModal() {{
+      document.getElementById('source-modal').classList.remove('open');
+    }}
+    function insertSanitizedSnippet() {{
+      if (!currentArticle) return;
+      const raw = (document.getElementById('src-snippet-ta').value || '').trim();
+      if (!raw) {{ showToast('请先粘贴要插入的 HTML 代码'); return; }}
+      const clean = sanitizeWeChatHtml(raw).trim();
+      if (!clean) {{ showToast('未检测到有效可插入的排版内容（脚本或非法标签已过滤）'); return; }}
+      ensureEditActive();
+      const article = detailContentEl.firstElementChild;
+      if (!article) return;
+      pushFmtHistory();
+      const holder = document.createElement('div');
+      holder.innerHTML = clean;
+      const wrap = document.createElement('section');
+      wrap.setAttribute('data-hl-custom-snippet', '1');
+      const pad = currentStyle === 'editorial' ? 'padding: 6px 22px 16px;' : 'margin: 12px 2px 16px;';
+      wrap.setAttribute('style', `${{pad}} box-sizing: border-box;`);
+      while (holder.firstChild) wrap.appendChild(holder.firstChild);
+      const ref = (savedInsertTargetForModal && article.contains(savedInsertTargetForModal)) ? savedInsertTargetForModal : null;
+      const endStart = firstEnding(article);
+      if (ref) article.insertBefore(wrap, ref.nextSibling);
+      else if (endStart && !window.__hlUnlockAll) article.insertBefore(wrap, endStart);
+      else article.appendChild(wrap);
+      ensureMobileSafeImages(detailContentEl);
+      closeSourceModal();
+      document.getElementById('src-snippet-ta').value = '';
+      wrap.scrollIntoView?.({{ block: 'center' }});
+      commitBlockChange(wrap, '已安全插入外部排版块（Cmd+Z 可撤销）');
+    }}
+    function applyFullSourceEdit() {{
+      if (!currentArticle) return;
+      const raw = (document.getElementById('src-full-ta').value || '').trim();
+      if (!raw) {{ showToast('源码不能为空；如需恢复初版请点「还原默认稿」'); return; }}
+      const clean = sanitizeWeChatHtml(raw).trim();
+      if (!clean) {{ showToast('源码解析为空，未覆盖当前内容'); return; }}
+      ensureEditActive();
+      pushFmtHistory();
+      if (/^<section\\b/i.test(clean)) {{
+        detailContentEl.innerHTML = clean;
+      }} else {{
+        detailContentEl.innerHTML = `<section data-hl-theme="navy" style="letter-spacing: 0px; overflow-wrap: anywhere; box-sizing: border-box; font-size: 16px; color: #3E3E3E;">${{clean}}</section>`;
+      }}
+      repairChapterMarkers(detailContentEl);
+      lockFixedBlocks(detailContentEl);
+      ensureMobileSafeImages(detailContentEl);
+      pushFmtHistory();
+      persistCurrentEdit();
+      refreshSideImageList();
+      refreshLiveWordCount();
+      closeSourceModal();
+      showToast('已应用整篇 HTML 源码修改（Cmd+Z 可撤销）');
+    }}
+
+    function createNewCustomArticle() {{
+      if (currentArticle && !canLeaveDraft()) return;
+      const tpl = STUDIO.starterTemplate;
+      if (!tpl) {{ showToast('新建模板加载失败'); return; }}
+      const now = new Date();
+      const iso = formatIsoDay(now);
+      const id = 'custom-' + iso.replace(/-/g, '') + '-' + Date.now().toString(36);
+      const customs = loadCustomArticles();
+      const seq = customs.length + 1;
+      const title = `海荔新稿 #${{seq}}：点击标题直接改成你的正式推文标题`;
+      const revO = 'cust-' + Date.now().toString(36);
+      const rec = {{
+        id,
+        isCustom: true,
+        date: iso,
+        dateCompact: iso.replace(/-/g, ''),
+        title,
+        shortName: '海荔自建新稿' + seq,
+        category: tpl.category || '三大点',
+        statusDefault: 'todo',
+        hook: tpl.hook,
+        openingSubtitle: tpl.openingSubtitle,
+        cover: tpl.cover,
+        theme: tpl.theme || 'navy',
+        themeName: tpl.themeName || '海荔经典蓝',
+        themePrimary: tpl.themePrimary || '#32436F',
+        headerStyle: 'xiumi_sprite',
+        headerStyleName: '原版雪碧图',
+        wordCount: 260,
+        cjkCount: 255,
+        bodyImages: 1,
+        searchText: title + ' ' + (tpl.hook || ''),
+        htmlOriginal: tpl.htmlOriginal,
+        htmlEditorial: tpl.htmlEditorial,
+        revOriginal: revO,
+        revEditorial: revO + 'e',
+        hasEditorialWarn: false,
+        staleAfter: '',
+        staleNote: '',
+        relPath: '',
+      }};
+      customs.unshift(rec);
+      if (!saveCustomArticles(customs)) return;
+      hydrateCustomArticles();
+      renderKpis();
+      renderPills();
+      renderGrid();
+      openDetail(id);
+      if (detailContentEl.getAttribute('contenteditable') !== 'true') toggleEdit();
+      showToast('已新建海荔图文并开启编辑：标题、小标题、正文与配图均可直接改');
+    }}
+
+    function deleteCustomArticle(id) {{
+      const hit = STUDIO.articles.find(a => a.id === id && a.isCustom);
+      if (!hit) return;
+      if (!window.confirm(`确定删除自建图文「${{effectiveTitle(hit)}}」吗？删除前建议先导出备份或下载单篇 .html。`)) return;
+      const customs = loadCustomArticles().filter(c => c.id !== id);
+      if (!saveCustomArticles(customs)) return;
+      const edits = loadEdits(true);
+      if (edits) {{
+        delete edits[editKey(id, 'original')];
+        delete edits[editKey(id, 'editorial')];
+        saveEdits(edits);
+      }}
+      const statuses = loadStatuses(true);
+      if (statuses && id in statuses) {{
+        delete statuses[id];
+        saveStatuses(statuses);
+      }}
+      hydrateCustomArticles();
+      renderKpis();
+      renderPills();
+      renderGrid();
+      showToast('已删除自建图文');
+    }}
+
+    function openBackupModal() {{
+      hideImgActionBar();
+      hideBlockInsertBar();
+      flushPendingSave();
+      const edits = loadEdits();
+      const customs = loadCustomArticles();
+      const statuses = loadStatuses();
+      const sumEl = document.getElementById('backup-summary');
+      if (sumEl) {{
+        sumEl.innerHTML = `当前浏览器已保存：<strong>${{Object.keys(edits).length}} 份</strong>手改版式草稿 · <strong>${{customs.length}} 篇</strong>自建新图文 · <strong>${{Object.keys(statuses).length}} 条</strong>发布状态记录。<br><span style="font-size:12px;color:#666;">导出为 .json 文件后可发给同事或在另一台电脑一键导入还原。</span>`;
+      }}
+      document.getElementById('backup-modal').classList.add('open');
+    }}
+    function closeBackupModal() {{
+      document.getElementById('backup-modal').classList.remove('open');
+    }}
+    function exportStudioBackupJson() {{
+      flushPendingSave();
+      const payload = {{
+        app: 'haili-wechat-studio',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        edits: loadEdits(),
+        statuses: loadStatuses(),
+        customArticles: loadCustomArticles(),
+      }};
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {{ type: 'application/json;charset=utf-8' }});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `海荔公众号工作台备份_${{formatIsoDay(new Date())}}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      showToast('已导出工作台备份 (.json)');
+    }}
+    function importStudioBackupFile(inputEl) {{
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {{
+        inputEl.value = '';
+        try {{
+          const data = JSON.parse(String(reader.result || ''));
+          if (!data || typeof data !== 'object' || (!data.edits && !data.customArticles && !data.statuses)) {{
+            showToast('备份文件格式不正确，未导入');
+            return;
+          }}
+          if (Array.isArray(data.customArticles)) {{
+            const existing = loadCustomArticles();
+            const mergedMap = new Map(existing.map(c => [c.id, c]));
+            data.customArticles.forEach(c => {{
+              if (c && typeof c.id === 'string' && typeof c.htmlOriginal === 'string') {{
+                mergedMap.set(c.id, {{
+                  ...c,
+                  isCustom: true,
+                  htmlOriginal: sanitizeWeChatHtml(c.htmlOriginal),
+                  htmlEditorial: sanitizeWeChatHtml(c.htmlEditorial || c.htmlOriginal),
+                }});
+              }}
+            }});
+            saveCustomArticles(Array.from(mergedMap.values()));
+          }}
+          if (data.edits && typeof data.edits === 'object' && !Array.isArray(data.edits)) {{
+            const curEdits = loadEdits(true) || {{}};
+            Object.entries(data.edits).forEach(([k, v]) => {{
+              if (isUsableDraft(v)) {{
+                curEdits[k] = {{ ...v, html: sanitizeWeChatHtml(v.html) }};
+              }}
+            }});
+            saveEdits(curEdits);
+          }}
+          if (data.statuses && typeof data.statuses === 'object' && !Array.isArray(data.statuses)) {{
+            const curSt = loadStatuses(true) || {{}};
+            Object.entries(data.statuses).forEach(([k, v]) => {{
+              if (v === 'done' || v === 'todo') curSt[k] = v;
+            }});
+            saveStatuses(curSt);
+          }}
+          hydrateCustomArticles();
+          renderKpis();
+          renderPills();
+          renderGrid();
+          if (currentArticle) renderDetail();
+          closeBackupModal();
+          showToast('备份导入成功，草稿与新建图文已恢复');
+        }} catch (_) {{
+          showToast('JSON 解析失败，请选择正确的工作台备份文件');
+        }}
+      }};
+      reader.readAsText(file, 'utf-8');
     }}
 
     function syncPhoneBar() {{
@@ -4849,7 +5613,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const p = qs.get('p') || qs.get('preview');
       if (d && parseIsoDay(d)) activePublishDateStr = d;
       let art = null;
-      if (idxParam !== null && /^\\d+$/.test(idxParam)) art = STUDIO.articles[Number(idxParam)] || null;
+      const builtIns = STUDIO.articles.filter(x => !x.isCustom);
+      if (idxParam !== null && /^\\d+$/.test(idxParam)) art = builtIns[Number(idxParam)] || null;
       if (!art && aidParam) art = STUDIO.articles.find(x => x.id === aidParam) || null;
       if (art) {{
         const isPhonePreview = (p === '1' || p === 'phone');
