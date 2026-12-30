@@ -719,18 +719,15 @@
       if (!host || host.getAttribute('contenteditable') !== 'true' || e.button !== 0) return false;
       const article = host.firstElementChild;
       if (!article) return false;
-      // Case 1: Clicked directly on or beside a locked 01-05 chapter badge
-      const secHit = e.target?.closest?.('[data-hl-sec], [data-hl-sec-style]');
-      if (secHit && !window.__hlUnlockAll) {
-        const titleP = secHit.querySelector('[data-hl-sec-title]');
-        const inTitle = titleP && titleP.contains(e.target);
-        if (!inTitle) {
-          const top = topBlockOf(secHit, host);
-          if (top) {
-            e.preventDefault();
-            focusOrInsertLineBefore(top, host);
-            return true;
-          }
+      // Case 1: Clicked directly on a locked 01-05 chapter badge image box
+      const lockedHit = e.target?.closest?.('[data-hl-ui-locked]');
+      const secHit = lockedHit?.closest?.('[data-hl-sec], [data-hl-sec-style]');
+      if (lockedHit && secHit && !window.__hlUnlockAll) {
+        const top = topBlockOf(secHit, host);
+        if (top) {
+          e.preventDefault();
+          focusOrInsertLineBefore(top, host);
+          return true;
         }
       }
       // Case 2: Clicked in the white vertical margin/gap directly above any 01-05 chapter block

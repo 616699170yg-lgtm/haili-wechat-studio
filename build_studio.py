@@ -793,15 +793,46 @@ def render_studio_html(data: dict[str, Any]) -> str:
       background: #FDF9F0;
       transform: translateY(-2px);
     }}
+    .wx-title-row {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 8px;
+    }}
+    .wx-title-edit-btn {{
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid #D8CEBC;
+      background: #FAF6EE;
+      color: var(--navy);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }}
+    .wx-title-edit-btn:hover {{
+      background: #F3EAD7;
+      border-color: var(--gold);
+    }}
     #detail-title[contenteditable="true"] {{
-      outline: 1.5px dashed #C9A770;
-      outline-offset: 4px;
+      outline: 1.5px dashed rgba(201, 167, 112, 0.65);
+      outline-offset: 3px;
       border-radius: 4px;
       cursor: text;
+      transition: background 0.14s ease, outline-color 0.14s ease;
+    }}
+    #detail-title[contenteditable="true"]:hover {{
+      background: #FFFDF8;
+      outline-color: #C9A770;
     }}
     #detail-title[contenteditable="true"]:focus {{
       background: #FFFDF7;
-      outline-color: #32436F;
+      outline: 2px solid #32436F;
+      outline-offset: 3px;
     }}
     .src-tabs {{
       display: flex;
@@ -922,11 +953,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     .phone-frame.editorial-pad .wx-header {{ padding: 0 22px 14px; }}
     .wx-title {{
+      flex: 1 1 0%;
+      min-width: 0;
       font-size: 20px;
       font-weight: 700;
       line-height: 1.45;
       color: #000000;
-      margin: 0 0 8px;
+      margin: 0;
     }}
     .wx-sub {{ font-size: 12px; color: #8A8A8A; margin: 0; }}
     .wx-word-bar {{
@@ -1295,6 +1328,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     body.phone-preview-mode .side-panel,
     body.phone-preview-mode #sync-banner,
     body.phone-preview-mode #save-warning,
+    body.phone-preview-mode .wx-title-edit-btn,
     body.phone-preview-mode .wx-word-bar,
     body.phone-preview-mode .wx-sub {{
       display: none !important;
@@ -1838,11 +1872,28 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <span class="fmt-sep"></span>
           <button class="fmt-btn" id="btn-bold" title="加粗" onmousedown="event.preventDefault()" onclick="execFmt('bold')"><strong>B</strong></button>
           <button class="fmt-btn" id="btn-italic" title="斜体" onmousedown="event.preventDefault()" onclick="execFmt('italic')"><em>I</em></button>
-          <button class="fmt-btn" id="btn-underline" title="下划线" onmousedown="event.preventDefault()" onclick="execFmt('underline')"><u>U</u></button>
+          <button class="fmt-btn" id="btn-underline" title="切换下划线（Cmd+U）" onmousedown="event.preventDefault()" onclick="execFmt('underline')"><u>U</u></button>
           <button class="fmt-btn" id="btn-strike" title="删除线" onmousedown="event.preventDefault()" onclick="execFmt('strikeThrough')"><s>S</s></button>
 
           <span class="fmt-sep"></span>
+          <span class="fmt-label">下划线</span>
+          <button class="fmt-btn" id="btn-ul-solid" title="实线下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('solid')" style="text-decoration:underline solid #32436F;text-decoration-thickness:2px;text-underline-offset:3px;">实线</button>
+          <button class="fmt-btn" id="btn-ul-wavy" title="波浪下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('wavy')" style="text-decoration:underline wavy #D95F3B;text-decoration-thickness:2px;text-underline-offset:3px;">波浪线</button>
+          <button class="fmt-btn" id="btn-ul-dashed" title="虚线下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('dashed')" style="text-decoration:underline dashed #C9A770;text-decoration-thickness:2px;text-underline-offset:3px;">虚线</button>
+          <button class="fmt-btn" id="btn-ul-dotted" title="点状下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('dotted')" style="text-decoration:underline dotted #32436F;text-decoration-thickness:2.5px;text-underline-offset:3px;">点线</button>
+          <button class="fmt-btn" id="btn-ul-double" title="双实线下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('double')" style="text-decoration:underline double #32436F;text-decoration-thickness:1.5px;text-underline-offset:3px;">双线</button>
+          <button class="fmt-btn" id="btn-ul-marker" title="半高荧光底线（全机型稳定）" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('marker')" style="background:linear-gradient(transparent 56%, rgba(255,202,0,0.55) 56%);">荧光线</button>
+          <button class="fmt-btn" id="btn-ul-none" title="取消选中文字的下划线" onmousedown="event.preventDefault()" onclick="applyUnderlineStyle('none')">无线</button>
+          <span class="fmt-label" style="margin-left:2px;">线色</span>
+          <button class="fmt-swatch" style="background:#FFCA00" data-ul-ink="#FFCA00" aria-pressed="true" title="下划线颜色：海荔琥珀黄 #FFCA00" onmousedown="event.preventDefault()" onclick="setUnderlineColor(this.dataset.ulInk)"></button>
+          <button class="fmt-swatch" style="background:#32436F" data-ul-ink="#32436F" title="下划线颜色：海荔深蓝 #32436F" onmousedown="event.preventDefault()" onclick="setUnderlineColor(this.dataset.ulInk)"></button>
+          <button class="fmt-swatch" style="background:#D95F3B" data-ul-ink="#D95F3B" title="下划线颜色：重点砖红 #D95F3B" onmousedown="event.preventDefault()" onclick="setUnderlineColor(this.dataset.ulInk)"></button>
+          <button class="fmt-swatch" style="background:#3E3E3E" data-ul-ink="#3E3E3E" title="下划线颜色：原版炭黑 #3E3E3E" onmousedown="event.preventDefault()" onclick="setUnderlineColor(this.dataset.ulInk)"></button>
+          <input type="color" id="fmt-ul-pick" class="fmt-color-pick" value="#FFCA00" title="自由选择任意下划线颜色" onfocus="pushFmtHistory()" oninput="setUnderlineColor(this.value, true)" />
+
+          <span class="fmt-sep"></span>
           <button class="fmt-btn" id="btn-hl-dash" title="深蓝加粗 + 黄虚线" onmousedown="event.preventDefault()" onclick="applyPreset('dashed')" style="color:#32436f;border-bottom:2px dashed #ffca00;">黄虚线</button>
+          <button class="fmt-btn" id="btn-hl-wavy-preset" title="深蓝加粗 + 黄波浪" onmousedown="event.preventDefault()" onclick="applyPreset('wavy')" style="color:#32436f;text-decoration:underline wavy #ffca00;text-underline-offset:2px;">黄波浪</button>
           <button class="fmt-btn" id="btn-hl-wave" title="海荔深蓝加粗 + 薄荷底" onmousedown="event.preventDefault()" onclick="applyPreset('mintbg')" style="background:#E2F4EE;color:#32436F;font-weight:700;">薄荷签</button>
           <button class="fmt-btn" id="btn-hl-gold" title="海荔深蓝加粗 + 淡金底" onmousedown="event.preventDefault()" onclick="applyPreset('goldbg')" style="background:#FDF0D8;color:#32436F;font-weight:700;">淡金底</button>
           <button class="fmt-btn" title="海荔深蓝加粗 + 樱粉底" onmousedown="event.preventDefault()" onclick="applyPreset('pinkbg')" style="background:#FCE8EB;color:#32436F;font-weight:700;">樱粉签</button>
@@ -1936,7 +1987,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
     <div class="detail-stage">
       <div class="phone-frame" id="phone-frame">
         <div class="wx-header">
-          <h1 class="wx-title" id="detail-title"></h1>
+          <div class="wx-title-row">
+            <h1 class="wx-title" id="detail-title" spellcheck="false"></h1>
+            <button type="button" class="wx-title-edit-btn" id="detail-title-edit-btn" onclick="focusDetailTitleEdit()" title="点击直接修改文章主标题（回车完成，自动保存）">✏️ 改标题</button>
+          </div>
           <div class="wx-word-bar" id="detail-word-bar"></div>
           <p class="wx-sub" id="detail-sub"></p>
         </div>
@@ -1972,7 +2026,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
           <input type="file" id="img-file-input" accept="image/*" multiple style="display:none;" />
           <input type="file" id="cover-only-input" accept="image/*" style="display:none;" />
           <button class="btn btn-light" id="side-toggle-status" onclick="toggleCurrentStatus()">标记为已发布</button>
+          <button class="btn btn-light" onclick="duplicateCurrentAsNewArticle()">📋 复制本篇为新图文</button>
           <button class="btn btn-light" onclick="openQrModal('article')">📱 手机扫码预览本篇</button>
+          <button class="btn btn-light" onclick="openTitleEditModal(currentArticle && currentArticle.id)">✏️ 修改文章标题</button>
           <button class="btn btn-light" onclick="copyDetailTitle()">复制文章标题</button>
           <button class="btn btn-light" onclick="copyCoverUrl()">复制首图链接</button>
           <button class="btn btn-light" onclick="copyDetailSource()">复制纯 HTML 源码</button>
@@ -2106,7 +2162,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       </div>
       <div class="qr-tabs" id="qr-tabs">
         <button id="qr-tab-article" class="active" onclick="setQrScope('article')">当前篇 · 手机纯净预览</button>
-        <button id="qr-tab-home" onclick="setQrScope('home')">工作台总览（全部 11 篇）</button>
+        <button id="qr-tab-home" onclick="setQrScope('home')">工作台总览（全部图文）</button>
       </div>
       <div class="qr-box" id="qr-svg-wrap"></div>
       <div class="qr-draft-warn" id="qr-draft-warn">
@@ -2120,12 +2176,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
     </div>
   </div>
 
+  <!-- Title Quick Edit Modal -->
+  <div class="modal-backdrop" id="title-modal" onclick="if(event.target===this) closeTitleEditModal()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h2>✏️ 修改文章标题</h2>
+          <div style="font-size:12px;color:#666;margin-top:3px;">保存后将同步更新卡片标题、详情页主标题、一键复制标题与单篇 .html 导出</div>
+        </div>
+        <button class="mini-btn" onclick="closeTitleEditModal()">关闭</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <textarea id="title-modal-input" rows="3" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #D8CEBC;border-radius:6px;font-size:15px;font-weight:700;line-height:1.5;color:#1E2E4F;font-family:inherit;resize:vertical;" placeholder="输入微信公众号推文主标题..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666;">
+          <span>提示：在详情页也可直接单击主标题原地修改</span>
+          <span id="title-modal-counter">当前 0 字（公众号上限 64 字）</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+          <button type="button" class="mini-btn" id="title-modal-reset" onclick="resetTitleFromModal()">恢复默认原题</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="mini-btn" onclick="closeTitleEditModal()">取消</button>
+            <button type="button" class="mini-btn primary" style="padding:7px 16px;" onclick="saveTitleFromModal()">保存新标题</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Phone Clean Preview Bottom Switcher -->
   <div id="phone-preview-bar">
     <button id="pp-orig-btn" class="active" onclick="setStyleMode('original'); syncPhoneBar();">多色差异版</button>
     <button id="pp-ed-btn" onclick="setStyleMode('editorial'); syncPhoneBar();">海荔期刊体</button>
     <button id="pp-retry-img-btn" style="display:none;background:#C9A770;color:#1E2E4F;" onclick="retryBrokenPreviewImages()">重试图片</button>
-    <button onclick="exitPhonePreviewMode()">全部 11 篇 ↗</button>
+    <button id="pp-all-btn" onclick="exitPhonePreviewMode()">全部图文 ↗</button>
   </div>
 
   <!-- Xiumi-style Block Floating Action Bar (Edit mode only, outside editable content) -->
@@ -2152,8 +2235,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
     const STUDIO = JSON.parse(document.getElementById('studio-data').textContent);
     const STATUS_KEY = 'haili_wechat_studio_status_v1';
     const EDITS_KEY = 'haili_wechat_studio_edits_v1';
+    const TITLE_KEY = 'haili_wechat_studio_titles_v1';
     const CUSTOM_ARTICLES_KEY = 'haili_wechat_custom_articles_v1';
-    const FILTERS = ['全部', '三大点', '四大点', '五大点', '待发布', '已发布'];
+    const FILTERS = ['待发布', '三大点', '四大点', '五大点', '已发布'];
     window.__hlUnlockAll = false;
 
     function sanitizeWeChatHtml(rawHtml) {{
@@ -2186,22 +2270,121 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return doc.body.innerHTML;
     }}
 
-    function loadCustomArticles() {{
+    // ===== Unlimited Browser Storage Engine (IndexedDB + Instant Memory Cache + Legacy localStorage Migration) =====
+    const IDB_NAME = 'haili_wechat_studio_idb_v1';
+    const IDB_STORE = 'kv';
+    const ALL_STORE_KEYS = [CUSTOM_ARTICLES_KEY, EDITS_KEY, STATUS_KEY, TITLE_KEY];
+    const memStore = new Map();
+    const memCorrupt = new Set();
+    const dirtyBeforeIdb = new Set();
+    let idbDb = null;
+    let idbAvailable = typeof indexedDB !== 'undefined';
+    let idbWriteChain = Promise.resolve();
+
+    function hlCloneVal(v) {{
+      if (v === undefined || v === null) return v;
+      try {{ return structuredClone(v); }} catch (_) {{ return JSON.parse(JSON.stringify(v)); }}
+    }}
+
+    // Synchronous frame-0 bootstrap from localStorage (when present and non-overflowed)
+    for (const k of ALL_STORE_KEYS) {{
       try {{
-        const arr = JSON.parse(localStorage.getItem(CUSTOM_ARTICLES_KEY) ?? '[]');
-        return Array.isArray(arr) ? arr.filter(x => x && typeof x.id === 'string' && typeof x.htmlOriginal === 'string') : [];
+        const raw = localStorage.getItem(k);
+        if (raw !== null) {{
+          memStore.set(k, JSON.parse(raw));
+        }}
       }} catch (_) {{
-        return [];
+        memCorrupt.add(k);
       }}
     }}
-    function saveCustomArticles(list) {{
+
+    function openStudioIdb() {{
+      if (!idbAvailable) return Promise.resolve(null);
+      if (idbDb) return Promise.resolve(idbDb);
+      return new Promise(resolve => {{
+        try {{
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {{
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          }};
+          req.onsuccess = () => {{ idbDb = req.result; resolve(idbDb); }};
+          req.onerror = () => {{ idbAvailable = false; resolve(null); }};
+        }} catch (_) {{
+          idbAvailable = false;
+          resolve(null);
+        }}
+      }});
+    }}
+
+    function queueIdbPut(key, clonedVal, ts = Date.now()) {{
+      if (!idbAvailable) return Promise.resolve(false);
+      idbWriteChain = idbWriteChain.then(() => openStudioIdb()).then(db => {{
+        if (!db) return false;
+        return new Promise(resolve => {{
+          try {{
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put({{ __hlWrapped: 1, ts, val: clonedVal }}, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          }} catch (_) {{
+            resolve(false);
+          }}
+        }});
+      }});
+      return idbWriteChain;
+    }}
+    window.__hlFlushStorage = () => idbWriteChain;
+
+    function hlReadStore(key, fallbackVal) {{
+      if (memCorrupt.has(key)) return undefined;
+      if (!memStore.has(key)) return hlCloneVal(fallbackVal);
+      return hlCloneVal(memStore.get(key));
+    }}
+
+    function hlWriteStore(key, val, errToast) {{
+      const cloned = hlCloneVal(val);
+      const ts = Date.now();
+      memStore.set(key, cloned);
+      memCorrupt.delete(key);
+      dirtyBeforeIdb.add(key);
+      let lsSaved = false;
       try {{
-        localStorage.setItem(CUSTOM_ARTICLES_KEY, JSON.stringify(list));
-        return true;
+        const ser = JSON.stringify(cloned);
+        if (ser.length < 1800000) {{
+          localStorage.setItem(key, ser);
+          localStorage.setItem(key + '__ts', String(ts));
+          localStorage.removeItem(key + '__idb_only');
+          lsSaved = true;
+        }} else if (idbAvailable) {{
+          localStorage.removeItem(key);
+          localStorage.setItem(key + '__ts', String(ts));
+          localStorage.setItem(key + '__idb_only', '1');
+        }}
       }} catch (_) {{
-        showToast('新建图文未能保存，请检查浏览器存储空间');
-        return false;
+        if (idbAvailable) {{
+          try {{
+            localStorage.removeItem(key);
+            localStorage.setItem(key + '__ts', String(ts));
+            localStorage.setItem(key + '__idb_only', '1');
+          }} catch (_2) {{}}
+        }}
       }}
+      if (idbAvailable) {{
+        queueIdbPut(key, cloned, ts);
+        return true;
+      }}
+      if (!lsSaved && errToast) showToast(errToast);
+      return lsSaved;
+    }}
+
+    function loadCustomArticles() {{
+      const arr = hlReadStore(CUSTOM_ARTICLES_KEY, []);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x.id === 'string' && typeof x.htmlOriginal === 'string') : [];
+    }}
+    function saveCustomArticles(list) {{
+      return hlWriteStore(CUSTOM_ARTICLES_KEY, list, '新建图文未能保存，请检查浏览器存储权限');
     }}
     function hydrateCustomArticles() {{
       const builtIns = STUDIO.articles.filter(a => !a.isCustom);
@@ -2210,7 +2393,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
     hydrateCustomArticles();
 
-    let activeFilter = '全部';
+    let activeFilter = '待发布';
     let searchQuery = '';
     let currentArticle = null;
     let currentStyle = 'original';
@@ -2223,10 +2406,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
     let saveFailed = false;
 
     function loadStoredMap(key, forWrite) {{
-      try {{
-        const map = JSON.parse(localStorage.getItem(key) ?? '{{}}');
-        if (map && typeof map === 'object' && !Array.isArray(map)) return map;
-      }} catch (e) {{}}
+      const map = hlReadStore(key, {{}});
+      if (map && typeof map === 'object' && !Array.isArray(map)) return map;
       // A failed read must not turn the next write into a wipe of every article.
       if (forWrite) showToast('无法读取本地记录，未覆盖原有数据');
       return forWrite ? null : {{}};
@@ -2241,20 +2422,27 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return Object.fromEntries(Object.entries(map).filter(([, value]) => isUsableDraft(value)));
     }}
     function saveEdits(map) {{
-      try {{
-        localStorage.setItem(EDITS_KEY, JSON.stringify(map));
-        return true;
-      }} catch (e) {{
-        showToast('未保存：浏览器存储不可用或空间不足，请先备份修改');
-        return false;
-      }}
+      return hlWriteStore(EDITS_KEY, map, '未保存：浏览器存储不可用或空间不足，请先备份修改');
     }}
     function editKey(id, mode) {{ return `${{id}}::${{mode}}`; }}
     function getSavedEdit(art, mode) {{
       return loadEdits()[editKey(art.id, mode)] || null;
     }}
-    function effectiveTitle(art, editsMap) {{
+    function loadTitles(forWrite = false) {{
+      const map = loadStoredMap(TITLE_KEY, forWrite);
+      if (forWrite) return map;
+      return Object.fromEntries(
+        Object.entries(map || {{}}).filter(([, v]) => typeof v === 'string' && v.trim().length > 0)
+      );
+    }}
+    function saveTitles(map) {{
+      return hlWriteStore(TITLE_KEY, map, '标题未能保存，请检查浏览器存储权限');
+    }}
+    function effectiveTitle(art, editsMap, titlesMap) {{
       if (!art) return '';
+      const tMap = titlesMap || loadTitles();
+      const direct = tMap[art.id];
+      if (typeof direct === 'string' && direct.trim()) return direct.trim();
       const map = editsMap || loadEdits();
       const origT = map[editKey(art.id, 'original')]?.title;
       const edT = map[editKey(art.id, 'editorial')]?.title;
@@ -2262,6 +2450,53 @@ def render_studio_html(data: dict[str, Any]) -> str:
         ? (map[editKey(art.id, currentStyle)]?.title || origT || edT)
         : (origT || edT);
       return (typeof chosen === 'string' && chosen.trim()) ? chosen.trim() : art.title;
+    }}
+    function hasCustomTitle(art, editsMap, titlesMap) {{
+      if (!art || art.isCustom) return false;
+      return effectiveTitle(art, editsMap, titlesMap) !== art.title;
+    }}
+    function persistArticleTitle(art, rawTitle) {{
+      if (!art) return false;
+      const clean = String(rawTitle || '').replace(/\\s+/g, ' ').trim() || art.title;
+      if (art.isCustom) {{
+        if (clean !== art.title) {{
+          art.title = clean;
+          const customs = loadCustomArticles();
+          const hit = customs.find(c => c.id === art.id);
+          if (hit) {{
+            hit.title = clean;
+            hit.searchText = clean + ' ' + (hit.hook || '');
+            if (!saveCustomArticles(customs)) return false;
+          }}
+        }}
+        return true;
+      }}
+      const tMap = loadTitles(true);
+      if (!tMap) return false;
+      if (clean === art.title) delete tMap[art.id];
+      else tMap[art.id] = clean;
+      if (!saveTitles(tMap)) return false;
+      const edits = loadEdits(true);
+      if (edits) {{
+        let touched = false;
+        for (const mode of ['original', 'editorial']) {{
+          const k = editKey(art.id, mode);
+          if (isUsableDraft(edits[k])) {{
+            const nextT = clean !== art.title ? clean : undefined;
+            if (edits[k].title !== nextT) {{
+              edits[k].title = nextT;
+              touched = true;
+            }}
+          }}
+        }}
+        if (touched) {{
+          saveEdits(edits);
+          if (currentArticle && currentArticle.id === art.id) {{
+            storedDraftSnapshot = JSON.stringify(edits[editKey(art.id, currentStyle)] ?? null);
+          }}
+        }}
+      }}
+      return true;
     }}
     function currentRev(art, mode) {{
       return mode === 'original' ? art.revOriginal : art.revEditorial;
@@ -2357,8 +2592,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return loadStoredMap(STATUS_KEY, forWrite);
     }}
     function saveStatuses(map) {{
-      try {{ localStorage.setItem(STATUS_KEY, JSON.stringify(map)); return true; }}
-      catch (e) {{ showToast('发布状态未保存，请检查浏览器存储空间'); return false; }}
+      return hlWriteStore(STATUS_KEY, map, '发布状态未保存，请检查浏览器存储权限');
     }}
     function getStatus(art) {{
       const map = loadStatuses();
@@ -2389,22 +2623,35 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const todo = arts.length - done;
       document.getElementById('kpi-strip').innerHTML = `
         <div class="kpi"><div class="kpi-label">工作台已入库</div><div class="kpi-val">${{arts.length}}</div><div class="kpi-note">每天新增自动置顶</div></div>
-        <div class="kpi"><div class="kpi-label">待发布</div><div class="kpi-val">${{todo}}</div><div class="kpi-note">可点击卡片改状态</div></div>
-        <div class="kpi"><div class="kpi-label">已发布</div><div class="kpi-val">${{done}}</div><div class="kpi-note">进度存在本机浏览器</div></div>
+        <div class="kpi"><div class="kpi-label">待发布</div><div class="kpi-val">${{todo}}</div><div class="kpi-note">默认列表仅展示待发</div></div>
+        <div class="kpi"><div class="kpi-label">已发布</div><div class="kpi-val">${{done}}</div><div class="kpi-note">发过即隐藏，仅已发布可见</div></div>
         <div class="kpi"><div class="kpi-label">原版实测基准</div><div class="kpi-val">${{STUDIO.originalAuditedCount}} 篇</div><div class="kpi-note">字号 16 / 行高 2 / 字距 0.5</div></div>
       `;
     }}
 
+    function getDynamicFilters() {{
+      const baseCats = ['三大点', '四大点', '五大点'];
+      const extraCats = [];
+      for (const a of STUDIO.articles) {{
+        const c = (a.category || '').trim();
+        if (c && c !== '待发布' && c !== '已发布' && !baseCats.includes(c) && !extraCats.includes(c)) {{
+          extraCats.push(c);
+        }}
+      }}
+      return ['待发布', ...baseCats, ...extraCats, '已发布'];
+    }}
+
     function renderPills() {{
       const arts = STUDIO.articles;
+      const pills = getDynamicFilters();
+      if (!pills.includes(activeFilter)) activeFilter = '待发布';
       const countFor = (f) => {{
-        if (f === '全部') return arts.length;
         if (f === '待发布') return arts.filter(a => getStatus(a) !== 'done').length;
         if (f === '已发布') return arts.filter(a => getStatus(a) === 'done').length;
-        return arts.filter(a => a.category === f).length;
+        return arts.filter(a => a.category === f && getStatus(a) !== 'done').length;
       }};
-      document.getElementById('filter-pills').innerHTML = FILTERS.map(f =>
-        `<button class="pill ${{activeFilter === f ? 'active' : ''}}" onclick="setFilter('${{f}}')">${{f}} <span style="opacity:0.75;font-weight:600;">${{countFor(f)}}</span></button>`
+      document.getElementById('filter-pills').innerHTML = pills.map(f =>
+        `<button class="pill ${{activeFilter === f ? 'active' : ''}}" onclick="setFilter('${{escapeHtml(f)}}')">${{escapeHtml(f)}} <span style="opacity:0.75;font-weight:600;">${{countFor(f)}}</span></button>`
       ).join('');
     }}
 
@@ -2417,13 +2664,17 @@ def render_studio_html(data: dict[str, Any]) -> str:
     function getFiltered() {{
       const q = searchQuery.trim().toLowerCase();
       const edits = q ? loadEdits() : null;
+      const titles = q ? loadTitles() : null;
       return STUDIO.articles.filter(a => {{
         const st = getStatus(a);
-        if (activeFilter === '待发布' && st !== 'todo') return false;
-        if (activeFilter === '已发布' && st !== 'done') return false;
-        if (['三大点','四大点','五大点'].includes(activeFilter) && a.category !== activeFilter) return false;
+        if (activeFilter === '已发布') {{
+          if (st !== 'done') return false;
+        }} else {{
+          if (st === 'done') return false;
+          if (activeFilter !== '待发布' && a.category !== activeFilter) return false;
+        }}
         if (q) {{
-          const t = effectiveTitle(a, edits).toLowerCase();
+          const t = effectiveTitle(a, edits, titles).toLowerCase();
           if (!((a.searchText || '').toLowerCase().includes(q) || t.includes(q))) return false;
         }}
         return true;
@@ -2462,11 +2713,38 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function renderGrid() {{
       const wordEdits = loadEdits();
+      const titleMap = loadTitles();
       gridCoverSnapshots.clear();
       const list = getFiltered();
       const grid = document.getElementById('card-grid');
+      const slot = `
+        <div class="add-slot" onclick="createNewCustomArticle()" role="button" tabindex="0" title="点击新建一篇带海荔原版头尾与角标的空白图文">
+          <div style="width:42px;height:42px;border-radius:50%;background:#1E2E4F;color:#FDF0D8;font-size:24px;line-height:42px;font-weight:700;margin-bottom:10px;">＋</div>
+          <strong>＋ 新建一篇海荔图文</strong>
+          <p>自带原版开头动图、01–05 海荔角标与结尾 10 张 Offer 轮播，点此一键新建并自由写稿、拖图、贴秀米块。</p>
+        </div>
+      `;
       if (!list.length) {{
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">没有匹配当前筛选条件的文章。</div>`;
+        const q = searchQuery.trim().toLowerCase();
+        if (activeFilter === '已发布' && !q) {{
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">暂无已发布图文；在待发文章卡片上点「标已发」后会自动归档到这里，并从待发与分类列表中隐藏。</div>`;
+          return;
+        }}
+        if (q && activeFilter !== '已发布') {{
+          const doneHits = STUDIO.articles.filter(a => {{
+            if (getStatus(a) !== 'done') return false;
+            const t = effectiveTitle(a, wordEdits, titleMap).toLowerCase();
+            return (a.searchText || '').toLowerCase().includes(q) || t.includes(q);
+          }}).length;
+          const hint = doneHits > 0 ? `（在「已发布」归档中有 ${{doneHits}} 篇匹配，点上方「已发布」可查看）` : '';
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前待发列表中没有匹配的文章${{hint}}。</div>`;
+          return;
+        }}
+        if (activeFilter === '待发布' && !q) {{
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前待发图文已全部发布完毕（已发文章已自动归档至上方「已发布」标签）。</div>` + slot;
+          return;
+        }}
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">没有匹配当前筛选条件的待发文章。</div>`;
         return;
       }}
       const cards = list.map(a => {{
@@ -2481,7 +2759,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
         const theme = saved && !orig ? {{name: '海荔期刊体', primary: '#32436F'}} : saved?.theme;
         const tColor = theme?.primary || a.themePrimary || '#32436F';
         const tName = theme?.name || a.themeName || '海荔经典蓝';
-        const dispTitle = effectiveTitle(a, wordEdits);
+        const dispTitle = effectiveTitle(a, wordEdits, titleMap);
+        const customized = !!saved || hasCustomTitle(a, wordEdits, titleMap);
         return `
           <article class="card" data-action="open" data-id="${{escapeHtml(a.id)}}">
             <div class="thumb-wrap">
@@ -2494,7 +2773,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
             </div>
             <div class="card-body">
               <div class="card-meta">
-                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{a.isCustom ? ` · <strong style="color:#246347">自建稿</strong>` : (saved ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : '')}}</span>
+                <span>${{escapeHtml(a.date)}} · <span class="theme-pill-tag"><span class="th-dot" style="background:${{escapeHtml(tColor)}};"></span>${{escapeHtml(tName)}}</span>${{a.isCustom ? ` · <strong style="color:#246347">自建稿</strong>` : (customized ? ` · <strong style="color:var(--gold-dark)">已自定义</strong>` : '')}}</span>
                 <span class="word-pill">共 ${{gridWordCount(a, wordEdits)}} 字 · ${{imgCnt}} 图</span>
               </div>
               <h2 class="card-title">${{escapeHtml(dispTitle)}}</h2>
@@ -2503,6 +2782,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
                 <span class="card-link">查看全文 / 换色换图 →</span>
                 <div class="card-actions">
                   ${{a.isCustom ? `<button class="mini-btn" style="color:#A63228;" data-action="delete-custom" data-id="${{escapeHtml(a.id)}}" title="删除这篇新建草稿">删除</button>` : ''}}
+                  <button class="mini-btn" data-action="edit-title" data-id="${{escapeHtml(a.id)}}" title="直接修改本篇主标题">改标题</button>
                   <button class="mini-btn" data-action="toggle-status" data-id="${{escapeHtml(a.id)}}">${{st === 'done' ? '改待发' : '标已发'}}</button>
                   <button class="mini-btn primary" data-action="copy-rich" data-id="${{escapeHtml(a.id)}}">复制正文</button>
                 </div>
@@ -2511,14 +2791,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
           </article>
         `;
       }}).join('');
-      const slot = `
-        <div class="add-slot" onclick="createNewCustomArticle()" role="button" tabindex="0" title="点击新建一篇带海荔原版头尾与角标的空白图文">
-          <div style="width:42px;height:42px;border-radius:50%;background:#1E2E4F;color:#FDF0D8;font-size:24px;line-height:42px;font-weight:700;margin-bottom:10px;">＋</div>
-          <strong>＋ 新建一篇海荔图文</strong>
-          <p>自带原版开头动图、01–05 海荔角标与结尾 10 张 Offer 轮播，点此一键新建并自由写稿、拖图、贴秀米块。</p>
-        </div>
-      `;
-      grid.innerHTML = cards + (activeFilter === '全部' && !searchQuery.trim() ? slot : '');
+      grid.innerHTML = cards + (activeFilter !== '已发布' && !searchQuery.trim() ? slot : '');
     }}
 
     function quickToggleStatus(id) {{
@@ -2529,7 +2802,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       renderKpis();
       renderPills();
       renderGrid();
-      showToast(next === 'done' ? '已标记为已发布' : '已改为待发布');
+      showToast(next === 'done' ? '已移入「已发布」（当前列表已隐藏，点上方「已发布」可查看）' : '已移回「待发布」列表');
     }}
 
     async function copyHtmlPayload(htmlStr, plainStr) {{
@@ -2615,9 +2888,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       window.__hlUnlockAll = false;
       syncUnlockUi();
       const edits = loadEdits();
-      currentStyle = !edits[editKey(id, 'original')] && edits[editKey(id, 'editorial')] ? 'editorial' : 'original';
+      currentStyle = edits[editKey(id, 'original')] ? 'original'
+        : edits[editKey(id, 'editorial')] || (art.isCustom && art.defaultStyle === 'editorial')
+          ? 'editorial' : 'original';
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
-      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
+      const isPhonePrev = document.body.classList.contains('phone-preview-mode');
+      document.getElementById('detail-title').setAttribute('contenteditable', isPhonePrev ? 'false' : 'true');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('btn-gold', 'editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
@@ -3021,10 +3297,13 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const rev = currentRev(currentArticle, currentStyle);
 
       const titleEl = document.getElementById('detail-title');
+      const isPhonePrev = document.body.classList.contains('phone-preview-mode');
       titleEl.textContent = effectiveTitle(currentArticle);
-      titleEl.title = '开启编辑或双击标题即可直接修改主标题';
+      titleEl.setAttribute('contenteditable', isPhonePrev ? 'false' : 'true');
+      titleEl.title = '直接单击即可修改文章主标题（回车完成，自动保存）';
+      const titleCustomized = hasCustomTitle(currentArticle);
       document.getElementById('detail-sub').textContent =
-        `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点正文配图可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{saved ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
+        `海荔留学 · ${{currentStyle === 'original' ? '多色差异版式（点正文配图可换图 · 点卡片可换底色）' : '海荔期刊体（固定规范）'}}${{(saved || titleCustomized) ? ' · 已加载你的本地修改' : ''}} · 复制时不含本标题栏`;
       mountArticle(detailContentEl, currentArticle, currentStyle, saved);
       repairChapterMarkers(detailContentEl);
       applyDynamicTime(detailContentEl, getActivePublishDate());
@@ -3036,7 +3315,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       resetFmtHistory(savedSnapshot);
       setCompactFmt(false);
       updateDraftStatus(false);
-      document.getElementById('detail-reset-btn').style.display = saved ? 'inline-block' : 'none';
+      document.getElementById('detail-reset-btn').style.display = (saved || titleCustomized) ? 'inline-block' : 'none';
       const banner = document.getElementById('sync-banner');
       banner.style.display = (saved && saved.baseRev !== rev) ? 'flex' : 'none';
       syncDynamicTimeUI(false);
@@ -3058,7 +3337,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       ++photoRequest;
       currentStyle = mode;
       document.getElementById('detail-content').setAttribute('contenteditable', 'false');
-      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
+      const isPhonePrev = document.body.classList.contains('phone-preview-mode');
+      document.getElementById('detail-title').setAttribute('contenteditable', isPhonePrev ? 'false' : 'true');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
@@ -3080,7 +3360,8 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const editing = el.getAttribute('contenteditable') === 'true';
       if (editing && !persistCurrentEdit()) return;
       el.setAttribute('contenteditable', editing ? 'false' : 'true');
-      if (titleEl) titleEl.setAttribute('contenteditable', editing ? 'false' : 'true');
+      const isPhonePrev = document.body.classList.contains('phone-preview-mode');
+      if (titleEl) titleEl.setAttribute('contenteditable', isPhonePrev ? 'false' : 'true');
       btn.textContent = editing ? '开启直接编辑' : '完成编辑（自动保存）';
       btn.classList.toggle('editing-on', !editing);
       fmtBar.classList.toggle('open', !editing);
@@ -3137,7 +3418,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function flushPendingSave() {{
-      if (saveTimer !== null || (currentArticle && document.getElementById('detail-content').getAttribute('contenteditable') === 'true')) {{
+      if (!currentArticle) return;
+      const titleEl = document.getElementById('detail-title');
+      const liveTitle = (titleEl?.textContent || '').replace(/\\s+/g, ' ').trim();
+      const titleDirty = !!liveTitle && liveTitle !== effectiveTitle(currentArticle);
+      if (saveTimer !== null || titleDirty || document.getElementById('detail-content').getAttribute('contenteditable') === 'true') {{
         persistCurrentEdit();
       }}
     }}
@@ -3147,29 +3432,39 @@ def render_studio_html(data: dict[str, Any]) -> str:
       if (!currentArticle) return true;
       const root = document.getElementById('detail-content');
       const titleEl = document.getElementById('detail-title');
-      const liveTitle = (titleEl?.textContent || '').replace(/\\s+/g, ' ').trim() || currentArticle.title;
+      const rawTitleText = (titleEl?.textContent || '').replace(/\\s+/g, ' ').trim();
+      const prevEffTitle = effectiveTitle(currentArticle);
+      // While the user has cleared #detail-title mid-typing (activeElement === titleEl), don't snap back to default.
+      const liveTitle = rawTitleText || (document.activeElement === titleEl ? prevEffTitle : currentArticle.title);
+      const titleChanged = liveTitle !== prevEffTitle;
+      if (titleChanged) {{
+        if (!persistArticleTitle(currentArticle, liveTitle)) {{
+          updateDraftStatus(true, '修改未保存');
+          return false;
+        }}
+      }}
       const html = getCleanDetailHtml();
       pushFmtHistory(html);
       const map = loadEdits(true);
       const key = editKey(currentArticle.id, currentStyle);
-      const prevTitle = map && map[key]?.title ? map[key].title : currentArticle.title;
-      if (html === savedSnapshot && liveTitle === prevTitle) {{
-        if (saveFailed || document.getElementById('detail-sub').textContent.includes('正在保存')) updateDraftStatus(false);
+      const titleCustomNow = hasCustomTitle(currentArticle);
+      if (html === savedSnapshot) {{
+        if (titleChanged) {{
+          const hasSavedBody = !!(map && isUsableDraft(map[key]));
+          updateDraftStatus(false, (hasSavedBody || titleCustomNow || currentArticle.isCustom) ? '已自动保存本地修改' : '');
+          document.getElementById('detail-reset-btn').style.display = (hasSavedBody || titleCustomNow) ? 'inline-block' : 'none';
+        }} else if (saveFailed || document.getElementById('detail-sub').textContent.includes('正在保存')) {{
+          updateDraftStatus(false);
+        }}
         return true;
       }}
       const imgs = getReplaceableImages(root);
       if (map && hasDraftConflict(map, key)) return false;
-      if (currentArticle.isCustom && liveTitle !== currentArticle.title) {{
-        currentArticle.title = liveTitle;
-        const customs = loadCustomArticles();
-        const hit = customs.find(c => c.id === currentArticle.id);
-        if (hit) {{ hit.title = liveTitle; saveCustomArticles(customs); }}
-      }}
-      const backToBase = !currentArticle.isCustom && html === uneditedSnapshot && liveTitle === currentArticle.title;
-      if (map && backToBase) delete map[key];
+      const backToBaseBody = !currentArticle.isCustom && html === uneditedSnapshot;
+      if (map && backToBaseBody) delete map[key];
       else if (map) map[key] = {{
         html,
-        title: liveTitle !== currentArticle.title ? liveTitle : undefined,
+        title: (!currentArticle.isCustom && liveTitle !== currentArticle.title) ? liveTitle : undefined,
         theme: currentThemeObj && {{name: currentThemeObj.name, primary: currentThemeObj.primary}},
         coverUrl: imgs.length ? imgs[0].src : currentArticle.cover,
         imgCount: imgs.length,
@@ -3183,8 +3478,9 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }}
       savedSnapshot = html;
       storedDraftSnapshot = JSON.stringify(map[key] ?? null);
-      updateDraftStatus(false, backToBase ? '' : '已自动保存本地修改');
-      document.getElementById('detail-reset-btn').style.display = backToBase ? 'none' : 'inline-block';
+      const allBackToBase = backToBaseBody && !titleCustomNow;
+      updateDraftStatus(false, allBackToBase ? '' : '已自动保存本地修改');
+      document.getElementById('detail-reset-btn').style.display = allBackToBase ? 'none' : 'inline-block';
       document.getElementById('sync-banner').style.display =
         map[key] && map[key].baseRev !== currentRev(currentArticle, currentStyle) ? 'flex' : 'none';
       refreshSideImageList();
@@ -3193,13 +3489,22 @@ def render_studio_html(data: dict[str, Any]) -> str:
 
     function resetCurrentEdit() {{
       if (!currentArticle) return;
-      if (!window.confirm('还原默认稿将删除这一版的本地修改，是否继续？')) return;
+      if (!window.confirm('还原默认稿将删除这一版的本地正文与标题修改，是否继续？')) return;
       const map = loadEdits(true);
       if (!map) return;
       const key = editKey(currentArticle.id, currentStyle);
       if (hasDraftConflict(map, key)) return;
       delete map[key];
+      for (const mode of ['original', 'editorial']) {{
+        const mk = editKey(currentArticle.id, mode);
+        if (isUsableDraft(map[mk]) && map[mk].title) delete map[mk].title;
+      }}
       if (!saveEdits(map)) return;
+      const tMap = loadTitles(true);
+      if (tMap && currentArticle.id in tMap) {{
+        delete tMap[currentArticle.id];
+        saveTitles(tMap);
+      }}
       cancelPendingSave();
       hideImgActionBar();
       hideBlockInsertBar();
@@ -3207,13 +3512,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
       syncUnlockUi();
       const el = document.getElementById('detail-content');
       el.setAttribute('contenteditable', 'false');
-      document.getElementById('detail-title').setAttribute('contenteditable', 'false');
+      const isPhonePrev = document.body.classList.contains('phone-preview-mode');
+      document.getElementById('detail-title').setAttribute('contenteditable', isPhonePrev ? 'false' : 'true');
       document.getElementById('detail-edit-btn').textContent = '开启直接编辑';
       document.getElementById('detail-edit-btn').classList.remove('editing-on');
       document.getElementById('fmt-bar').classList.remove('open');
       renderDetail();
       renderGrid();
-      showToast('已还原当前版式的默认底稿');
+      showToast('已还原默认标题与当前版式底稿');
     }}
 
     function toggleCurrentStatus() {{
@@ -3223,7 +3529,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       // Remounting the article here would discard keystrokes pending the 350 ms save.
       document.getElementById('info-status').textContent = next === 'done' ? '已发布' : '待发布';
       document.getElementById('side-toggle-status').textContent = next === 'done' ? '改回待发布' : '标记为已发布';
-      showToast(next === 'done' ? '已标记为已发布' : '已改回待发布');
+      renderKpis();
+      renderPills();
+      renderGrid();
+      showToast(next === 'done' ? '已归档至「已发布」（返回列表后仅在「已发布」可见）' : '已移回「待发布」列表');
     }}
 
     function copyDetailRich() {{
@@ -3497,12 +3806,140 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return true;
     }}
 
+    function startInlineCardTitleEdit(id) {{
+      const card = Array.from(document.querySelectorAll('#card-grid article.card[data-id]')).find(c => c.dataset.id === id);
+      const art = STUDIO.articles.find(x => x.id === id);
+      const h2 = card?.querySelector('.card-title');
+      if (!art || !h2) return;
+      h2.setAttribute('contenteditable', 'true');
+      h2.setAttribute('spellcheck', 'false');
+      h2.style.outline = '2px solid #32436F';
+      h2.style.outlineOffset = '2px';
+      h2.style.background = '#FFFDF7';
+      h2.style.borderRadius = '4px';
+      h2.style.padding = '2px 4px';
+      h2.style.cursor = 'text';
+      h2.focus();
+      const r = document.createRange();
+      r.selectNodeContents(h2);
+      r.collapse(false);
+      const sel = window.getSelection();
+      if (sel) {{ sel.removeAllRanges(); sel.addRange(r); }}
+      const finish = () => {{
+        h2.removeEventListener('blur', finish);
+        h2.removeEventListener('keydown', onKey);
+        h2.removeEventListener('paste', onPaste);
+        const val = (h2.textContent || '').replace(/\\s+/g, ' ').trim() || effectiveTitle(art);
+        h2.removeAttribute('contenteditable');
+        h2.style.outline = '';
+        h2.style.outlineOffset = '';
+        h2.style.background = '';
+        h2.style.padding = '';
+        h2.style.cursor = '';
+        if (persistArticleTitle(art, val)) {{
+          renderGrid();
+          showToast('标题已更新并自动保存');
+        }}
+      }};
+      const onKey = ev => {{
+        if (ev.key === 'Enter') {{
+          ev.preventDefault();
+          h2.blur();
+        }} else if (ev.key === 'Escape') {{
+          ev.preventDefault();
+          h2.textContent = effectiveTitle(art);
+          h2.blur();
+        }}
+      }};
+      const onPaste = ev => {{
+        ev.preventDefault();
+        ev.stopPropagation();
+        const txt = (ev.clipboardData?.getData('text/plain') || '').replace(/\\s+/g, ' ').trim();
+        if (txt) document.execCommand('insertText', false, txt);
+      }};
+      h2.addEventListener('blur', finish);
+      h2.addEventListener('keydown', onKey);
+      h2.addEventListener('paste', onPaste);
+      showToast('可直接自由输入新标题（回车或点空白处自动保存）');
+    }}
+
+    let pendingTitleModalArtId = null;
+    function syncTitleModalCounter() {{
+      const ta = document.getElementById('title-modal-input');
+      const cnt = document.getElementById('title-modal-counter');
+      if (!ta || !cnt) return;
+      const len = (ta.value || '').replace(/\\s+/g, ' ').trim().length;
+      cnt.textContent = `当前 ${{len}} 字（公众号上限 64 字）`;
+      cnt.style.color = len > 64 ? '#C43B2B' : '#666';
+    }}
+    function openTitleEditModal(id) {{
+      const art = STUDIO.articles.find(x => x.id === (id || currentArticle?.id));
+      if (!art) return;
+      flushPendingSave();
+      pendingTitleModalArtId = art.id;
+      const ta = document.getElementById('title-modal-input');
+      const rst = document.getElementById('title-modal-reset');
+      ta.value = effectiveTitle(art);
+      if (rst) rst.style.display = art.isCustom ? 'none' : 'inline-block';
+      syncTitleModalCounter();
+      document.getElementById('title-modal').classList.add('open');
+      setTimeout(() => {{
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }}, 20);
+    }}
+    function closeTitleEditModal() {{
+      document.getElementById('title-modal').classList.remove('open');
+      pendingTitleModalArtId = null;
+    }}
+    function saveTitleFromModal() {{
+      const art = STUDIO.articles.find(x => x.id === pendingTitleModalArtId);
+      if (!art) {{ closeTitleEditModal(); return; }}
+      const ta = document.getElementById('title-modal-input');
+      const next = (ta?.value || '').replace(/\\s+/g, ' ').trim();
+      if (!next) {{ showToast('标题不能为空'); ta?.focus(); return; }}
+      if (!persistArticleTitle(art, next)) return;
+      if (currentArticle && currentArticle.id === art.id) {{
+        const titleEl = document.getElementById('detail-title');
+        if (titleEl) titleEl.textContent = effectiveTitle(art);
+        const savedBody = !!getSavedEdit(art, currentStyle);
+        const titleCust = hasCustomTitle(art);
+        updateDraftStatus(false, (savedBody || titleCust || art.isCustom) ? '已自动保存本地修改' : '');
+        document.getElementById('detail-reset-btn').style.display = (savedBody || titleCust) ? 'inline-block' : 'none';
+      }}
+      renderGrid();
+      closeTitleEditModal();
+      showToast('标题已保存');
+    }}
+    function resetTitleFromModal() {{
+      const art = STUDIO.articles.find(x => x.id === pendingTitleModalArtId);
+      if (!art) return;
+      const ta = document.getElementById('title-modal-input');
+      if (ta) {{
+        ta.value = art.title;
+        syncTitleModalCounter();
+        ta.focus();
+      }}
+    }}
+    document.getElementById('title-modal-input').addEventListener('input', syncTitleModalCounter);
+    document.getElementById('title-modal-input').addEventListener('keydown', e => {{
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {{
+        e.preventDefault();
+        saveTitleFromModal();
+      }}
+    }});
+
     document.getElementById('card-grid').addEventListener('click', e => {{
+      if (e.target.closest('.card-title[contenteditable="true"]')) {{
+        e.stopPropagation();
+        return;
+      }}
       const btn = e.target.closest('button[data-action]');
       if (btn) {{
         e.stopPropagation();
         const id = btn.dataset.id;
         if (btn.dataset.action === 'toggle-status') quickToggleStatus(id);
+        else if (btn.dataset.action === 'edit-title') startInlineCardTitleEdit(id);
         else if (btn.dataset.action === 'copy-rich') quickCopyRich(id);
         else if (btn.dataset.action === 'swap-cover') swapCoverFromGrid(id);
         else if (btn.dataset.action === 'delete-custom') deleteCustomArticle(id);
@@ -3868,29 +4305,57 @@ def render_studio_html(data: dict[str, Any]) -> str:
         hideBarTimer = setTimeout(hideImgActionBar, 320);
       }}
     }});
+    function focusDetailTitleEdit() {{
+      if (document.body.classList.contains('phone-preview-mode') || !currentArticle) return;
+      const titleEl = document.getElementById('detail-title');
+      if (!titleEl) return;
+      titleEl.setAttribute('contenteditable', 'true');
+      titleEl.scrollIntoView?.({{ behavior: 'smooth', block: 'center' }});
+      titleEl.focus();
+      const r = document.createRange();
+      r.selectNodeContents(titleEl);
+      r.collapse(false);
+      const sel = window.getSelection();
+      if (sel) {{ sel.removeAllRanges(); sel.addRange(r); }}
+      showToast('可直接自由输入、增删修改主标题（回车完成，自动保存）');
+    }}
     document.getElementById('detail-title').addEventListener('dblclick', () => {{
       if (document.body.classList.contains('phone-preview-mode')) return;
-      if (detailContentEl.getAttribute('contenteditable') !== 'true') toggleEdit();
+      document.getElementById('detail-title').setAttribute('contenteditable', 'true');
       document.getElementById('detail-title').focus();
     }});
     document.getElementById('detail-title').addEventListener('keydown', e => {{
-      if (e.key === 'Enter') {{
+      if (e.isComposing) return;
+      if (e.key === 'Enter' && !e.shiftKey) {{
         e.preventDefault();
-        detailContentEl.focus();
+        e.currentTarget.blur();
+        showToast('标题修改已自动保存');
       }}
     }});
     document.getElementById('detail-title').addEventListener('paste', e => {{
       e.preventDefault();
+      e.stopPropagation();
       const txt = (e.clipboardData?.getData('text/plain') || '').replace(/\\s+/g, ' ').trim();
       if (txt) document.execCommand('insertText', false, txt);
     }});
     document.getElementById('detail-title').addEventListener('input', () => {{
       if (!currentArticle) return;
       cancelPendingSave();
+      const raw = (document.getElementById('detail-title')?.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!raw) return;
       const pending = setTimeout(() => {{
         if (saveTimer === pending) persistCurrentEdit();
-      }}, 350);
+      }}, 300);
       saveTimer = pending;
+    }});
+    document.getElementById('detail-title').addEventListener('blur', () => {{
+      if (!currentArticle) return;
+      const titleEl = document.getElementById('detail-title');
+      const raw = (titleEl?.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!raw && titleEl) {{
+        titleEl.textContent = effectiveTitle(currentArticle);
+      }}
+      persistCurrentEdit();
     }});
     document.getElementById('detail-content').addEventListener('dblclick', e => {{
       if (document.body.classList.contains('phone-preview-mode')) return;
@@ -4586,7 +5051,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }});
     document.addEventListener('paste', e => {{
       if (!detailOverlay.classList.contains('open') || !currentArticle) return;
-      if (document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select')) return;
+      if (document.querySelector('.modal-backdrop.open') || e.target.closest('input,textarea,select,#detail-title')) return;
       const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
       const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
       if (!imgItem) {{
@@ -4663,6 +5128,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     document.addEventListener('keydown', e => {{
       if (e.key === 'Escape') {{
         if (document.getElementById('gallery-modal').classList.contains('open')) closeGalleryModal();
+        else if (document.getElementById('title-modal').classList.contains('open')) closeTitleEditModal();
         else if (document.getElementById('spec-modal').classList.contains('open')) closeSpec();
         else if (document.getElementById('source-modal').classList.contains('open')) closeSourceModal();
         else if (document.getElementById('backup-modal').classList.contains('open')) closeBackupModal();
@@ -4757,14 +5223,82 @@ def render_studio_html(data: dict[str, Any]) -> str:
       return '默认无衬线';
     }}
 
+    let lastSelectionInTitle = false;
+    let currentUnderlineColor = '#FFCA00';
+    let lastUnderlineKind = 'solid';
+
+    function hexToRgba(hexOrRgb, alpha = 0.48) {{
+      const hex = rgbToHex(hexOrRgb || '#FFCA00');
+      const r = parseInt(hex.slice(1, 3), 16) || 255;
+      const g = parseInt(hex.slice(3, 5), 16) || 202;
+      const b = parseInt(hex.slice(5, 7), 16) || 0;
+      return `rgba(${{r}}, ${{g}}, ${{b}}, ${{alpha}})`;
+    }}
+
+    function detectUnderlineInfo(el, root = document.getElementById('detail-content'), block = null) {{
+      let walk = el;
+      let hasStrike = false;
+      let kind = '';
+      let colorHex = '';
+      while (walk && walk !== root) {{
+        const wcs = window.getComputedStyle(walk);
+        const wdeco = (wcs.textDecorationLine || wcs.textDecoration || '').toLowerCase();
+        if (wdeco.includes('line-through')) hasStrike = true;
+        if (!kind) {{
+          const bgImg = (walk.style?.backgroundImage || walk.style?.background || wcs.backgroundImage || '').toLowerCase();
+          if (walk.dataset?.hlMarker === '1' || bgImg.includes('linear-gradient')) {{
+            kind = 'marker';
+            const m = bgImg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (m) colorHex = rgbToHex(`rgb(${{m[1]}},${{m[2]}},${{m[3]}})`);
+          }} else if (wdeco.includes('underline') || walk.tagName === 'U' || walk.tagName === 'INS') {{
+            const ds = (wcs.textDecorationStyle || 'solid').toLowerCase();
+            kind = ['wavy', 'dashed', 'dotted', 'double'].includes(ds) ? ds : 'solid';
+            colorHex = rgbToHex(wcs.textDecorationColor || wcs.color);
+          }} else if (walk.style?.borderBottomStyle && walk.style.borderBottomStyle !== 'none' && parseFloat(walk.style.borderBottomWidth || '0') > 0) {{
+            const bs = walk.style.borderBottomStyle.toLowerCase();
+            kind = ['dashed', 'dotted', 'double'].includes(bs) ? bs : 'solid';
+            colorHex = rgbToHex(walk.style.borderBottomColor || wcs.borderBottomColor || wcs.color);
+          }}
+        }}
+        if (block && walk === block) break;
+        walk = walk.parentElement;
+      }}
+      const labelMap = {{
+        solid: '实线下划线',
+        wavy: '波浪下划线',
+        dashed: '虚线下划线',
+        dotted: '点状下划线',
+        double: '双下划线',
+        marker: '荧光底线',
+      }};
+      return {{ kind, hasUnderline: !!kind, hasStrike, colorHex, label: labelMap[kind] || '' }};
+    }}
+
     function saveSelectionIfInside() {{
       const root = document.getElementById('detail-content');
+      const titleEl = document.getElementById('detail-title');
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount || !root) return;
       const r = sel.getRangeAt(0);
+      if (titleEl && titleEl.contains(r.commonAncestorContainer)) {{
+        lastSelectionInTitle = !r.collapsed;
+        return;
+      }}
       if (root.contains(r.commonAncestorContainer)) {{
+        lastSelectionInTitle = false;
         lastRange = r.cloneRange();
       }}
+    }}
+
+    function warnIfTitleSelection() {{
+      const titleEl = document.getElementById('detail-title');
+      const sel = window.getSelection();
+      const inTitleNow = !!(sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && titleEl && titleEl.contains(sel.getRangeAt(0).commonAncestorContainer));
+      if (inTitleNow || lastSelectionInTitle) {{
+        showToast('顶部主标题对应公众号后台纯文本标题框（直接自由打字即可）；加颜色或下划线请选中下方正文或小标题');
+        return true;
+      }}
+      return false;
     }}
 
     function restoreSelection() {{
@@ -4818,22 +5352,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const weight = parseInt(cs.fontWeight, 10) || 400;
       const isBold = weight >= 600;
       const isItalic = cs.fontStyle === 'italic';
-      let hasUnderline = false;
-      let hasStrike = false;
-      let decoStyle = '';
-      let walk = el;
-      while (walk && walk !== root) {{
-        const wcs = window.getComputedStyle(walk);
-        const wdeco = (wcs.textDecorationLine || wcs.textDecoration || '').toLowerCase();
-        if (wdeco.includes('underline') && !hasUnderline) {{
-          hasUnderline = true;
-          decoStyle = (wcs.textDecorationStyle || '').toLowerCase();
-        }}
-        if (wdeco.includes('line-through')) hasStrike = true;
-        if (walk === block) break;
-        walk = walk.parentElement;
-      }}
-      const ulLabel = hasUnderline ? (decoStyle === 'dashed' ? '虚下划线' : (decoStyle === 'wavy' ? '波浪线' : '下划线')) : '';
+      const ulInfo = detectUnderlineInfo(el, root, block);
+      const hasUnderline = ulInfo.hasUnderline;
+      const hasStrike = ulInfo.hasStrike;
+      const ulLabel = ulInfo.label;
       const hex = rgbToHex(cs.color);
       let bgHex = '';
       let bgWalk = el;
@@ -4859,6 +5381,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
       document.getElementById('btn-italic').classList.toggle('active', isItalic);
       document.getElementById('btn-underline').classList.toggle('active', hasUnderline);
       document.getElementById('btn-strike').classList.toggle('active', hasStrike);
+      ['solid', 'wavy', 'dashed', 'dotted', 'double', 'marker'].forEach(k => {{
+        const ub = document.getElementById('btn-ul-' + k);
+        if (ub) ub.classList.toggle('active', ulInfo.kind === k);
+      }});
+      const activeUlHex = (ulInfo.colorHex || currentUnderlineColor || '#ffca00').toUpperCase();
+      document.querySelectorAll('#fmt-bar [data-ul-ink]').forEach(btn => {{
+        btn.setAttribute('aria-pressed', String(btn.dataset.ulInk === activeUlHex));
+      }});
+      const ulPick = document.getElementById('fmt-ul-pick');
+      if (ulPick && /^#[0-9A-F]{{6}}$/i.test(activeUlHex)) ulPick.value = activeUlHex.toLowerCase();
       ['left','center','right','justify'].forEach(a => {{
         const btn = document.getElementById('btn-align-' + a);
         if (btn) btn.classList.toggle('active', align === a || (a === 'left' && align === 'start'));
@@ -5002,7 +5534,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       ensureEditActive();
       const range = restoreSelection();
       if (!range || range.collapsed) {{
-        showToast('请先用鼠标选中要修改的文字');
+        if (!warnIfTitleSelection()) showToast('请先用鼠标选中要修改的文字');
         return;
       }}
       const root = document.getElementById('detail-content');
@@ -5034,7 +5566,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
       ensureEditActive();
       const range = restoreSelection();
       if (!range || range.collapsed) {{
-        showToast('请先用鼠标选中要修改的文字');
+        if (!warnIfTitleSelection()) showToast('请先用鼠标选中要修改的文字');
         return;
       }}
       pushFmtHistory();
@@ -5055,6 +5587,246 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const map = {{}};
       keys.forEach(k => {{ map[k] = 'inherit'; }});
       return applySpanStyle(map, {{ skipHistory: true }});
+    }}
+
+    const BLOCK_TAGS_SET = new Set(['P','SECTION','DIV','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','UL','OL','LI','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE']);
+
+    function hasInlineUnderlineOnEl(el) {{
+      if (!el || el.nodeType !== 1 || BLOCK_TAGS_SET.has(el.tagName)) return false;
+      if (el.tagName === 'U' || el.tagName === 'INS') return true;
+      const s = el.style;
+      if (!s) return false;
+      if ((s.textDecorationLine || '').toLowerCase().includes('underline')) return true;
+      if ((s.textDecoration || '').toLowerCase().includes('underline')) return true;
+      if (s.borderBottomStyle && s.borderBottomStyle !== 'none' && parseFloat(s.borderBottomWidth || '1') > 0) return true;
+      if (el.dataset?.hlMarker === '1' || (s.backgroundImage || '').toLowerCase().includes('linear-gradient')) return true;
+      return false;
+    }}
+
+    function stripUnderlinePropsOnEl(el) {{
+      if (!el || !el.style) return;
+      const s = el.style;
+      const keepStrike = (s.textDecorationLine || s.textDecoration || '').toLowerCase().includes('line-through');
+      s.textDecoration = '';
+      s.textDecorationLine = keepStrike ? 'line-through' : '';
+      s.textDecorationStyle = '';
+      s.textDecorationColor = '';
+      s.textDecorationThickness = '';
+      s.textUnderlineOffset = '';
+      s.borderBottom = '';
+      if (el.dataset?.hlMarker === '1' || (s.backgroundImage || '').toLowerCase().includes('linear-gradient')) {{
+        s.backgroundImage = '';
+        s.backgroundRepeat = '';
+        delete el.dataset.hlMarker;
+      }}
+    }}
+
+    function cloneInlineShell(orig, stripUl) {{
+      const isU = orig.tagName === 'U' || orig.tagName === 'INS';
+      const el = document.createElement(isU ? 'span' : orig.tagName.toLowerCase());
+      Array.from(orig.attributes).forEach(attr => {{
+        if (stripUl && attr.name === 'data-hl-marker') return;
+        el.setAttribute(attr.name, attr.value);
+      }});
+      if (isU && !stripUl && !(el.style.textDecorationLine || '').includes('underline')) {{
+        el.style.textDecorationLine = 'underline';
+      }}
+      if (stripUl) stripUnderlinePropsOnEl(el);
+      return el;
+    }}
+
+    function cleanUnderlinesInsideTree(container) {{
+      if (!container) return;
+      Array.from(container.querySelectorAll('u, ins')).forEach(u => {{
+        const sp = cloneInlineShell(u, true);
+        if (u.parentNode) u.parentNode.insertBefore(sp, u);
+        while (u.firstChild) sp.appendChild(u.firstChild);
+        u.remove();
+      }});
+      container.querySelectorAll('*').forEach(node => stripUnderlinePropsOnEl(node));
+    }}
+
+    function isolateRangeFromAncestorUnderlines(range) {{
+      const root = document.getElementById('detail-content');
+      if (!range || range.collapsed || !root) return range;
+      // Collect top-most inline elements with underline/marker intersecting range
+      const candidates = Array.from(root.querySelectorAll('u, ins, span, strong, b, em, i, a, font'))
+        .filter(el => hasInlineUnderlineOnEl(el) && !el.querySelector('p, section, div, table, ul, ol, li, img') && range.intersectsNode(el));
+      const topMost = candidates.filter(el => !candidates.some(other => other !== el && other.contains(el)));
+      let workRange = range.cloneRange();
+      for (const anc of topMost) {{
+        if (!root.contains(anc) || !workRange.intersectsNode(anc)) continue;
+        const ancRange = document.createRange();
+        ancRange.selectNodeContents(anc);
+        const startsInside = workRange.compareBoundaryPoints(Range.START_TO_START, ancRange) > 0;
+        const endsInside = workRange.compareBoundaryPoints(Range.END_TO_END, ancRange) < 0;
+        if (!startsInside && !endsInside) {{
+          // Whole anc is covered by selection
+          if (anc.tagName === 'U' || anc.tagName === 'INS') {{
+            const sc = workRange.startContainer, so = workRange.startOffset;
+            const ec = workRange.endContainer, eo = workRange.endOffset;
+            const sp = cloneInlineShell(anc, true);
+            if (anc.parentNode) anc.parentNode.insertBefore(sp, anc);
+            while (anc.firstChild) sp.appendChild(anc.firstChild);
+            anc.remove();
+            cleanUnderlinesInsideTree(sp);
+            workRange.setStart(sc === anc ? sp : sc, so);
+            workRange.setEnd(ec === anc ? sp : ec, eo);
+          }} else {{
+            stripUnderlinePropsOnEl(anc);
+            cleanUnderlinesInsideTree(anc);
+          }}
+          continue;
+        }}
+        // Partial overlap: split anc into [beforeEl?][midEl][afterEl?] so unselected text keeps its underline
+        const startMark = workRange.cloneRange();
+        startMark.collapse(true);
+        let afterFrag = null;
+        if (endsInside) {{
+          const rAfter = document.createRange();
+          rAfter.setStart(workRange.endContainer, workRange.endOffset);
+          rAfter.setEnd(anc, anc.childNodes.length);
+          afterFrag = rAfter.extractContents();
+        }}
+        const rMid = document.createRange();
+        if (startsInside) rMid.setStart(startMark.startContainer, startMark.startOffset);
+        else rMid.setStart(anc, 0);
+        rMid.setEnd(anc, anc.childNodes.length);
+        const midFrag = rMid.extractContents();
+
+        const parent = anc.parentNode;
+        if (!parent) continue;
+        if (anc.textContent.length > 0 || anc.childNodes.length > 0) {{
+          const hasBefore = Array.from(anc.childNodes).some(n => (n.textContent || '').length > 0 || n.nodeType === 1);
+          if (hasBefore) {{
+            const beforeEl = cloneInlineShell(anc, false);
+            while (anc.firstChild) beforeEl.appendChild(anc.firstChild);
+            parent.insertBefore(beforeEl, anc);
+          }}
+        }}
+        const midEl = cloneInlineShell(anc, true);
+        midEl.appendChild(midFrag);
+        cleanUnderlinesInsideTree(midEl);
+        parent.insertBefore(midEl, anc);
+        if (afterFrag && Array.from(afterFrag.childNodes).some(n => (n.textContent || '').length > 0 || n.nodeType === 1)) {{
+          const afterEl = cloneInlineShell(anc, false);
+          afterEl.appendChild(afterFrag);
+          parent.insertBefore(afterEl, anc);
+        }}
+        anc.remove();
+        if (startsInside) workRange.setStart(midEl, 0);
+        if (endsInside) workRange.setEnd(midEl, midEl.childNodes.length);
+      }}
+      const sel = window.getSelection();
+      if (sel) {{
+        sel.removeAllRanges();
+        sel.addRange(workRange);
+      }}
+      lastRange = workRange.cloneRange();
+      return workRange;
+    }}
+
+    function buildUnderlineStyleMap(kind, hexColor) {{
+      const col = hexColor || currentUnderlineColor || '#FFCA00';
+      if (kind === 'marker') {{
+        return {{
+          backgroundImage: `linear-gradient(transparent 58%, ${{hexToRgba(col, 0.48)}} 58%)`,
+          backgroundRepeat: 'no-repeat',
+          padding: '0 2px',
+          borderRadius: '2px',
+        }};
+      }}
+      const thickness = kind === 'dotted' ? '2.5px' : (kind === 'double' ? '1.5px' : '2px');
+      return {{
+        textDecorationLine: 'underline',
+        textDecorationStyle: kind,
+        textDecorationColor: col,
+        textDecorationThickness: thickness,
+        textUnderlineOffset: '3px',
+      }};
+    }}
+
+    function applyUnderlineStyle(kind, colorOverride) {{
+      ensureEditActive();
+      const rawRange = restoreSelection();
+      if (!rawRange || rawRange.collapsed) {{
+        if (!warnIfTitleSelection()) showToast('请先用鼠标选中要加/改下划线的文字');
+        return false;
+      }}
+      const col = colorOverride || currentUnderlineColor || '#FFCA00';
+      pushFmtHistory();
+      const cleanRange = isolateRangeFromAncestorUnderlines(rawRange);
+      if (kind === 'none') {{
+        pushFmtHistory();
+        const saved = persistCurrentEdit();
+        syncFmtInspector();
+        if (saved) showToast('已取消选中文字的下划线');
+        return saved;
+      }}
+      lastUnderlineKind = kind;
+      const styleMap = buildUnderlineStyleMap(kind, col);
+      let selected;
+      const existing = findExactWrapperSpan(cleanRange);
+      if (existing && !existing.querySelector('img, p, section, table, div')) {{
+        stripUnderlinePropsOnEl(existing);
+        cleanUnderlinesInsideTree(existing);
+        Object.assign(existing.style, styleMap, {{ boxSizing: 'border-box' }});
+        if (kind === 'marker') existing.setAttribute('data-hl-marker', '1');
+        selected = document.createRange();
+        selected.selectNodeContents(existing);
+      }} else {{
+        selected = styleTextRuns(cleanRange, styleMap);
+        if (selected && kind === 'marker') {{
+          const root = document.getElementById('detail-content');
+          root.querySelectorAll('span').forEach(sp => {{
+            if (selected.intersectsNode(sp) && (sp.style.backgroundImage || '').includes('linear-gradient')) {{
+              sp.setAttribute('data-hl-marker', '1');
+            }}
+          }});
+        }}
+      }}
+      if (!selected) {{
+        showToast('请只选中要修改的正文文字');
+        return false;
+      }}
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(selected);
+      lastRange = selected.cloneRange();
+      pushFmtHistory();
+      const saved = persistCurrentEdit();
+      syncFmtInspector();
+      const names = {{
+        solid: '实线下划线',
+        wavy: '波浪下划线',
+        dashed: '虚线下划线',
+        dotted: '点状下划线',
+        double: '双实线下划线',
+        marker: '半高荧光底线',
+      }};
+      if (saved) showToast(`已套用：${{names[kind] || '下划线'}}`);
+      return saved;
+    }}
+
+    function setUnderlineColor(hex, fromPicker = false) {{
+      if (!hex) return;
+      currentUnderlineColor = hex.toUpperCase();
+      document.querySelectorAll('#fmt-bar [data-ul-ink]').forEach(btn => {{
+        btn.setAttribute('aria-pressed', String(btn.dataset.ulInk === currentUnderlineColor));
+      }});
+      const ulPick = document.getElementById('fmt-ul-pick');
+      if (ulPick && !fromPicker) ulPick.value = currentUnderlineColor.toLowerCase();
+      const root = document.getElementById('detail-content');
+      const r = (lastRange && root && root.contains(lastRange.commonAncestorContainer) && !lastRange.collapsed) ? lastRange : null;
+      if (r) {{
+        const el = getActiveElement();
+        const block = el ? (findClosestBlock(el) || el) : null;
+        const info = el ? detectUnderlineInfo(el, root, block) : {{ kind: '' }};
+        const targetKind = info.kind || lastUnderlineKind || 'solid';
+        applyUnderlineStyle(targetKind, currentUnderlineColor);
+      }} else if (!fromPicker) {{
+        showToast(`下划线颜色已设为 ${{currentUnderlineColor}}（选中文字点实线/波浪线即可应用）`);
+      }}
     }}
 
     function execFmt(cmd) {{
@@ -5085,7 +5857,14 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }}
       const r = restoreSelection();
       if (!r || r.collapsed) {{
-        showToast('请先用鼠标选中要修改的文字');
+        if (!warnIfTitleSelection()) showToast('请先用鼠标选中要修改的文字');
+        return;
+      }}
+      if (cmd === 'underline') {{
+        const el = getActiveElement();
+        const block = el ? (findClosestBlock(el) || el) : null;
+        const info = el ? detectUnderlineInfo(el, root, block) : {{ hasUnderline: false }};
+        applyUnderlineStyle(info.hasUnderline ? 'none' : 'solid');
         return;
       }}
       pushFmtHistory();
@@ -5126,26 +5905,26 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     function applyPreset(kind) {{
-      if (kind === 'dashed') {{
+      if (kind === 'dashed' || kind === 'wavy') {{
+        ensureEditActive();
+        const rawR = restoreSelection();
+        if (!rawR || rawR.collapsed) {{
+          if (!warnIfTitleSelection()) showToast('请先用鼠标选中要修改的文字');
+          return;
+        }}
+        pushFmtHistory();
+        isolateRangeFromAncestorUnderlines(rawR);
         if (!applySpanStyle({{
           color: '#32436F',
           fontWeight: '700',
           textDecorationLine: 'underline',
-          textDecorationStyle: 'dashed',
-          textDecorationColor: 'rgb(255, 202, 0)',
+          textDecorationStyle: kind,
+          textDecorationColor: '#FFCA00',
           textDecorationThickness: '2px',
-        }})) return;
-        showToast('已套用：海荔深蓝加粗 + 黄虚线');
-      }} else if (kind === 'wavy') {{
-        if (!applySpanStyle({{
-          color: '#32436F',
-          fontWeight: '700',
-          textDecorationLine: 'underline',
-          textDecorationStyle: 'wavy',
-          textDecorationColor: 'rgb(255, 202, 0)',
-          textDecorationThickness: '2px',
-        }})) return;
-        showToast('已套用：海荔深蓝加粗 + 黄波浪');
+          textUnderlineOffset: '3px',
+        }}, {{ skipHistory: true }})) return;
+        pushFmtHistory();
+        showToast(kind === 'dashed' ? '已套用：海荔深蓝加粗 + 黄虚线' : '已套用：海荔深蓝加粗 + 黄波浪');
       }} else if (kind === 'mintbg') {{
         if (!applySpanStyle({{
           backgroundColor: '#E2F4EE',
@@ -5230,14 +6009,15 @@ def render_studio_html(data: dict[str, Any]) -> str:
         return;
       }}
       pushFmtHistory();
-      const existing = findExactWrapperSpan(range);
-      const plain = range.toString();
+      const isolatedRange = isolateRangeFromAncestorUnderlines(range);
+      const existing = findExactWrapperSpan(isolatedRange);
+      const plain = isolatedRange.toString();
       const textNode = document.createTextNode(plain);
       if (existing) {{
         existing.replaceWith(textNode);
       }} else {{
-        range.deleteContents();
-        range.insertNode(textNode);
+        isolatedRange.deleteContents();
+        isolatedRange.insertNode(textNode);
       }}
       const newRange = document.createRange();
       newRange.selectNodeContents(textNode);
@@ -5252,6 +6032,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
     }}
 
     document.addEventListener('selectionchange', () => {{
+      if (detailOverlay.classList.contains('open')) saveSelectionIfInside();
       if (document.getElementById('fmt-bar').classList.contains('open')) {{
         syncFmtInspector();
       }}
@@ -5292,7 +6073,10 @@ def render_studio_html(data: dict[str, Any]) -> str:
       const tabArt = document.getElementById('qr-tab-article');
       const tabHome = document.getElementById('qr-tab-home');
       if (tabArt) tabArt.classList.toggle('active', currentQrScope === 'article');
-      if (tabHome) tabHome.classList.toggle('active', currentQrScope === 'home');
+      if (tabHome) {{
+        tabHome.classList.toggle('active', currentQrScope === 'home');
+        tabHome.textContent = `工作台总览（共 ${{STUDIO.articles.length}} 篇）`;
+      }}
       const wrap = document.getElementById('qr-svg-wrap');
       if (wrap) wrap.innerHTML = buildQrSvg(url, 264);
       const txt = document.getElementById('qr-url-text');
@@ -5409,17 +6193,28 @@ def render_studio_html(data: dict[str, Any]) -> str:
       showToast('已应用整篇 HTML 源码修改（Cmd+Z 可撤销）');
     }}
 
+    function nextCustomSeq(customs) {{
+      let maxN = customs.length;
+      for (const c of customs) {{
+        const m = String(c.title || c.shortName || '').match(/#?(\d+)/);
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10) || 0);
+      }}
+      return maxN + 1;
+    }}
+
     function createNewCustomArticle() {{
       if (currentArticle && !canLeaveDraft()) return;
       const tpl = STUDIO.starterTemplate;
       if (!tpl) {{ showToast('新建模板加载失败'); return; }}
       const now = new Date();
       const iso = formatIsoDay(now);
-      const id = 'custom-' + iso.replace(/-/g, '') + '-' + Date.now().toString(36);
+      const uid = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      const id = 'custom-' + iso.replace(/-/g, '') + '-' + uid;
       const customs = loadCustomArticles();
-      const seq = customs.length + 1;
+      const seq = nextCustomSeq(customs);
       const title = `海荔新稿 #${{seq}}：点击标题直接改成你的正式推文标题`;
-      const revO = 'cust-' + Date.now().toString(36);
+      const revO = 'cust-' + uid;
+      const chosenCat = (activeFilter && activeFilter !== '待发布' && activeFilter !== '已发布') ? activeFilter : (tpl.category || '三大点');
       const rec = {{
         id,
         isCustom: true,
@@ -5427,7 +6222,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         dateCompact: iso.replace(/-/g, ''),
         title,
         shortName: '海荔自建新稿' + seq,
-        category: tpl.category || '三大点',
+        category: chosenCat,
         statusDefault: 'todo',
         hook: tpl.hook,
         openingSubtitle: tpl.openingSubtitle,
@@ -5452,13 +6247,72 @@ def render_studio_html(data: dict[str, Any]) -> str:
       }};
       customs.unshift(rec);
       if (!saveCustomArticles(customs)) return;
+      if (activeFilter === '已发布') activeFilter = '待发布';
       hydrateCustomArticles();
       renderKpis();
       renderPills();
       renderGrid();
       openDetail(id);
       if (detailContentEl.getAttribute('contenteditable') !== 'true') toggleEdit();
-      showToast('已新建海荔图文并开启编辑：标题、小标题、正文与配图均可直接改');
+      showToast('已新建海荔图文（不限篇数，大容量存储已开启）');
+    }}
+
+    function duplicateCurrentAsNewArticle() {{
+      if (!currentArticle || !canLeaveDraft()) return;
+      const src = currentArticle;
+      const now = new Date();
+      const iso = formatIsoDay(now);
+      const uid = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      const id = 'custom-' + iso.replace(/-/g, '') + '-' + uid;
+      const customs = loadCustomArticles();
+      const savedOrig = getSavedEdit(src, 'original');
+      const savedEd = getSavedEdit(src, 'editorial');
+      const liveHtml = getCleanDetailHtml();
+      const htmlOrig = currentStyle === 'original' ? liveHtml : (savedOrig?.html || src.htmlOriginal);
+      const htmlEd = currentStyle === 'editorial' ? liveHtml : (savedEd?.html || src.htmlEditorial);
+      const title = effectiveTitle(src) + '（副本）';
+      const stats = computeBodyWordStats(detailContentEl);
+      const imgs = getReplaceableImages(detailContentEl);
+      const revO = 'cust-' + uid;
+      const rec = {{
+        id,
+        isCustom: true,
+        date: iso,
+        dateCompact: iso.replace(/-/g, ''),
+        title,
+        shortName: src.shortName + '_副本',
+        defaultStyle: currentStyle,
+        category: src.category || '三大点',
+        statusDefault: 'todo',
+        hook: src.hook || '',
+        openingSubtitle: src.openingSubtitle || '',
+        cover: imgs.length ? imgs[0].src : src.cover,
+        theme: currentThemeObj ? 'custom' : (src.theme || 'navy'),
+        themeName: currentThemeObj?.name || src.themeName || '海荔经典蓝',
+        themePrimary: currentThemeObj?.primary || src.themePrimary || '#32436F',
+        headerStyle: 'xiumi_sprite',
+        headerStyleName: '原版雪碧图',
+        wordCount: stats.total || src.wordCount,
+        cjkCount: stats.cjk || src.cjkCount,
+        bodyImages: imgs.length || src.bodyImages,
+        searchText: title + ' ' + (src.hook || ''),
+        htmlOriginal: htmlOrig,
+        htmlEditorial: htmlEd,
+        revOriginal: revO,
+        revEditorial: revO + 'e',
+        hasEditorialWarn: false,
+        staleAfter: '',
+        staleNote: '',
+        relPath: '',
+      }};
+      customs.unshift(rec);
+      if (!saveCustomArticles(customs)) return;
+      hydrateCustomArticles();
+      renderKpis();
+      renderPills();
+      renderGrid();
+      openDetail(id);
+      showToast('已复制为独立新图文，可直接修改标题和正文');
     }}
 
     function deleteCustomArticle(id) {{
@@ -5478,6 +6332,11 @@ def render_studio_html(data: dict[str, Any]) -> str:
         delete statuses[id];
         saveStatuses(statuses);
       }}
+      const titles = loadTitles(true);
+      if (titles && id in titles) {{
+        delete titles[id];
+        saveTitles(titles);
+      }}
       hydrateCustomArticles();
       renderKpis();
       renderPills();
@@ -5490,11 +6349,12 @@ def render_studio_html(data: dict[str, Any]) -> str:
       hideBlockInsertBar();
       flushPendingSave();
       const edits = loadEdits();
+      const titles = loadTitles();
       const customs = loadCustomArticles();
       const statuses = loadStatuses();
       const sumEl = document.getElementById('backup-summary');
       if (sumEl) {{
-        sumEl.innerHTML = `当前浏览器已保存：<strong>${{Object.keys(edits).length}} 份</strong>手改版式草稿 · <strong>${{customs.length}} 篇</strong>自建新图文 · <strong>${{Object.keys(statuses).length}} 条</strong>发布状态记录。<br><span style="font-size:12px;color:#666;">导出为 .json 文件后可发给同事或在另一台电脑一键导入还原。</span>`;
+        sumEl.innerHTML = `当前浏览器已保存：<strong>${{Object.keys(edits).length}} 份</strong>手改版式草稿 · <strong>${{Object.keys(titles).length}} 条</strong>自定义标题 · <strong>${{customs.length}} 篇</strong>自建新图文 · <strong>${{Object.keys(statuses).length}} 条</strong>发布状态记录。<br><span style="font-size:12px;color:#666;">导出为 .json 文件后可发给同事或在另一台电脑一键导入还原。</span>`;
       }}
       document.getElementById('backup-modal').classList.add('open');
     }}
@@ -5508,6 +6368,7 @@ def render_studio_html(data: dict[str, Any]) -> str:
         version: 1,
         exportedAt: new Date().toISOString(),
         edits: loadEdits(),
+        titles: loadTitles(),
         statuses: loadStatuses(),
         customArticles: loadCustomArticles(),
       }};
@@ -5529,9 +6390,16 @@ def render_studio_html(data: dict[str, Any]) -> str:
         inputEl.value = '';
         try {{
           const data = JSON.parse(String(reader.result || ''));
-          if (!data || typeof data !== 'object' || (!data.edits && !data.customArticles && !data.statuses)) {{
+          if (!data || typeof data !== 'object' || (!data.edits && !data.customArticles && !data.statuses && !data.titles)) {{
             showToast('备份文件格式不正确，未导入');
             return;
+          }}
+          if (data.titles && typeof data.titles === 'object' && !Array.isArray(data.titles)) {{
+            const curTitles = loadTitles(true) || {{}};
+            Object.entries(data.titles).forEach(([k, v]) => {{
+              if (typeof v === 'string' && v.trim()) curTitles[k] = v.trim();
+            }});
+            saveTitles(curTitles);
           }}
           if (Array.isArray(data.customArticles)) {{
             const existing = loadCustomArticles();
@@ -5602,6 +6470,64 @@ def render_studio_html(data: dict[str, Any]) -> str:
     renderKpis();
     renderPills();
     renderGrid();
+
+    // Hydrate unlimited IndexedDB storage (supports hundreds/thousands of articles beyond 5MB localStorage)
+    const idbHydrationPromise = (async () => {{
+      const db = await openStudioIdb();
+      if (!db) return;
+      const idbEntries = await new Promise(resolve => {{
+        try {{
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const st = tx.objectStore(IDB_STORE);
+          const out = {{}};
+          let left = ALL_STORE_KEYS.length;
+          for (const k of ALL_STORE_KEYS) {{
+            const r = st.get(k);
+            r.onsuccess = () => {{ if (r.result !== undefined) out[k] = r.result; if (--left === 0) resolve(out); }};
+            r.onerror = () => {{ if (--left === 0) resolve(out); }};
+          }}
+        }} catch (_) {{
+          resolve({{}});
+        }}
+      }});
+      let changed = false;
+      for (const k of ALL_STORE_KEYS) {{
+        if (memCorrupt.has(k)) continue;
+        if (dirtyBeforeIdb.has(k)) {{
+          queueIdbPut(k, memStore.get(k));
+          continue;
+        }}
+        const rawIdb = idbEntries[k];
+        const isWrapped = !!(rawIdb && typeof rawIdb === 'object' && rawIdb.__hlWrapped === 1);
+        const fromIdb = isWrapped ? rawIdb.val : rawIdb;
+        const idbTs = isWrapped ? (Number(rawIdb.ts) || 0) : 0;
+        const lsTs = (() => {{ try {{ return Number(localStorage.getItem(k + '__ts') || '0') || 0; }} catch (_) {{ return 0; }} }})();
+        const idbOnlyFlag = (() => {{ try {{ return localStorage.getItem(k + '__idb_only') === '1'; }} catch (_) {{ return false; }} }})();
+        if (fromIdb !== undefined) {{
+          if (!memStore.has(k) || idbOnlyFlag || idbTs >= lsTs) {{
+            if (JSON.stringify(memStore.get(k)) !== JSON.stringify(fromIdb)) {{
+              memStore.set(k, fromIdb);
+              changed = true;
+            }}
+          }} else {{
+            queueIdbPut(k, memStore.get(k), lsTs || Date.now());
+          }}
+        }} else if (memStore.has(k)) {{
+          queueIdbPut(k, memStore.get(k), lsTs || Date.now());
+        }}
+      }}
+      if (changed) {{
+        hydrateCustomArticles();
+        renderKpis();
+        renderPills();
+        renderGrid();
+        if (currentArticle) {{
+          const refreshed = STUDIO.articles.find(x => x.id === currentArticle.id);
+          if (refreshed) {{ currentArticle = refreshed; renderDetail(); }}
+        }}
+      }}
+    }})();
+    window.__hlIdbReady = idbHydrationPromise;
 
     // Deep-link support for mobile QR scan (?i=<idx> or ?a=<slug>&m=<mode>&d=<YYYY-MM-DD>&p=1)
     (() => {{
